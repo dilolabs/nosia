@@ -254,31 +254,13 @@ export default class extends Controller {
       template.innerHTML = regions[id]
       const region = this.workspace.querySelector(`#${id}`)
       region.addEventListener("turbo:before-morph-attribute", this.#preserveInteraction)
-      region.addEventListener("turbo:before-morph-element", this.#reloadTreeNotes)
       try {
         Turbo.morphElements(region, template.content.firstElementChild, { ignoreActiveValue: true })
       } finally {
         region.removeEventListener("turbo:before-morph-attribute", this.#preserveInteraction)
-        region.removeEventListener("turbo:before-morph-element", this.#reloadTreeNotes)
       }
     }
     if (focusedNote) this.workspace.querySelector(`#${CSS.escape(focusedNote)} > a`)?.focus({ preventScroll: true })
-  }
-
-  // A loaded tree-notes frame keeps its rows and refreshes itself instead of morphing to its empty shell.
-  #reloadTreeNotes = (event) => {
-    const frame = event.target
-    if (!frame.matches?.("turbo-frame.n-notes-tree-notes-frame") || !frame.hasAttribute("complete")) return
-
-    event.preventDefault()
-    const focused = document.activeElement?.closest("[data-note-id]")
-    if (focused && frame.contains(focused)) {
-      const id = focused.dataset.noteId
-      frame.addEventListener("turbo:frame-load", () => {
-        frame.querySelector(`[data-note-id="${CSS.escape(id)}"] > a`)?.focus({ preventScroll: true })
-      }, { once: true })
-    }
-    frame.reload()
   }
 
   #preserveInteraction = (event) => {

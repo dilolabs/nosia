@@ -18,7 +18,6 @@ class NotesWorkspaceTest < ActionDispatch::IntegrationTest
     get account_note_path(@account, @note)
     assert_response :success
     assert_no_match %r{fonts\.(googleapis|gstatic)\.com}, response.body
-    assert_select ".n-notes-wordmark i", text: "."
   end
 
   test "entry opens the first authorized account and Notes is in desktop and mobile navigation" do
@@ -669,9 +668,10 @@ class NotesWorkspaceTest < ActionDispatch::IntegrationTest
     assert_redirected_to account_note_path(@account, @note, folder_id: destination.id)
     follow_redirect!
     assert_response :success
-    assert_select "#notes-sidebar a[aria-current=page][href='#{destination_list}']", text: "Reading"
+    # With a note open, only the note is highlighted; its folder stays a plain link.
+    assert_select "#notes-sidebar a[href='#{destination_list}']:not([aria-current])", text: "Reading"
     frame = ActionView::RecordIdentifier.dom_id(destination, :tree_notes)
-    assert_select "[data-notes-tree] turbo-frame##{frame}[src='#{account_note_folder_tree_notes_path(@account, destination, current_note_id: @note.id)}']"
+    assert_select "[data-notes-tree] turbo-frame##{frame} [data-note-id='#{@note.id}'] a[aria-current=page]"
     assert_select "a[data-notes-back][href='#{destination_list}']"
   end
 

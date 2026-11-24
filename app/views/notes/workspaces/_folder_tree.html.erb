@@ -5,7 +5,7 @@
       <% name = notes_folder_name(folder) %>
       <li class="n-notes-tree-node">
         <%= link_to name, account_notes_workspace_path(account, folder_id: folder.id),
-                    class: "n-notes-tree-link", aria: { current: ("page" if folder == selected_folder) } %>
+                    class: "n-notes-tree-link", aria: { current: ("page" if folder == selected_folder && current_note.nil?) } %>
         <% if groups.key?(folder.id) %>
           <%# Keep the disclosure node matchable during autosave morphs. %>
           <%= tag.details(id: dom_id(folder, :notes_tree_branch), class: "n-notes-tree-branch", open: open_ids.include?(folder.id)) do %>
@@ -21,9 +21,11 @@
           </div>
         <% end %>
         <% if open_ids.include?(folder.id) %>
-          <%= turbo_frame_tag dom_id(folder, :tree_notes), src: account_note_folder_tree_notes_path(account, folder, current_note_id: current_note&.id),
-                              loading: :lazy, target: "_top", class: "n-notes-tree-notes-frame",
-                              data: { current_note_id: current_note&.id } %>
+          <%# Rendered with the page (no lazy fetch) so switching notes does not flash the tree. %>
+          <%= turbo_frame_tag dom_id(folder, :tree_notes), target: "_top", class: "n-notes-tree-notes-frame" do %>
+            <% notes, more = Note.tree_page(account_id: account.id, folder_id: folder.id) %>
+            <%= render "notes/folder_tree_notes/rows", account:, folder:, notes:, more:, page: 1, current_note_id: current_note&.id %>
+          <% end %>
         <% end %>
       </li>
     <% end %>

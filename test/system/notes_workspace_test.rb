@@ -115,6 +115,32 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_no_selector "[data-notes-floating-toolbar]"
   end
 
+  test "dragging over text offers Notion-style formatting" do
+    orbite_viewport(1440, 900)
+    @note.edit_content!(expected_revision: @note.content_revision, title: @note.title, body_html: "<p>Interview outline for Monday</p>")
+    visit account_note_path(@account, @note)
+    paragraph = find("lexxy-editor[connected] .lexxy-editor__content p")
+    width = page.evaluate_script("arguments[0].getBoundingClientRect().width", paragraph)
+    page.driver.browser.action.move_to(paragraph.native, -(width / 2).to_i + 2, 0).click_and_hold
+      .move_to(paragraph.native, -(width / 2).to_i + 60, 0).release.perform
+
+    assert_selector "[data-notes-floating-toolbar]"
+    find("[data-notes-floating-toolbar] button[name='italic']").click
+    assert_selector "#notes-body em"
+    click_button "Text ▾"
+    within("[data-notes-floating-toolbar] [role=menu]") { click_button "Heading 2" }
+    assert_selector "#notes-body h3", text: "Interview outline"
+
+    heading = find("#notes-body h3")
+    width = page.evaluate_script("arguments[0].getBoundingClientRect().width", heading)
+    page.driver.browser.action.move_to(heading.native, -(width / 2).to_i + 2, 0).click_and_hold
+      .move_to(heading.native, -(width / 2).to_i + 60, 0).release.perform
+    find("[data-notes-floating-toolbar] button[name='link']").click
+    find("[data-notes-floating-toolbar] input[type=url]").send_keys("https://example.com", :enter)
+    assert_selector "#notes-body a[href='https://example.com']"
+    assert_save_status "Saved"
+  end
+
   test "checklist items toggle by their box and keep their state after reload" do
     orbite_viewport(1440, 900)
     @note.edit_content!(expected_revision: @note.content_revision, title: @note.title,
@@ -157,8 +183,6 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     orbite_theme(false)
     paper = "getComputedStyle(document.querySelector('.n-notes')).getPropertyValue('--nx-paper').trim()"
     assert_equal "#faf9f6", page.evaluate_script(paper)
-    assert_match "Space Grotesk", page.evaluate_script("getComputedStyle(document.querySelector('.n-notes-wordmark')).fontFamily")
-    assert_selector ".n-notes-wordmark i", text: "."
     surface = "getComputedStyle(document.querySelector('.n-orbite-main')).backgroundColor"
     assert_equal "rgb(250, 249, 246)", page.evaluate_script(surface)
     primary = "getComputedStyle(document.querySelector('.n-notes .n-workspace-primary')).backgroundColor"
@@ -235,11 +259,10 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
       orbite_viewport(width, height)
       [ false, true ].each do |dark|
         orbite_theme(dark)
-        title = find(".n-notes-header h1")
         account = find("[data-notes-accounts] button")
         search = find(".n-notes-search input[type=search]")
         primary = find_link("New note")
-        midpoints = page.evaluate_script(<<~JS, title, account, search, primary)
+        midpoints = page.evaluate_script(<<~JS, account, search, primary)
           [...arguments].map(node => {
             const rect = node.getBoundingClientRect();
             return rect.top + rect.height / 2;
@@ -250,7 +273,6 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
           assert_in_delta midpoints.first, midpoints.min, 1
         elsif width == 375
           assert_operator midpoints[0], :<, midpoints[1]
-          assert_operator midpoints[1], :<, midpoints[2]
         end
         assert page.evaluate_script("document.querySelector('main').scrollWidth <= document.querySelector('main').clientWidth + 1")
       end
@@ -1262,6 +1284,8 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     confirmation_id = "trash-folder-#{folder.id}"
     orbite_viewport(667, 375)
     visit account_notes_workspace_path(@account, folder_id: folder.id, view: "list")
+    # Keep the page scrollable so the anchor moves when it scrolls.
+    page.execute_script("document.querySelector('[data-notes-main]').insertAdjacentHTML('beforeend', '<div style=\"block-size: 60rem\"></div>')")
     assert_equal [ true, false ], page.evaluate_script("[CSS.supports('position-area', 'block-end span-all'), CSS.supports('anchor-scope', '--notes-confirmation')]")
     assert_equal 1, remove_notes_support_rules("anchor-scope")
     open_folder_trash_confirmation(folder)
@@ -1274,7 +1298,9 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     orbite_settle
     assert_anchored_notes_dropdown(parent_id)
     after_scroll = assert_anchored_notes_dropdown(confirmation_id)
-    refute_equal before.fetch("anchor").fetch("top"), after_scroll.fetch("anchor").fetch("top")
+    # A fixed (sticky) sidebar keeps its folder actions in place while the page scrolls.
+    sidebar_fixed = page.evaluate_script("getComputedStyle(document.querySelector('.n-notes-sidebar-slot')).position === 'sticky'")
+    refute_equal before.fetch("anchor").fetch("top"), after_scroll.fetch("anchor").fetch("top") unless sidebar_fixed
 
     orbite_viewport(690, 480)
     assert_anchored_notes_dropdown(parent_id)

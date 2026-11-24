@@ -43,6 +43,26 @@ class Note < ApplicationRecord
     active_in(account_id).embedding_ready.where("notes.indexed_generation = notes.embedding_generation")
   end
 
+  TREE_PAGE_SIZE = 50
+
+  # Active notes of one folder for the sidebar tree: pinned first, then most recently edited.
+  # @param account_id [Integer] Account whose active tree is read.
+  # @param folder_id [Integer] Folder whose direct notes are listed.
+  # @param page [Integer] 1-based page.
+  # @return [Array(Array<Note>, Boolean)] The page's notes (each answering #pinned_in_tree?) and whether more follow.
+  def self.tree_page(account_id:, folder_id:, page: 1)
+    rows = active_in(account_id).where(note_folder_id: folder_id).left_joins(:pin)
+      .select("notes.*", "note_pins.id AS tree_pin_id")
+      .order(Arel.sql("note_pins.id IS NULL"), content_updated_at: :desc, id: :desc)
+      .offset((page - 1) * TREE_PAGE_SIZE).limit(TREE_PAGE_SIZE + 1).to_a
+    [ rows.first(TREE_PAGE_SIZE), rows.size > TREE_PAGE_SIZE ]
+  end
+
+  # @return [Boolean] Whether a note loaded by {tree_page} is pinned in its folder.
+  def pinned_in_tree?
+    self[:tree_pin_id].present?
+  end
+
   # @param title [String, nil] A title read from a saved Note.
   # @return [String] The saved title, or the localized label for an untitled Note.
   def self.display_title_for(title)

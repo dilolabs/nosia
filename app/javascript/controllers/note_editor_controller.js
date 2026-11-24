@@ -8,7 +8,7 @@ import { Lexical } from "lexxy"
 // the current paragraph and cannot replace multi-character triggers. This controller
 // chooses the item itself in the capture phase, before Lexical or Lexxy see the key.
 export default class extends Controller {
-  static targets = [ "toolbar", "plus" ]
+  static targets = [ "toolbar", "plus", "turnTrigger", "turnMenu", "linkForm", "linkInput" ]
 
   connect() {
     this.editorElement = this.element.querySelector("lexxy-editor")
@@ -33,10 +33,44 @@ export default class extends Controller {
   format(event) {
     const command = event.currentTarget.dataset.command
     this.#editor?.update(() => this.#editor.dispatchCommand(command))
+    this.#closeMenus()
   }
 
   keepSelection(event) {
+    // The link field needs focus; every other toolbar control keeps the text selection.
+    if (!event.target.closest("input")) event.preventDefault()
+  }
+
+  toggleTurnInto() {
+    const open = this.turnMenuTarget.hidden
+    this.turnMenuTarget.hidden = !open
+    this.turnTriggerTarget.setAttribute("aria-expanded", open)
+  }
+
+  openLink() {
+    // The URL field takes focus, so remember the text selection to link.
+    this.linkSelection = this.#editor?.getEditorState().read(() => Lexical.$getSelection()?.clone())
+    this.linkFormTarget.hidden = false
+    this.keepToolbar = true
+    this.linkInputTarget.value = ""
+    this.linkInputTarget.focus()
+  }
+
+  applyLink(event) {
     event.preventDefault()
+    const url = this.linkInputTarget.value.trim()
+    const selection = this.linkSelection
+    this.closeLink()
+    if (!url || !selection) return
+
+    this.#editor.update(() => Lexical.$setSelection(selection.clone()), { discrete: true })
+    this.editorElement.contents.createLinkWithSelectedText(url)
+  }
+
+  closeLink() {
+    this.linkFormTarget.hidden = true
+    this.keepToolbar = false
+    this.#content?.focus()
   }
 
   trackBlock(event) {
@@ -120,8 +154,15 @@ export default class extends Controller {
 
   // -- Floating toolbar -------------------------------------------------------
 
+  #closeMenus() {
+    if (this.hasTurnMenuTarget) {
+      this.turnMenuTarget.hidden = true
+      this.turnTriggerTarget.setAttribute("aria-expanded", "false")
+    }
+  }
+
   #placeToolbar = () => {
-    if (!this.hasToolbarTarget) return
+    if (!this.hasToolbarTarget || this.keepToolbar) return
 
     const selection = document.getSelection()
     const inside = selection.rangeCount > 0 && !selection.isCollapsed &&
@@ -129,6 +170,7 @@ export default class extends Controller {
     // Small screens keep the docked Formatting toolbar instead.
     if (!inside || window.matchMedia("(max-width: 40rem)").matches) {
       this.toolbarTarget.hidden = true
+      this.#closeMenus()
       return
     }
 

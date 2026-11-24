@@ -1,10 +1,33 @@
+<%# Notion-like selection toolbar. Buttons dispatch Lexxy's own command names. %>
 <div class="n-notes-floating-toolbar" role="toolbar" aria-label="<%= t("nosia.notes.toolbar.label") %>" hidden
      data-notes-floating-toolbar data-note-editor-target="toolbar" data-action="mousedown->note-editor#keepSelection">
-  <% [ [ "bold", "B" ], [ "italic", "I" ], [ "strikethrough", "S" ], [ "code", "</>" ] ].each do |command, glyph| %>
-    <button type="button" name="<%= command %>" data-command="<%= command %>" data-action="note-editor#format"
-            aria-label="<%= t("nosia.notes.toolbar.#{command}") %>" title="<%= t("nosia.notes.toolbar.#{command}") %>"
-            class="n-notes-floating-<%= command %>"><%= glyph %></button>
-  <% end %>
-  <button type="button" name="heading" data-command="setFormatHeadingLarge" data-action="note-editor#format"
-          aria-label="<%= t("nosia.notes.toolbar.heading") %>" title="<%= t("nosia.notes.toolbar.heading") %>">H</button>
+  <div class="n-notes-floating-group n-notes-floating-turn">
+    <button type="button" class="n-notes-floating-turn-trigger" aria-haspopup="menu" aria-expanded="false"
+            data-note-editor-target="turnTrigger" data-action="note-editor#toggleTurnInto"><%= t("nosia.notes.toolbar.turn_into") %> ▾</button>
+    <div class="n-notes-floating-menu" role="menu" hidden data-note-editor-target="turnMenu">
+      <% [ [ "setFormatParagraph", "paragraph", "¶" ], [ "setFormatHeadingLarge", "heading1", "H1" ], [ "setFormatHeadingMedium", "heading2", "H2" ],
+           [ "setFormatHeadingSmall", "heading3", "H3" ], [ "insertUnorderedList", "bulleted", "•" ], [ "insertOrderedList", "numbered", "1." ],
+           [ "insertQuoteBlock", "quote", "❝" ], [ "insertCodeBlock", "code_block", "</>" ] ].each do |command, key, glyph| %>
+        <button type="button" role="menuitem" data-command="<%= command %>" data-action="note-editor#format">
+          <span class="n-notes-floating-menu-glyph" aria-hidden="true"><%= glyph %></span><%= t("nosia.notes.toolbar.#{key}") %>
+        </button>
+      <% end %>
+    </div>
+  </div>
+  <div class="n-notes-floating-group">
+    <% [ [ "bold", "B" ], [ "italic", "I" ], [ "underline", "U" ], [ "strikethrough", "S" ] ].each do |command, glyph| %>
+      <button type="button" name="<%= command %>" data-command="<%= command %>" data-action="note-editor#format"
+              aria-label="<%= t("nosia.notes.toolbar.#{command}") %>" title="<%= t("nosia.notes.toolbar.#{command}") %>"
+              class="n-notes-floating-<%= command %>"><%= glyph %></button>
+    <% end %>
+  </div>
+  <div class="n-notes-floating-group">
+    <button type="button" name="link" aria-label="<%= t("nosia.notes.toolbar.link") %>" title="<%= t("nosia.notes.toolbar.link") %>"
+            data-action="note-editor#openLink">↗</button>
+    <%# Not a <form>: this toolbar lives inside the note form. %>
+    <div class="n-notes-floating-link" hidden data-note-editor-target="linkForm">
+      <input type="url" placeholder="https://…" aria-label="<%= t("nosia.notes.toolbar.link_url") %>" form=""
+             data-note-editor-target="linkInput" data-action="keydown.enter->note-editor#applyLink keydown.esc->note-editor#closeLink">
+    </div>
+  </div>
 </div>

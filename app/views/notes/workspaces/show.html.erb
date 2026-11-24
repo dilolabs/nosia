@@ -1,5 +1,9 @@
 <% content_for :title, t("nosia.notes.title") %>
 <% turbo_exempts_page_from_cache %>
+<% content_for :head do %>
+  <%# Notes pages cross-fade only the page; the sidebar and top bar stay in place. %>
+  <meta name="view-transition" content="same-origin">
+<% end %>
 <% list_options = @list_options.without(:view).merge(view: "list") if @list_options.empty? || @list_options[:view] == "folders" %>
 <% list_options ||= @list_options %>
 <div class="n-notes" data-controller="notes-navigation" data-notes-screen="<%= @screen %>"
@@ -7,14 +11,16 @@
      data-action="turbo:before-cache@document->notes-navigation#beforeCache">
   <header class="n-notes-header">
     <div class="n-notes-identity">
-      <h1 class="n-workspace-title"><%= render "notes/workspaces/wordmark" %></h1>
+      <h1 class="sr-only"><%= t("nosia.notes.title") %></h1>
       <%= render "notes/workspaces/accounts", account: @account, memberships: @membership_accounts, compact: true %>
     </div>
     <%= form_with url: account_notes_workspace_path(@account), method: :get, class: "n-notes-search", html: { role: "search" } do |form| %>
       <%= form.label :q, t("nosia.notes.search_label"), class: "sr-only" %>
+      <%= inline_svg "svg/file-search.svg", aria_hidden: true, class: "n-notes-search-icon" %>
       <%= form.search_field :q, value: @list_options[:q], size: 24, maxlength: NotesWorkspaceRendering::MAX_QUERY_LENGTH,
-                            placeholder: t("nosia.notes.search_label"), class: "n-field" %>
-      <%= form.submit t("nosia.notes.search"), class: "n-workspace-button" %>
+                            placeholder: t("nosia.notes.search_placeholder"), class: "n-field", autocomplete: "off" %>
+      <kbd class="n-notes-search-kbd" aria-hidden="true">⌘K</kbd>
+      <button type="submit" class="n-notes-search-submit"><span class="sr-only"><%= t("nosia.notes.search") %></span>↵</button>
     <% end %>
     <%= render "notes/workspaces/header_actions", account: @account, options: list_options, screen: @screen %>
   </header>

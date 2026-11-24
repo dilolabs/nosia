@@ -102,6 +102,7 @@ fr:
           not_uploading: Cette importation n’accepte plus de fichiers.
       title: Notes
       wordmark_label: Nosia Notes
+      search_placeholder: Rechercher dans les notes…
       slash:
         empty: Aucun bloc correspondant
         open: Insérer un bloc
@@ -130,6 +131,18 @@ fr:
           label: Séparateur
           hint: Séparer des sections
       toolbar:
+        turn_into: Texte
+        paragraph: Texte
+        heading1: Titre 1
+        heading2: Titre 2
+        heading3: Titre 3
+        bulleted: Liste à puces
+        numbered: Liste numérotée
+        quote: Citation
+        code_block: Code
+        underline: Souligné
+        link: Lien
+        link_url: Adresse du lien
         label: Mise en forme du texte
         bold: Gras
         italic: Italique
