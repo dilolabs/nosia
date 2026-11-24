@@ -486,3 +486,7 @@
   color: var(--nx-ink-2);
   background: var(--nx-stone-2);
 }
+.dark .n-notes .lexxy-editor__content li[role="checkbox"][aria-checked="true"]::before,
+.dark .n-notes .lexxy-content li[aria-checked="true"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23121210' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}

@@ -144,7 +144,8 @@
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 
-.n-notes {
+.n-notes,
+.n-orbite-shell .n-orbite-main:has(.n-notes) {
   --nx-paper: #faf9f6;
   --nx-stone: #efece6;
   --nx-stone-2: #f4f2ed;
@@ -162,7 +163,8 @@
   font-family: var(--nx-font-ui);
 }
 
-.dark .n-notes {
+.dark .n-notes,
+.dark .n-orbite-shell .n-orbite-main:has(.n-notes) {
   --nx-paper: #121210;
   --nx-stone: #1c1b18;
   --nx-stone-2: #232220;
@@ -184,3 +186,38 @@
   color: var(--nx-ink);
 }
 .n-notes-wordmark i { font-style: normal; color: var(--nx-signal); }
+
+/* Surfaces: the Orbite canvas that hosts Notes takes the Paper surface. */
+.n-orbite-shell .n-orbite-main:has(.n-notes) {
+  background: var(--nx-paper);
+  border-color: var(--nx-line);
+  color: var(--nx-ink);
+}
+.n-notes { color: var(--nx-ink); }
+
+/* Buttons: neutral by default, Ink for the primary action. Green stays reserved for Nosia. */
+.n-notes :is(.n-workspace-button, .n-notes-button) {
+  border: 1px solid var(--nx-line);
+  background: var(--nx-paper);
+  color: var(--nx-ink);
+  font-family: var(--nx-font-ui);
+}
+.n-notes :is(.n-workspace-button, .n-notes-button):hover { background: var(--nx-stone); }
+.n-notes :is(.n-workspace-primary, .n-notes-primary) {
+  border-color: var(--nx-ink);
+  background: var(--nx-ink);
+  color: var(--nx-paper);
+}
+.n-notes :is(.n-workspace-primary, .n-notes-primary):hover { background: var(--nx-ink); opacity: .88; }
+.n-notes :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--nx-ink);
+  outline-offset: 2px;
+}
+
+/* Fields */
+.n-notes :is(.n-field, input[type="search"], input[type="text"], select, textarea) {
+  border-color: var(--nx-line);
+  background: var(--nx-paper);
+  color: var(--nx-ink);
+}
+.n-notes :is(.n-field, input, textarea)::placeholder { color: var(--nx-ink-3); }

@@ -62,7 +62,12 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_equal "#faf9f6", page.evaluate_script(paper)
     assert_match "Space Grotesk", page.evaluate_script("getComputedStyle(document.querySelector('.n-notes-wordmark')).fontFamily")
     assert_selector ".n-notes-wordmark i", text: "."
+    surface = "getComputedStyle(document.querySelector('.n-orbite-main')).backgroundColor"
+    assert_equal "rgb(250, 249, 246)", page.evaluate_script(surface)
+    primary = "getComputedStyle(document.querySelector('.n-notes .n-workspace-primary')).backgroundColor"
+    assert_equal "rgb(22, 21, 15)", page.evaluate_script(primary)
     orbite_theme(true)
+    assert_equal "rgb(18, 18, 16)", page.evaluate_script(surface)
     assert_equal "#121210", page.evaluate_script(paper)
     orbite_theme(false)
     visit chats_path
