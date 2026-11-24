@@ -187,11 +187,15 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_equal "rgb(250, 249, 246)", page.evaluate_script(surface)
     primary = "getComputedStyle(document.querySelector('.n-notes .n-workspace-primary')).backgroundColor"
     assert_equal "rgb(22, 21, 15)", page.evaluate_script(primary)
-    # The Orbite frame and rail keep the app's sage palette around the Notes panel.
+    # A neutral Stone frame; green only marks the active Notes rail entry.
     frame = "getComputedStyle(document.querySelector('.n-orbite-shell')).backgroundColor"
-    assert_equal "rgb(238, 241, 235)", page.evaluate_script(frame)
+    assert_equal "rgb(244, 242, 237)", page.evaluate_script(frame)
+    dot = "getComputedStyle(document.querySelector('.n-orbite-rail a[href=\"/notes\"]'), '::after').backgroundColor"
+    assert_equal "rgb(31, 207, 93)", page.evaluate_script(dot)
+    other = "getComputedStyle(document.querySelector('.n-orbite-rail a[href=\"/sources\"]'), '::after').backgroundColor"
+    assert_not_equal "rgb(31, 207, 93)", page.evaluate_script(other)
     orbite_theme(true)
-    assert_equal "rgb(23, 30, 24)", page.evaluate_script(frame)
+    assert_equal "rgb(14, 14, 12)", page.evaluate_script(frame)
     assert_equal "rgb(18, 18, 16)", page.evaluate_script(surface)
     assert_equal "#121210", page.evaluate_script(paper)
     orbite_theme(false)
