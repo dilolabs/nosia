@@ -208,7 +208,6 @@
   gap: .375rem;
   margin-block-end: .625rem;
 }
-.n-notes-editor-toolbar:has(.n-notes-icon-picker) { grid-template-columns: auto auto minmax(0, 1fr) auto; }
 .n-notes-editor-toolbar .n-notes-back { margin: 0; }
 .n-notes-editor-toolbar .n-notes-icon-button .n-notes-icon { inline-size: 1.5rem; block-size: 1.5rem; }
 .n-notes-editor-context { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -220,12 +219,6 @@
   gap: .375rem .75rem;
 }
 .n-notes-form > :is(input, select) { justify-self: start; }
-.n-notes-form input#note_title {
-  inline-size: 100%;
-  font-size: clamp(1.5rem, 2vw, 1.75rem);
-  font-weight: 650;
-  letter-spacing: -.025em;
-}
 .n-notes-form lexxy-editor {
   --notes-editor-radius: 1.25rem;
   --lexxy-color-canvas: var(--nx-paper);
@@ -512,3 +505,139 @@
 .n-notes-tree-pin { margin-inline-start: auto; font-family: var(--nx-font-mono); font-size: .6875rem; color: var(--nx-ink-3); }
 .n-notes-tree-folder-actions { grid-column: 1 / -1; padding-inline-start: 1.25rem; }
 .n-notes-list { max-inline-size: 48rem; }
+
+/* Document page: icon, title and body read as one page, without form chrome. */
+.n-notes-form { max-inline-size: 46rem; margin-inline: auto; inline-size: 100%; }
+.n-notes-page-head { display: grid; gap: .125rem; padding-block: .25rem; }
+.n-notes-page-head .n-notes-icon-picker { justify-self: start; order: -1; }
+.n-notes-page-head .n-notes-page-icon { font-size: 2rem; min-inline-size: 2.75rem; min-block-size: 2.75rem; color: var(--nx-ink-3); }
+.n-notes .n-notes-form input.n-notes-page-title {
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--nx-font-display);
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+  color: var(--nx-ink);
+}
+.n-notes .n-notes-form .n-notes-page-title::placeholder { color: var(--nx-ink-3); }
+.n-notes .n-notes-form .n-notes-page-title:focus-visible { outline: none; }
+.n-notes-page-meta { display: flex; flex-wrap: wrap; gap: .375rem; margin: .25rem 0 0; }
+.n-notes-page-tag {
+  font-family: var(--nx-font-mono);
+  font-size: .75rem;
+  padding: .125rem .5rem;
+  border-radius: 5px;
+  background: var(--nx-stone);
+  color: var(--nx-ink);
+  text-decoration: none;
+}
+.n-notes .n-notes-form lexxy-editor { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.n-notes .n-notes-form lexxy-editor:focus-within { outline: none; box-shadow: none; }
+.n-notes .n-notes-form .lexxy-editor__content {
+  padding-inline: 0;
+  font-family: var(--nx-font-ui);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--nx-ink);
+}
+.n-notes .n-notes-form .lexxy-editor__content :is(h2, h3, h4) { font-family: var(--nx-font-display); letter-spacing: -.015em; }
+.n-notes .n-notes-body-heading { justify-content: flex-end; min-block-size: 0; }
+
+/* "/" block menu items (Lexxy renders and filters the menu) */
+.n-notes-slash-item { display: flex; align-items: center; gap: .625rem; }
+.n-notes-slash-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 1px solid var(--nx-line, rgb(22 21 15 / .09));
+  border-radius: 6px;
+  font-size: .8125rem;
+  flex: none;
+}
+.n-notes-slash-text { display: grid; line-height: 1.25; }
+.n-notes-slash-label { font-weight: 500; font-size: .8125rem; }
+.n-notes-slash-hint { font-size: .6875rem; opacity: .6; }
+
+/* Floating selection toolbar: an Ink pill above the selection */
+.n-notes-floating-toolbar {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--nx-ink);
+  box-shadow: 0 10px 28px -8px rgb(0 0 0 / .4);
+}
+.n-notes-floating-toolbar[hidden] { display: none; }
+.n-notes-floating-toolbar button {
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 .5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--nx-paper);
+  font-family: var(--nx-font-ui);
+  font-size: .8125rem;
+  cursor: pointer;
+}
+.n-notes-floating-toolbar button:hover { background: rgb(255 255 255 / .12); }
+.n-notes-floating-toolbar .n-notes-floating-bold { font-weight: 700; }
+.n-notes-floating-toolbar .n-notes-floating-italic { font-style: italic; }
+.n-notes-floating-toolbar .n-notes-floating-strikethrough { text-decoration: line-through; }
+.n-notes-floating-toolbar .n-notes-floating-code { font-family: var(--nx-font-mono); }
+
+/* "+" beside the hovered block */
+.n-notes-form { position: relative; }
+.n-notes-block-plus {
+  position: absolute;
+  inset-inline-start: -2.75rem;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-block-start: .1rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--nx-ink-3);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.n-notes-block-plus:hover { background: var(--nx-stone); color: var(--nx-ink); }
+@media (width < 64rem) { .n-notes-block-plus { display: none; } }
+
+/* Quiet chrome around the page */
+.n-notes .n-notes-form lexxy-editor,
+.n-notes .n-notes-form lexxy-editor:focus-within,
+.n-notes .n-notes-form .lexxy-editor__content:focus,
+.n-notes .n-notes-form .lexxy-editor__content:focus-visible { border: 0; outline: none; box-shadow: none; }
+.n-notes .lexxy-prompt-menu__item[aria-selected] { background: var(--nx-stone); color: var(--nx-ink); }
+.n-notes .n-notes-body-heading .n-notes-button,
+.n-notes .n-notes-save-row .n-notes-primary,
+.n-notes .n-notes-tree-folder-actions .n-notes-button {
+  min-block-size: 2.75rem;
+  padding: .25rem .625rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--nx-ink-3);
+  font-family: var(--nx-font-mono);
+  font-size: .75rem;
+  font-weight: 500;
+}
+.n-notes .n-notes-body-heading .n-notes-button:hover,
+.n-notes .n-notes-save-row .n-notes-primary:hover,
+.n-notes .n-notes-tree-folder-actions .n-notes-button:hover { background: var(--nx-stone); color: var(--nx-ink); opacity: 1; }
+@media (max-height: 32rem) {
+  .n-notes-page-head { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: .5rem; }
+  .n-notes-page-head .n-notes-page-meta { grid-column: 1 / -1; }
+  .n-notes .n-notes-form input.n-notes-page-title { font-size: 1.5rem; }
+  .n-notes-page-head .n-notes-page-icon { font-size: 1.375rem; }
+}

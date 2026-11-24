@@ -102,6 +102,40 @@ en:
           not_uploading: This import is no longer accepting files.
       title: Notes
       wordmark_label: Nosia Notes
+      slash:
+        empty: No matching block
+        open: Insert a block
+        heading:
+          label: Heading
+          hint: Large section title
+        subheading:
+          label: Subheading
+          hint: Smaller section title
+        todo:
+          label: To-do list
+          hint: Track tasks with checkboxes
+        bulleted:
+          label: Bulleted list
+          hint: A simple list
+        numbered:
+          label: Numbered list
+          hint: A list with numbers
+        quote:
+          label: Quote
+          hint: Highlight a citation
+        code:
+          label: Code
+          hint: A block of code
+        divider:
+          label: Divider
+          hint: Separate sections
+      toolbar:
+        label: Text formatting
+        bold: Bold
+        italic: Italic
+        strikethrough: Strikethrough
+        code: Inline code
+        heading: Heading
       tree:
         show_more: Show more
       icon:

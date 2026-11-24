@@ -1,0 +1,10 @@
+<div class="n-notes-floating-toolbar" role="toolbar" aria-label="<%= t("nosia.notes.toolbar.label") %>" hidden
+     data-notes-floating-toolbar data-note-editor-target="toolbar" data-action="mousedown->note-editor#keepSelection">
+  <% [ [ "bold", "B" ], [ "italic", "I" ], [ "strikethrough", "S" ], [ "code", "</>" ] ].each do |command, glyph| %>
+    <button type="button" name="<%= command %>" data-command="<%= command %>" data-action="note-editor#format"
+            aria-label="<%= t("nosia.notes.toolbar.#{command}") %>" title="<%= t("nosia.notes.toolbar.#{command}") %>"
+            class="n-notes-floating-<%= command %>"><%= glyph %></button>
+  <% end %>
+  <button type="button" name="heading" data-command="setFormatHeadingLarge" data-action="note-editor#format"
+          aria-label="<%= t("nosia.notes.toolbar.heading") %>" title="<%= t("nosia.notes.toolbar.heading") %>">H</button>
+</div>

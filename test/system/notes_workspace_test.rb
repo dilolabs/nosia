@@ -44,6 +44,77 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_current_path account_notes_workspace_path(@account, tag: "atelier")
   end
 
+  test "the note reads like a document page" do
+    orbite_viewport(1440, 900)
+    @note.edit_content!(expected_revision: @note.content_revision, title: @note.title, body_html: "<p>Interview outline #atelier</p>")
+    visit account_note_path(@account, @note)
+    find("lexxy-editor[connected]")
+
+    title = find_field("Title (optional)")
+    styles = page.evaluate_script(<<~JS, title.native, find(".lexxy-editor__content").native)
+      (() => {
+        const [title, body] = [getComputedStyle(arguments[0]), getComputedStyle(arguments[1])]
+        return { titleBorder: title.borderTopWidth, titleFont: title.fontFamily, titleSize: parseFloat(title.fontSize),
+                 bodyBorder: getComputedStyle(arguments[1].closest("lexxy-editor")).borderTopWidth, bodySize: parseFloat(body.fontSize) }
+      })()
+    JS
+    assert_equal "0px", styles.fetch("titleBorder")
+    assert_match "Space Grotesk", styles.fetch("titleFont")
+    assert_operator styles.fetch("titleSize"), :>=, 32
+    assert_equal "0px", styles.fetch("bodyBorder")
+    assert_operator styles.fetch("bodySize"), :>=, 15
+    assert_selector ".n-notes-page-head [data-note-icon-target='button']"
+    assert_selector ".n-notes-page-meta .n-notes-page-tag", text: "#atelier"
+
+    title.send_keys(:enter)
+    assert page.evaluate_script("document.activeElement.closest('lexxy-editor') !== null")
+  end
+
+  test "the slash menu turns the current line into a block that survives save" do
+    orbite_viewport(1440, 900)
+    visit account_note_path(@account, @note)
+    editor = find("lexxy-editor[connected] .lexxy-editor__content")
+    editor.click
+    editor.send_keys([ :control, :end ], :enter, "/")
+    assert_selector ".lexxy-prompt-menu--visible", text: "To-do list"
+    editor.send_keys("to-do")
+    assert_selector ".lexxy-prompt-menu--visible [aria-selected]", text: "To-do list"
+    editor.send_keys(:enter, "Relancer l'acompte")
+    assert_no_selector ".lexxy-prompt-menu--visible"
+    assert_selector "#notes-body li[role='checkbox']", text: "Relancer l'acompte"
+    assert_no_text "/to-do"
+    assert_save_status "Saved"
+
+    visit account_note_path(@account, @note)
+    assert_selector "#notes-body li[role='checkbox']", text: "Relancer l'acompte"
+
+    editor = find("lexxy-editor[connected] .lexxy-editor__content")
+    editor.click
+    editor.send_keys([ :control, :end ], :enter, "/")
+    editor.send_keys("heading", :enter, "Prochaines étapes")
+    assert_selector "#notes-body h2", text: "Prochaines étapes"
+  end
+
+  test "selecting text shows a floating formatting toolbar" do
+    orbite_viewport(1440, 900)
+    visit account_note_path(@account, @note)
+    find("lexxy-editor[connected]")
+    page.execute_script(<<~JS)
+      const text = document.querySelector("#notes-body .lexxy-editor__content p").firstChild.firstChild
+      const range = document.createRange()
+      range.setStart(text, 0); range.setEnd(text, 9)
+      const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range)
+    JS
+    assert_selector "[data-notes-floating-toolbar]"
+    toolbar = page.evaluate_script("document.querySelector('[data-notes-floating-toolbar]').getBoundingClientRect().toJSON()")
+    word = page.evaluate_script("getSelection().getRangeAt(0).getBoundingClientRect().toJSON()")
+    assert_operator (toolbar["bottom"] - word["top"]).abs, :<=, 16
+    find("[data-notes-floating-toolbar] button[name='bold']").click
+    assert_selector "#notes-body strong", text: "Interview"
+    page.execute_script("getSelection().removeAllRanges()")
+    assert_no_selector "[data-notes-floating-toolbar]"
+  end
+
   test "checklist items toggle by their box and keep their state after reload" do
     orbite_viewport(1440, 900)
     @note.edit_content!(expected_revision: @note.content_revision, title: @note.title,
@@ -267,7 +338,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
             const style = (selector) => getComputedStyle(document.querySelector(selector));
             return {
               overflow: main.scrollWidth - main.clientWidth,
-              radius: parseFloat(style("#notes-body").borderRadius),
+              border: parseFloat(style("#notes-body").borderTopWidth),
               titleSize: parseFloat(style("#note_title").fontSize),
               h1Size: parseFloat(style(".lexxy-editor__content h1").fontSize),
               h2Size: parseFloat(style(".lexxy-editor__content h2").fontSize),
@@ -277,7 +348,8 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
         JS
         label = "notes-polish-#{width}-#{height}-#{dark ? 'dark' : 'light'}"
         assert_operator styles.fetch("overflow"), :<=, 1, label
-        assert_operator styles.fetch("radius"), :>=, 12, label
+        # The Atelier page writes on the canvas itself: no framed editor surface.
+        assert_equal 0, styles.fetch("border"), label
         assert_operator styles.fetch("titleSize"), :>, styles.fetch("h1Size"), "#{label}: note title vs body h1"
         assert_operator styles.fetch("h1Size"), :>, styles.fetch("h2Size"), "#{label}: body h1 vs h2"
         assert_operator styles.fetch("h2Size"), :>, styles.fetch("bodySize"), "#{label}: body h2 vs text"
