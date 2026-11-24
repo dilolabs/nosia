@@ -130,7 +130,12 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
 
     visit account_note_path(@account, @note)
     assert_selector "#notes-body li[role='checkbox'][aria-checked='true']", count: 2
-    assert_includes @note.reload.body_html, %(<li aria-checked="true" value="1">Envoyer le devis</li>)
+    revision = @note.reload.content_revision
+    assert_includes @note.body_html, %(<li aria-checked="true" value="1">Envoyer le devis</li>)
+    # Restoring checked states on open is not an edit.
+    sleep 2.5
+    assert_no_text "Saving"
+    assert_equal revision, @note.reload.content_revision
   end
 
   test "choosing a page icon shows it and keeps it" do
@@ -204,7 +209,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
           return {
             radius: parseFloat(primary.borderRadius),
             primaryFill: primary.backgroundColor,
-            selectedShadow: selected.boxShadow,
+            selectedFill: selected.backgroundColor,
             paneFills: ['.n-notes-sidebar-slot', '.n-notes-main', '.n-notes-reader'].map(selector => style(selector).backgroundColor),
             primaryContrast: contrast(primary.color, primary.backgroundColor),
             focusContrast: contrast(primary.outlineColor, primary.backgroundColor),
@@ -215,7 +220,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
       transparent = "rgba(0, 0, 0, 0)"
       assert_operator styles.fetch("radius"), :>=, 6
       refute_equal transparent, styles.fetch("primaryFill")
-      assert_includes styles.fetch("selectedShadow"), "inset"
+      refute_equal transparent, styles.fetch("selectedFill")
       assert_equal [ transparent ] * 3, styles.fetch("paneFills")
       assert_operator styles.fetch("primaryContrast"), :>=, 4.5
       assert_operator styles.fetch("focusContrast"), :>=, 3, "New note focus ring contrast (dark: #{dark})"
@@ -493,9 +498,10 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_equal "Subfolders of Research", find(toggle).native.accessible_name
     name_bounds = orbite_tab_to(research)
     toggle_bounds = orbite_tab_to(toggle)
+    # Notion-like density with a precise pointer (coarse pointers keep 44px): at least WCAG 2.5.8's 24px.
     [ name_bounds, toggle_bounds ].each do |bounds|
-      assert_operator bounds.fetch("width"), :>=, 44
-      assert_operator bounds.fetch("height"), :>=, 44
+      assert_operator bounds.fetch("width"), :>=, 24
+      assert_operator bounds.fetch("height"), :>=, 32
     end
     assert_equal name_bounds.fetch("top"), toggle_bounds.fetch("top")
     assert_operator toggle_bounds.fetch("right"), :<=, name_bounds.fetch("left")
@@ -601,7 +607,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_no_selector "[data-notes-list]"
     fill_in "Title (optional)", with: "Browser title"
     find(".lexxy-editor__content").send_keys(:end, " revised")
-    click_on "Save note"
+    save_note_now
     assert_field "Title (optional)", with: "Browser title"
     assert_text "Interview outline revised"
     click_on "Back to list"
@@ -2186,7 +2192,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
 
     page.execute_script("window.confirm = window.ordinaryConfirm; window.fetch = window.ordinaryFetch")
     dismiss_confirm(/unsaved changes/i) { click_on "Back to list" }
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_equal [ "Keep the draft after cancelling", 2 ], @note.reload.values_at(:title, :content_revision)
   end
@@ -2232,7 +2238,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
 
     page.execute_script("window.confirm = window.ordinaryConfirm")
     dismiss_confirm(/unsaved changes/i) { click_on "Back to list" }
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_equal [ "Draft during departure", "Interview outline still here", 2 ], @note.reload.values_at(:title, :body_text, :content_revision)
   end
@@ -2268,7 +2274,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_equal "Keep the 409 draft\n\nInterview outline in the open editor", page.evaluate_script("window.copiedNote")
     page.execute_script("window.confirm = window.ordinaryConfirm; window.fetch = window.ordinaryFetch")
     dismiss_confirm(/unsaved changes/i) { click_on "Back to list" }
-    click_on "Save note"
+    save_note_now
     assert_save_status "This change is not available."
     assert_button "Copy draft"
     assert_no_button "Load saved version"
@@ -2297,7 +2303,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
 
     page.execute_script("window.confirm = window.ordinaryConfirm; window.fetch = window.ordinaryFetch")
     dismiss_confirm(/unsaved changes/i) { click_on "Back to list" }
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_equal [ "Keep the 404 draft", 2 ], @note.reload.values_at(:title, :content_revision)
   end
@@ -2401,7 +2407,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_button "Copy draft"
     refute page.evaluate_script("window.dispatchEvent(new Event('beforeunload', { cancelable: true }))")
     page.execute_script("window.fetch = window.ordinaryFetch")
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_equal [ "Keep after network error", 2 ], @note.reload.values_at(:title, :content_revision)
   end
@@ -2483,7 +2489,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_field "Title (optional)", with: "Keep after superseding Back"
     assert_equal 2, page.evaluate_script("window.visitWarnings")
     page.execute_script("window.fetch = window.ordinaryFetch")
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_current_path editor_path
     assert_equal [ "Keep after superseding Back", 2 ], @note.reload.values_at(:title, :content_revision)
@@ -2667,7 +2673,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert NotePin.exists?(note_id: @note.id)
     assert_equal [ "Field notes", 1 ], @note.reload.values_at(:title, :content_revision)
     page.execute_script("window.fetch = window.ordinaryFetch")
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_equal [ "Keep despite successful pin", 2 ], @note.reload.values_at(:title, :content_revision)
   end
@@ -2697,7 +2703,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     refute NoteFolderTrashing.exists?(note_folder_id: folder.id)
 
     page.execute_script("window.fetch = window.ordinaryFetch")
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     click_on "New note"
     assert_current_path new_account_note_path(@account, folder_id: folder.id)
@@ -2764,7 +2770,12 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
   test "the ordinary HTML note form works when Lexxy is present but autosave is not" do
     visit account_note_path(@account, @note)
     editor = find("lexxy-editor[connected] .lexxy-editor__content")
-    page.execute_script("document.querySelector('.n-notes-form').removeAttribute('data-controller')")
+    page.execute_script(<<~JS)
+      const form = document.querySelector('.n-notes-form')
+      form.removeAttribute('data-controller')
+      // Without autosave the Save button is the way to submit.
+      form.querySelector("[data-note-autosave-target='save']").hidden = false
+    JS
     editor.send_keys(:end, " from the form")
     click_on "Save note"
     assert_selector "input[name='note[expected_revision]'][value='2']", visible: :all
@@ -2818,7 +2829,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_no_selector "lexxy-toolbar"
     assert_selector ".n-notes-body-heading button[aria-expanded=false]:focus"
     assert_selector ".lexxy-editor__content strong", exact_text: "Interview outline"
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_includes @note.reload.body_html, "<strong>Interview outline</strong>"
   end
@@ -3165,6 +3176,11 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
       end
       # Give Turbo a repaint to process the fetched HTML, if it didn't intercept it.
       orbite_settle
+    end
+
+    def save_note_now
+      # Autosave hides the Save button; submitting the form is the same path as Ctrl+S.
+      page.execute_script("document.querySelector('form.n-notes-form').requestSubmit()")
     end
 
     def assert_save_status(text)

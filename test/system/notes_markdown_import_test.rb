@@ -200,7 +200,7 @@ class NotesMarkdownImportTest < ApplicationSystemTestCase
     assert_current_path new_account_note_import_path(@account)
     page.go_forward
     assert_selector "[data-note-import-report]", text: "Import report: Coffre"
-    click_link "Accueil"
+    within("[data-notes-main]") { click_link "Accueil" }
     assert_selector "lexxy-editor[connected]"
     link = find(".lexxy-editor__content a", text: "la réunion")
     first_destination = link[:href]
@@ -213,7 +213,7 @@ class NotesMarkdownImportTest < ApplicationSystemTestCase
     second = import_vault
     assert_text "Import report: Coffre (2)"
     refute_equal first.root_note_folder_id, second.root_note_folder_id
-    click_link "Accueil"
+    within("[data-notes-main]") { click_link "Accueil" }
     assert_selector "lexxy-editor[connected]"
     second_destination = find(".lexxy-editor__content a", text: "la réunion")[:href]
     refute_equal first_destination, second_destination

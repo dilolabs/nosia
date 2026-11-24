@@ -18,11 +18,13 @@ export default class extends Controller {
       item => item.getAttribute("aria-checked") === "true")
     if (!states.includes(true)) return
 
+    this.dispatch("restoring")
     this.element.editor.update(() => {
       this.#checklistItems(Lexical.$getRoot()).forEach((item, index) => {
         if (states[index]) item.setChecked(true)
       })
     }, { discrete: true })
+    this.dispatch("restored")
   }
 
   toggle(event) {

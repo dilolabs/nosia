@@ -7,7 +7,7 @@ const REGIONS = ["notes-sidebar", "notes-editor-heading", "notes-header-actions"
 const MEANINGFUL_TEXT = /[^\p{White_Space}\p{Cc}\p{Cf}]/u
 
 export default class extends Controller {
-  static targets = ["editor", "title", "revision", "formatting", "status", "retry", "copy", "load", "copyStatus", "copyText"]
+  static targets = ["editor", "title", "revision", "formatting", "status", "retry", "copy", "load", "copyStatus", "copyText", "save"]
   static values = { messages: Object, recovered: Boolean }
 
   connect() {
@@ -39,6 +39,7 @@ export default class extends Controller {
     const toolbar = this.editorTarget.toolbarElement
     toolbar.id = this.formattingTarget.getAttribute("aria-controls")
     this.formattingTarget.hidden = false
+    if (this.hasSaveTarget) this.saveTarget.hidden = true
     this.editorTarget.editorContentElement.classList.add("lexxy-content")
     this.content = this.#readContent()
   }
@@ -60,8 +61,18 @@ export default class extends Controller {
     }
   }
 
+  // Restoring saved checklist states on open is not an edit: adopt it as the baseline.
+  pauseForRestore() {
+    this.restoring = true
+  }
+
+  rebaseline() {
+    this.restoring = false
+    if (this.content && !this.dirty) this.content = this.#readContent()
+  }
+
   changed(event) {
-    if (!this.content || (event.target !== this.titleTarget && !this.editorTarget.contains(event.target))) return
+    if (this.restoring || !this.content || (event.target !== this.titleTarget && !this.editorTarget.contains(event.target))) return
 
     const content = this.#readContent()
     if (content.title === this.content.title && content.body === this.content.body) return

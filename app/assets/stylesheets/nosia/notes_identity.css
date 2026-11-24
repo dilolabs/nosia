@@ -221,3 +221,27 @@
   color: var(--nx-ink);
 }
 .n-notes :is(.n-field, input, textarea)::placeholder { color: var(--nx-ink-3); }
+
+/* The Orbite frame around Notes follows Ink & Signal instead of sage, on Notes pages only. */
+.n-orbite-shell:has(.n-notes) {
+  --orbite-shell: #f4f2ed;
+  --orbite-paper: #faf9f6;
+  --orbite-bubble: #efece6;
+  --orbite-text: #16150f;
+  --orbite-muted: rgb(22 21 15 / .62);
+  --orbite-line: rgb(22 21 15 / .09);
+  --orbite-control: #8a857b;
+  --orbite-accent: #16150f;
+  --orbite-on-accent: #faf9f6;
+}
+.dark .n-orbite-shell:has(.n-notes) {
+  --orbite-shell: #0e0e0c;
+  --orbite-paper: #121210;
+  --orbite-bubble: #1c1b18;
+  --orbite-text: #ecebe6;
+  --orbite-muted: rgb(236 235 230 / .62);
+  --orbite-line: rgb(236 235 230 / .09);
+  --orbite-control: #8a857b;
+  --orbite-accent: #ecebe6;
+  --orbite-on-accent: #121210;
+}
