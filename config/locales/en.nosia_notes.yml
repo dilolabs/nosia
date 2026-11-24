@@ -101,6 +101,7 @@ en:
           content_conflict: A previously uploaded file has changed. Select the folder again.
           not_uploading: This import is no longer accepting files.
       title: Notes
+      wordmark_label: Nosia Notes
       title_singular: Note
       no_account: You need access to an account to use Notes.
       account: "Account: %{name}"

@@ -7,7 +7,7 @@
      data-action="turbo:before-cache@document->notes-navigation#beforeCache">
   <header class="n-notes-header">
     <div class="n-notes-identity">
-      <h1 class="n-workspace-title"><%= t("nosia.notes.title") %></h1>
+      <h1 class="n-workspace-title"><%= render "notes/workspaces/wordmark" %></h1>
       <%= render "notes/workspaces/accounts", account: @account, memberships: @membership_accounts, compact: true %>
     </div>
     <%= form_with url: account_notes_workspace_path(@account), method: :get, class: "n-notes-search", html: { role: "search" } do |form| %>

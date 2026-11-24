@@ -101,6 +101,7 @@ fr:
           content_conflict: Un fichier déjà envoyé a changé. Sélectionnez à nouveau le dossier.
           not_uploading: Cette importation n’accepte plus de fichiers.
       title: Notes
+      wordmark_label: Nosia Notes
       title_singular: Note
       no_account: Vous devez avoir accès à un compte pour utiliser Notes.
       account: "Compte : %{name}"

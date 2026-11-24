@@ -14,6 +14,13 @@ class NotesWorkspaceTest < ActionDispatch::IntegrationTest
     sign_in(@user)
   end
 
+  test "notes pages request no third-party fonts" do
+    get account_note_path(@account, @note)
+    assert_response :success
+    assert_no_match %r{fonts\.(googleapis|gstatic)\.com}, response.body
+    assert_select ".n-notes-wordmark i", text: "."
+  end
+
   test "entry opens the first authorized account and Notes is in desktop and mobile navigation" do
     get "/notes"
     assert_redirected_to workspace

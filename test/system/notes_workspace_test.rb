@@ -23,6 +23,21 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
+  test "notes use the Ink and Signal identity without restyling the rest of the app" do
+    orbite_viewport(1440, 900)
+    visit account_note_path(@account, @note)
+    orbite_theme(false)
+    paper = "getComputedStyle(document.querySelector('.n-notes')).getPropertyValue('--nx-paper').trim()"
+    assert_equal "#faf9f6", page.evaluate_script(paper)
+    assert_match "Space Grotesk", page.evaluate_script("getComputedStyle(document.querySelector('.n-notes-wordmark')).fontFamily")
+    assert_selector ".n-notes-wordmark i", text: "."
+    orbite_theme(true)
+    assert_equal "#121210", page.evaluate_script(paper)
+    orbite_theme(false)
+    visit chats_path
+    assert_equal "", page.evaluate_script("getComputedStyle(document.body).getPropertyValue('--nx-paper').trim()")
+  end
+
   test "rounded Orbite notes keep one paper surface and visible keyboard controls" do
     orbite_viewport(1440, 900)
     visit account_note_path(@account, @note)
