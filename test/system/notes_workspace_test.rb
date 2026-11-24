@@ -23,6 +23,27 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
+  test "atelier layout puts notes in the tree and lists in the main area" do
+    orbite_viewport(1440, 900)
+    @note.edit_content!(expected_revision: @note.content_revision, title: @note.title, body_html: "<p>Interview outline #atelier</p>")
+    visit account_note_path(@account, @note)
+
+    assert_no_selector ".n-notes-list"
+    within("[data-notes-tree]") { assert_link @note.title }
+    fill_in "Title (optional)", with: "Field notes v2"
+    assert_save_status "Saved"
+    within("[data-notes-tree]") { assert_link "Field notes v2" }
+    @note.reload
+
+    within("[data-notes-sidebar]") { click_on "#atelier" }
+    assert_selector "[data-notes-main] [data-notes-list-page]"
+    within("[data-notes-list-page]") { click_on @note.title }
+    assert_no_selector ".n-notes-list"
+    find("[data-notes-back]").click
+    assert_selector "[data-notes-list-page]"
+    assert_current_path account_notes_workspace_path(@account, tag: "atelier")
+  end
+
   test "checklist items toggle by their box and keep their state after reload" do
     orbite_viewport(1440, 900)
     @note.edit_content!(expected_revision: @note.content_revision, title: @note.title,
@@ -95,7 +116,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
           const style = (selector) => getComputedStyle(document.querySelector(selector));
           const primary = style(arguments[1]);
           const selected = style(arguments[0]);
-          const preview = style(`${arguments[0]} .n-notes-preview`);
+          const preview = style(`${arguments[0]} .n-notes-tree-note-title`);
           const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
           const luminance = color => {
             canvas.fillStyle = color;
@@ -113,7 +134,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
             radius: parseFloat(primary.borderRadius),
             primaryFill: primary.backgroundColor,
             selectedShadow: selected.boxShadow,
-            paneFills: ['.n-notes-sidebar-slot', '.n-notes-list', '.n-notes-reader'].map(selector => style(selector).backgroundColor),
+            paneFills: ['.n-notes-sidebar-slot', '.n-notes-main', '.n-notes-reader'].map(selector => style(selector).backgroundColor),
             primaryContrast: contrast(primary.color, primary.backgroundColor),
             focusContrast: contrast(primary.outlineColor, primary.backgroundColor),
             previewContrast: contrast(preview.color, selected.backgroundColor)
@@ -366,8 +387,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
   test "the medium layout keeps its list and editor, and moves one sidebar into a keyboard dialog" do
     orbite_viewport(960, 850)
     visit account_notes_workspace_path(@account)
-    assert_selector "[data-notes-list]"
-    assert_selector ".n-notes-reader"
+    assert_selector "[data-notes-main] [data-notes-list]"
     assert_no_selector "[data-notes-sidebar]"
 
     trigger = find(".n-notes-folder-trigger")
@@ -383,8 +403,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     orbite_viewport(1280, 850)
     assert_no_selector "#notes-folders-dialog[open]", visible: :all
     assert_selector ".n-notes-sidebar-slot [data-notes-sidebar]"
-    assert_selector "[data-notes-list]"
-    assert_selector ".n-notes-reader"
+    assert_selector "[data-notes-main] [data-notes-list]"
   end
 
   test "the compact folder tree gives the name and chevron separate targets on one row" do
@@ -1205,7 +1224,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     orbite_tab_to("#{pin_form} button")
     page.driver.browser.action.send_keys(:enter).perform
     assert_current_path account_note_path(@account, @note, **options)
-    assert_selector "[data-note-id='#{@note.id}']", text: "Pinned"
+    assert_selector "form[action='#{account_note_pin_path(@account, @note, **options)}'] input[name='_method'][value='delete']", visible: :all
     assert NotePin.exists?(account: @account, note: @note)
     assert_field "Title (optional)", with: "Updated from tablet"
   end
@@ -2194,7 +2213,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     watch_dirty_departure("Keep the 404 draft")
     destination.trash
 
-    within("#notes-list") { click_on "Another note" }
+    within("[data-notes-tree]") { click_on "Another note" }
     assert_http_departure_status 404
     assert_current_path editor_path
     assert_save_status "Could not open that page. Your draft is still here."
@@ -2270,7 +2289,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_save_status "Could not save"
     destination.trash
 
-    within("#notes-list") { click_on "Pending destination" }
+    within("[data-notes-tree]") { click_on "Pending destination" }
     wait_for_held_notes_get
     click_on "Back to list"
     assert_equal 2, page.evaluate_script("window.visitWarnings")
@@ -2336,6 +2355,8 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     page.execute_script("window.releaseNoteSave()")
     assert_save_status "Saved"
 
+    # The tree refreshes its rows after the save acknowledgement.
+    assert_selector "[data-notes-tree] li:first-child[data-note-id='#{@note.id}']"
     assert_equal [ @note.id, other_note.id ], browser_list_note_ids
     assert_selector "#{focused}:focus"
     assert_equal account_note_path(@account, other_note, folder_id: folder.id),
@@ -2424,7 +2445,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     destination.trash
     destination.purge(by: users(:picker_owner))
 
-    within("#notes-list") { click_on "Deleted destination" }
+    within("[data-notes-tree]") { click_on "Deleted destination" }
     wait_for_held_notes_get
     assert_equal 0, page.evaluate_script("window.visitWarnings")
     fill_in "Title (optional)", with: "Keep the styled draft"
@@ -2814,7 +2835,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     def open_folder_trash_confirmation(folder)
       actions = "#folder-actions-#{folder.id}:popover-open"
       confirmation = "#trash-folder-#{folder.id}:is(:popover-open, :modal)"
-      within "#notes-list" do
+      within "[data-notes-tree-folder-actions], [data-notes-list-page]", match: :first do
         click_button "Folder actions" unless has_selector?(actions, wait: 0)
         within(actions) { click_button "Trash folder" } unless has_selector?(confirmation, wait: 0)
       end
@@ -3039,7 +3060,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     end
 
     def browser_list_note_ids
-      all("#notes-list [data-note-id]").map { |item| item["data-note-id"].to_i }
+      all("[data-notes-tree] [data-note-id]").map { |item| item["data-note-id"].to_i }
     end
 
     def watch_dirty_departure(title)
@@ -3053,7 +3074,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
         window.departureConfirmations = 0
         window.confirm = () => { window.departureConfirmations++; return true }
         document.addEventListener("turbo:before-fetch-response", event => {
-          if (event.target === document.documentElement || event.target.matches("#notes-list form")) {
+          if (event.target === document.documentElement || event.target.matches("#notes-list form, [data-notes-tree-folder-actions] form")) {
             window.departureStatus = event.detail.fetchResponse.statusCode
           }
         })

@@ -102,6 +102,8 @@ en:
           not_uploading: This import is no longer accepting files.
       title: Notes
       wordmark_label: Nosia Notes
+      tree:
+        show_more: Show more
       icon:
         change: Change icon
         choose: Choose an icon

@@ -59,6 +59,7 @@ Rails.application.routes.draw do
         resources :note_folders, path: "note-folders", controller: "folders", only: %i[ new create edit update ] do
           resource :trashing, only: %i[ create destroy ], controller: "folder_trashings"
           resource :purge, only: :destroy, controller: "folder_purges"
+          resource :tree_notes, only: :show, controller: "folder_tree_notes"
         end
         resources :notes, only: %i[ new create show update ] do
           resource :index_status, only: :show

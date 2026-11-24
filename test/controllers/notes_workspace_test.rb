@@ -670,7 +670,8 @@ class NotesWorkspaceTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_select "#notes-sidebar a[aria-current=page][href='#{destination_list}']", text: "Reading"
-    assert_select "#notes-list [data-note-id='#{@note.id}'] a[aria-current=page]"
+    frame = ActionView::RecordIdentifier.dom_id(destination, :tree_notes)
+    assert_select "[data-notes-tree] turbo-frame##{frame}[src='#{account_note_folder_tree_notes_path(@account, destination, current_note_id: @note.id)}']"
     assert_select "a[data-notes-back][href='#{destination_list}']"
   end
 

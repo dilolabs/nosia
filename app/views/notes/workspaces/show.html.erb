@@ -26,29 +26,29 @@
   <div class="n-notes-workspace">
     <div class="n-notes-sidebar-slot" data-notes-navigation-target="inline">
       <%= render "notes/workspaces/sidebar", account: @account, folders: @active_folder_map, groups: @folder_groups,
-                 tags: @tags, options: @list_options, selected_folder: @selected_folder %>
+                 tags: @tags, options: @list_options, selected_folder: @selected_folder, current_note: @note %>
     </div>
     <% if @screen == "trash" %>
       <%= render "notes/workspaces/trash", account: @account, active_folders: @active_folder_map,
                  folders: @trash_folders, paths: @trash_folder_map, notes: @trash_notes,
                  direct_folder_ids: @direct_folder_ids, direct_note_ids: @direct_note_ids %>
     <% else %>
-      <%= render "notes/workspaces/list", account: @account, notes: @notes, options: list_options,
-                 folder: @selected_folder, folders: @active_folder_map, selected_note: @note, page: @page, more: @has_more_notes %>
-      <section class="n-notes-reader" aria-labelledby="notes-reader-heading">
-        <% if @note %>
-          <%= render "notes/workspaces/editor", account: @account, note: @note, options: list_options,
-                     folders: @active_folder_map, form_title: @form_title, form_body_html: @form_body_html,
-                     form_revision: @form_revision, seed_tag: @form_seed_tag %>
-        <% elsif @folder %>
-          <%= render "notes/folders/form", account: @account, folder: @folder, options: list_options, folders: @active_folder_map %>
+      <div class="n-notes-main" data-notes-main>
+        <% if @note || @folder %>
+          <section class="n-notes-reader" aria-labelledby="notes-reader-heading">
+            <% if @note %>
+              <%= render "notes/workspaces/editor", account: @account, note: @note, options: list_options,
+                         folders: @active_folder_map, form_title: @form_title, form_body_html: @form_body_html,
+                         form_revision: @form_revision, seed_tag: @form_seed_tag %>
+            <% else %>
+              <%= render "notes/folders/form", account: @account, folder: @folder, options: list_options, folders: @active_folder_map %>
+            <% end %>
+          </section>
         <% else %>
-          <div class="n-notes-empty">
-            <h2 id="notes-reader-heading"><%= t("nosia.notes.editor") %></h2>
-            <p><%= t("nosia.notes.select_note") %></p>
-          </div>
+          <%= render "notes/workspaces/list", account: @account, notes: @notes, options: list_options,
+                     folder: @selected_folder, folders: @active_folder_map, selected_note: @note, page: @page, more: @has_more_notes %>
         <% end %>
-      </section>
+      </div>
     <% end %>
   </div>
 

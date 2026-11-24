@@ -1,4 +1,4 @@
-<%# locals: (account:, groups:, parent_id:, selected_folder:, open_ids:) %>
+<%# locals: (account:, groups:, parent_id:, selected_folder:, open_ids:, current_note: nil) %>
 <% if (children = groups[parent_id]).present? %>
   <ul class="n-notes-tree">
     <% children.each do |folder| %>
@@ -12,8 +12,18 @@
             <summary class="n-notes-tree-toggle" aria-label="<%= t("nosia.notes.subfolders_of", name:) %>">
               <%= inline_svg "svg/chevron-right.svg", aria_hidden: true, class: "n-notes-icon" %>
             </summary>
-            <%= render("notes/workspaces/folder_tree", account:, groups:, parent_id: folder.id, selected_folder:, open_ids:) %>
+            <%= render("notes/workspaces/folder_tree", account:, groups:, parent_id: folder.id, selected_folder:, open_ids:, current_note:) %>
           <% end %>
+        <% end %>
+        <% if current_note && folder.id == current_note.note_folder_id && !folder.general? %>
+          <div class="n-notes-tree-folder-actions" data-notes-tree-folder-actions>
+            <%= render "notes/workspaces/folder_actions", account:, folder:, options: {} %>
+          </div>
+        <% end %>
+        <% if open_ids.include?(folder.id) %>
+          <%= turbo_frame_tag dom_id(folder, :tree_notes), src: account_note_folder_tree_notes_path(account, folder, current_note_id: current_note&.id),
+                              loading: :lazy, target: "_top", class: "n-notes-tree-notes-frame",
+                              data: { current_note_id: current_note&.id } %>
         <% end %>
       </li>
     <% end %>

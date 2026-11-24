@@ -102,6 +102,8 @@ fr:
           not_uploading: Cette importation n’accepte plus de fichiers.
       title: Notes
       wordmark_label: Nosia Notes
+      tree:
+        show_more: Afficher plus
       icon:
         change: Changer l’icône
         choose: Choisir une icône

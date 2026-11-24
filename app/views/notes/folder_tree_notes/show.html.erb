@@ -1,0 +1,25 @@
+<% frame_id = @page == 1 ? dom_id(@folder, :tree_notes) : "#{dom_id(@folder, :tree_notes)}_page_#{@page}" %>
+<%= turbo_frame_tag frame_id, target: "_top" do %>
+  <ul class="n-notes-tree-notes">
+    <% @notes.each do |note| %>
+      <li id="<%= dom_id(note, :notes_tree_item) %>" data-note-id="<%= note.id %>">
+        <%= link_to account_note_path(@account, note, folder_id: @folder.id), class: "n-notes-tree-note",
+                    aria: { current: ("page" if note.id == @current_note_id) } do %>
+          <span class="n-notes-tree-note-icon" aria-hidden="true"><%= notes_icon(note) %></span>
+          <span class="n-notes-tree-note-title"><%= notes_title(note) %></span>
+          <% if @pinned_ids.include?(note.id) %>
+            <span class="n-notes-tree-pin"><%= t("nosia.notes.pinned") %></span>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+    <% if @more %>
+      <li>
+        <%= turbo_frame_tag "#{dom_id(@folder, :tree_notes)}_page_#{@page + 1}", target: "_top" do %>
+          <%= link_to t("nosia.notes.tree.show_more"), account_note_folder_tree_notes_path(@account, @folder, page: @page + 1, current_note_id: @current_note_id),
+                      class: "n-notes-tree-more", data: { turbo_frame: "#{dom_id(@folder, :tree_notes)}_page_#{@page + 1}" } %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

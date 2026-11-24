@@ -1,4 +1,5 @@
-<%# locals: (account:, folders:, groups:, tags:, options:, selected_folder:) %>
+<%# locals: (account:, folders:, groups:, tags:, options:, selected_folder:, current_note: nil) %>
+<% tree_folder = selected_folder || folders[current_note&.note_folder_id] %>
 <nav id="notes-sidebar" class="n-notes-sidebar" data-notes-sidebar data-notes-navigation-target="sidebar" aria-label="<%= t("nosia.notes.folders_and_tags") %>">
   <%= link_to t("nosia.notes.all_notes"), account_notes_workspace_path(account, view: "list"),
               class: "n-notes-side-link", aria: { current: ("page" unless options.values_at(:folder_id, :tag, :q).any? || options[:view] == "trash") } %>
@@ -6,8 +7,10 @@
     <h2 class="n-notes-group-heading"><%= t("nosia.notes.folders") %></h2>
     <%= link_to t("nosia.notes.new_folder"), new_account_note_folder_path(account, **options.without(:view, :page)), class: "n-notes-button" %>
   </div>
-  <%= render "notes/workspaces/folder_tree", account:, groups:, parent_id: nil, selected_folder:,
-             open_ids: notes_folder_ancestors(selected_folder&.id, folders) %>
+  <div data-notes-tree>
+    <%= render "notes/workspaces/folder_tree", account:, groups:, parent_id: nil, selected_folder:,
+               open_ids: notes_folder_ancestors(tree_folder&.id, folders), current_note: %>
+  </div>
   <% if tags.any? %>
     <h2 class="n-notes-group-heading"><%= t("nosia.notes.tags") %></h2>
     <ul>
