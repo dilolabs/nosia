@@ -32,7 +32,7 @@
   </div>
   <div class="n-notes-body-heading">
     <%= form.label :body_html, t("nosia.notes.body"), for: "notes-body", class: "sr-only" %>
-    <button type="button" class="n-notes-button" hidden aria-expanded="false" aria-controls="notes-formatting"
+    <button type="button" class="n-notes-button n-notes-formatting-toggle" hidden aria-expanded="false" aria-controls="notes-formatting"
             data-note-autosave-target="formatting" data-action="note-autosave#toggleFormatting"><%= t("nosia.notes.formatting") %></button>
   </div>
   <%# Lexxy uses a form-associated element. Its HTML value is escaped in the attribute

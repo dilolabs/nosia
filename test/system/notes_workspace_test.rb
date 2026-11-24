@@ -403,9 +403,9 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
       orbite_viewport(width, height)
       visit account_note_path(@account, @note)
       assert_selector "lexxy-editor[connected]"
-      # Wide screens format through the selection toolbar; only phones keep the docked toggle.
+      # Phones keep the toggle under the title; wider screens move it to the note header row.
       phone = width <= 640
-      phone ? assert_button("Formatting") : assert_no_button("Formatting")
+      assert_button "Formatting"
 
       [ false, true ].each do |dark|
         orbite_theme(dark)
@@ -2819,23 +2819,55 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_equal 2, @note.reload.content_revision
   end
 
+  test "on wide screens the formatting toggle sits in the note header, not between title and text" do
+    orbite_viewport(1440, 900)
+    visit account_note_path(@account, @note)
+    find("lexxy-editor[connected]")
+    toggle = find_button("Formatting")
+    assert_equal "Aa", toggle.text
+    layout = page.evaluate_script(<<~JS)
+      (() => {
+        const rect = (selector) => document.querySelector(selector).getBoundingClientRect()
+        const toggle = rect(".n-notes-formatting-shortcut")
+        const actions = rect(".n-notes-editor-actions .n-notes-menu-trigger")
+        const title = rect(".n-notes-page-title")
+        const body = rect("lexxy-editor .lexxy-editor__content")
+        return { toggleMiddle: toggle.top + toggle.height / 2, actionsMiddle: actions.top + actions.height / 2,
+                 toggleRight: toggle.right, actionsLeft: actions.left, gap: body.top - title.bottom }
+      })()
+    JS
+    assert_in_delta layout["actionsMiddle"], layout["toggleMiddle"], 1, layout.inspect
+    assert_operator layout["toggleRight"], :<=, layout["actionsLeft"], layout.inspect
+    assert_no_selector ".n-notes-body-heading button", text: "Formatting"
+    assert_operator layout["gap"], :<=, 64, layout.inspect
+    toggle.click
+    assert_selector "lexxy-toolbar button[name=bold]", visible: true
+    assert_selector ".n-notes-formatting-shortcut[aria-expanded=true]"
+    # Autosave morphs the header; the open toolbar and its toggle state survive it.
+    find("lexxy-editor .lexxy-editor__content").send_keys(" more")
+    assert_save_status "Saved"
+    assert_selector ".n-notes-formatting-shortcut[aria-expanded=true]"
+    find(".n-notes-formatting-shortcut").click
+    assert_no_selector "lexxy-toolbar"
+    assert_selector ".n-notes-formatting-shortcut[aria-expanded=false]:focus"
+  end
+
   test "formatting stays opt-in, keyboard reachable and within the editor at responsive breakpoints" do
     visit account_note_path(@account, @note)
     find("lexxy-editor[connected]")
-    [ [ 667, 375 ], [ 768, 850 ], [ 1024, 850 ], [ 1440, 900 ] ].each do |width, height|
-      orbite_viewport(width, height)
-      assert_no_button "Formatting"
-      assert_no_selector "lexxy-toolbar"
-    end
-    [ [ 375, 850 ], [ 640, 850 ] ].each do |width, height|
+    [ [ 375, 850 ], [ 667, 375 ], [ 767, 850 ], [ 768, 850 ], [ 769, 850 ],
+      [ 1023, 850 ], [ 1024, 850 ], [ 1025, 850 ], [ 1440, 900 ] ].each do |width, height|
       orbite_viewport(width, height)
       assert_button "Formatting"
       toggle = find_button("Formatting")
       assert_equal "false", toggle["aria-expanded"]
       assert_no_selector "lexxy-toolbar"
       closed = notes_writing_space
-      toggle.send_keys(:tab)
-      assert page.evaluate_script("document.activeElement.matches('.lexxy-editor__content')")
+      # Under the title on phones, the next stop is the text; the header "Aa" sits before the note actions.
+      if width <= 640
+        toggle.send_keys(:tab)
+        assert page.evaluate_script("document.activeElement.matches('.lexxy-editor__content')")
+      end
       toggle.send_keys(:enter)
       assert_equal "true", toggle["aria-expanded"]
       assert_selector "lexxy-toolbar button", visible: true
@@ -2930,7 +2962,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
             overflow: main.scrollWidth - main.clientWidth,
             pageOverflow: document.documentElement.scrollWidth - innerWidth,
             labelCenter: center(rect("label[for='notes-body']")),
-            formattingCenter: center(rect("button[aria-controls='notes-formatting']"))
+            formattingCenter: center(rect(".n-notes-body-heading button[aria-controls='notes-formatting']"))
           }
         })()
       JS

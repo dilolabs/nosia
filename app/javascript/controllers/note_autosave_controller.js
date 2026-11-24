@@ -20,11 +20,13 @@ export default class extends Controller {
       onFailure: (message) => this.#departureFailed(message),
       onReturn: () => this.#replaceLocation()
     })
+    document.addEventListener("click", this.#toggleFromShortcut)
     if (this.editorTarget.editor?.getRootElement()) this.hydrate()
     if (this.recoveredValue) this.#markDirty()
   }
 
   disconnect() {
+    document.removeEventListener("click", this.#toggleFromShortcut)
     clearTimeout(this.timer)
     this.request?.abort()
     this.request = null
@@ -47,6 +49,7 @@ export default class extends Controller {
   toggleFormatting() {
     const open = this.element.toggleAttribute("data-formatting-open")
     this.formattingTarget.setAttribute("aria-expanded", open)
+    this.#shortcut?.setAttribute("aria-expanded", open)
     const toolbar = this.editorTarget.toolbarElement
     if (open) {
       // Lexxy's buttons are not tabbable until its content first gets focus.
@@ -57,8 +60,18 @@ export default class extends Controller {
       }
     } else {
       toolbar.closeDropdowns()
-      this.formattingTarget.focus()
+      // Return focus to whichever toggle this screen shows: under the title on phones, "Aa" in the header otherwise.
+      const visible = [this.formattingTarget, this.#shortcut].find(toggle => toggle?.getClientRects().length)
+      ;(visible || this.formattingTarget).focus()
     }
+  }
+
+  #toggleFromShortcut = (event) => {
+    if (this.content && event.target.closest?.("[data-notes-formatting-shortcut]") === this.#shortcut) this.toggleFormatting()
+  }
+
+  get #shortcut() {
+    return this.workspace?.querySelector("[data-notes-formatting-shortcut]")
   }
 
   // Restoring saved checklist states on open is not an edit: adopt it as the baseline.
@@ -265,6 +278,7 @@ export default class extends Controller {
 
   #preserveInteraction = (event) => {
     const { attributeName, mutationType } = event.detail
+    if (attributeName === "aria-expanded" && event.target.matches("[data-notes-formatting-shortcut]")) return event.preventDefault()
     if (mutationType === "remove" &&
         ((attributeName === "open" && event.target.matches("details")) ||
           (attributeName === "aria-haspopup" && event.target.matches(".n-notes-folder-trigger")))) event.preventDefault()

@@ -986,9 +986,17 @@
   .n-notes .n-notes-trash > p { margin-block-end: .5rem; }
 }
 
-/* Wide screens format through the selection toolbar, so nothing sits between title and text.
-   Phones (where the floating toolbar is off) keep the docked Formatting toggle. */
+/* Phones show "Formatting" under the title. Wider screens hide it and offer a quiet "Aa" in the
+   note header row instead, so nothing sits between title and text. The "Aa" appears once Lexxy
+   has hydrated the in-form toggle. */
+.n-notes-formatting-shortcut { font-family: var(--nx-font-display); font-weight: 600; }
+.n-notes-reader:not(:has(.n-notes-formatting-toggle:not([hidden]))) .n-notes-formatting-shortcut { display: none; }
+.n-notes .n-notes-formatting-shortcut[aria-expanded="true"] { background: var(--nx-stone); }
+.n-notes-editor-actions { display: flex; align-items: center; gap: .5rem; }
+@media (max-width: 40rem) {
+  .n-notes .n-notes-formatting-shortcut { display: none; }
+}
 @media (min-width: 40.0625rem) {
-  .n-notes .n-notes-body-heading > button[aria-controls="notes-formatting"],
-  .n-notes .n-notes-form lexxy-toolbar { display: none !important; }
+  .n-notes .n-notes-body-heading > .n-notes-formatting-toggle { display: none; }
+  .n-notes .n-notes-form[data-formatting-open] lexxy-toolbar { position: sticky; inset-block-start: 0; z-index: 2; background: var(--nx-paper); }
 }
