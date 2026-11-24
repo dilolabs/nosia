@@ -403,7 +403,9 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
       orbite_viewport(width, height)
       visit account_note_path(@account, @note)
       assert_selector "lexxy-editor[connected]"
-      assert_button "Formatting"
+      # Wide screens format through the selection toolbar; only phones keep the docked toggle.
+      phone = width <= 640
+      phone ? assert_button("Formatting") : assert_no_button("Formatting")
 
       [ false, true ].each do |dark|
         orbite_theme(dark)
@@ -419,7 +421,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
           orbite_settle
         end
         assert_selector "#notes-editor-heading .n-notes-editor-toolbar"
-        assert_selector ".n-notes-body-heading label[for='notes-body'] ~ button[aria-controls='notes-formatting']"
+        assert_selector ".n-notes-body-heading label[for='notes-body'] ~ button[aria-controls='notes-formatting']" if phone
 
         within "#notes-editor-heading .n-notes-editor-toolbar" do
           assert_link "Back to list"
@@ -429,7 +431,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
         assert_equal "Note editor", heading.native.accessible_name
         assert_selector ".n-notes-body-heading label[for='notes-body']", exact_text: "Note text"
         assert_equal "Note text", find("#notes-body [role=textbox]").native.accessible_name
-        assert_in_delta sample.fetch("labelCenter"), sample.fetch("formattingCenter"), 1, label
+        assert_in_delta sample.fetch("labelCenter"), sample.fetch("formattingCenter"), 1, label if phone
         if width == 1440
           assert_operator sample.fetch("bodyHeight"), :>=, 320, sample.inspect
           assert_operator sample.fetch("visible"), :>=, 320, sample.inspect
@@ -2820,8 +2822,12 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
   test "formatting stays opt-in, keyboard reachable and within the editor at responsive breakpoints" do
     visit account_note_path(@account, @note)
     find("lexxy-editor[connected]")
-    [ [ 375, 850 ], [ 667, 375 ], [ 767, 850 ], [ 768, 850 ], [ 769, 850 ],
-      [ 1023, 850 ], [ 1024, 850 ], [ 1025, 850 ], [ 1440, 900 ] ].each do |width, height|
+    [ [ 667, 375 ], [ 768, 850 ], [ 1024, 850 ], [ 1440, 900 ] ].each do |width, height|
+      orbite_viewport(width, height)
+      assert_no_button "Formatting"
+      assert_no_selector "lexxy-toolbar"
+    end
+    [ [ 375, 850 ], [ 640, 850 ] ].each do |width, height|
       orbite_viewport(width, height)
       assert_button "Formatting"
       toggle = find_button("Formatting")

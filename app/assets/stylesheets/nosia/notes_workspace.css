@@ -985,3 +985,10 @@
   .n-notes .n-notes-trash > h2 { font-size: 1.25rem; margin-block-end: .25rem; }
   .n-notes .n-notes-trash > p { margin-block-end: .5rem; }
 }
+
+/* Wide screens format through the selection toolbar, so nothing sits between title and text.
+   Phones (where the floating toolbar is off) keep the docked Formatting toggle. */
+@media (min-width: 40.0625rem) {
+  .n-notes .n-notes-body-heading > button[aria-controls="notes-formatting"],
+  .n-notes .n-notes-form lexxy-toolbar { display: none !important; }
+}
