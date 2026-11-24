@@ -48,6 +48,19 @@ module NotesHelper
 
   # @param note [Note] An authorized note.
   # @return [String] The saved title or a localized Untitled label.
+  NOTE_ICON_FALLBACK = "◇".freeze
+  NOTE_ICON_CHOICES = %w[
+    📝 📞 📄 📌 💡 ✅ 📅 🗓️ 📊 📈 💶 🧾 🤝 👥 🧑‍💼 🏢
+    🎯 🚀 🔧 ⚙️ 🧪 🐛 🔒 🔑 📦 🛒 🧭 🗺️ 📚 🎓 ✏️ 🖊️
+    💬 📣 ❓ ⚠️ ⭐ ❤️ 🔥 🌱 ☀️ 🌙 🏠 ✈️ 🍽️ 🎨 🎵 🎉
+  ].freeze
+
+  # @param note [Note] A saved or draft note.
+  # @return [String] The note's emoji, or a neutral glyph when it has none.
+  def notes_icon(note)
+    note.icon.presence || NOTE_ICON_FALLBACK
+  end
+
   def notes_title(note)
     note.title.presence || t("nosia.notes.untitled")
   end

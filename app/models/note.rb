@@ -1,6 +1,6 @@
 # Saved, revisioned rich text that belongs to exactly one folder.
 class Note < ApplicationRecord
-  include Editable, Taggable, Trashable, Indexable
+  include Editable, Taggable, Trashable, Indexable, Iconic
 
   # The submitted content or revision no longer matches the saved note.
   class EditConflict < StandardError; end

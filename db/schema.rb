@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_22_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_24_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -151,7 +151,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000001) do
     t.boolean "generating", default: false, null: false
     t.integer "input_tokens_count", default: 0, null: false
     t.integer "output_tokens_count", default: 0, null: false
-    t.string "thinking_phase"
     t.datetime "stopped_at"
     t.boolean "cancelled", default: false, null: false
     t.string "claim_token"
@@ -166,14 +165,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000001) do
   create_table "chunks", force: :cascade do |t|
     t.bigint "chunkable_id", null: false
     t.text "content"
-    t.vector "embedding", limit: 4096
+    t.vector "embedding", limit: 768
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "chunkable_type"
     t.bigint "account_id", null: false
     t.jsonb "metadata", default: {}
+    t.integer "index"
     t.index ["account_id"], name: "index_chunks_on_account_id"
     t.index ["chunkable_type", "chunkable_id"], name: "index_chunks_on_chunkable_type_and_chunkable_id"
+    t.index ["embedding"], name: "index_chunks_on_embedding", opclass: :vector_cosine_ops, using: :hnsw
   end
 
   create_table "credentials", force: :cascade do |t|
@@ -263,6 +264,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000001) do
     t.bigint "tool_call_id"
     t.integer "input_tokens"
     t.integer "output_tokens"
+    t.string "step", default: "default"
     t.jsonb "metadata", default: {}, null: false
     t.integer "cached_tokens"
     t.integer "cache_creation_tokens"
@@ -386,6 +388,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000001) do
     t.bigint "embedding_generation", default: 0, null: false
     t.bigint "indexed_generation"
     t.string "embedding_status", default: "empty", null: false
+    t.string "icon", limit: 32
     t.index ["account_id", "content_updated_at", "id"], name: "index_notes_on_account_id_and_content_updated_at_and_id"
     t.index ["account_id", "draft_key"], name: "index_notes_on_account_id_and_draft_key", unique: true
     t.index ["account_id", "note_folder_id", "content_updated_at", "id"], name: "idx_on_account_id_note_folder_id_content_updated_at_4ffd20809f"
@@ -406,7 +409,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000001) do
   end
 
   create_table "prompts", force: :cascade do |t|
-    t.bigint "account_id"
+    t.bigint "account_id", null: false
     t.bigint "user_id"
     t.string "name"
     t.text "content"

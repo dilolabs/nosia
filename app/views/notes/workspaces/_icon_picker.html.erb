@@ -1,0 +1,17 @@
+<%# locals: (account:, note:) %>
+<div class="n-notes-icon-picker" data-controller="note-icon"
+     data-note-icon-url-value="<%= account_note_icon_path(account, note) %>"
+     data-note-icon-fallback-value="<%= NotesHelper::NOTE_ICON_FALLBACK %>"
+     data-action="keydown->note-icon#closeOnEscape click@document->note-icon#closeOutside">
+  <button type="button" class="n-notes-page-icon" aria-haspopup="true" aria-expanded="false"
+          aria-label="<%= t("nosia.notes.icon.change") %>" title="<%= t("nosia.notes.icon.change") %>"
+          data-note-icon-target="button" data-action="note-icon#toggle"><%= notes_icon(note) %></button>
+  <div class="n-notes-icon-panel" role="group" aria-label="<%= t("nosia.notes.icon.choose") %>" hidden data-note-icon-target="panel">
+    <div class="n-notes-icon-grid">
+      <% NotesHelper::NOTE_ICON_CHOICES.each do |icon| %>
+        <button type="button" class="n-notes-icon-choice" data-note-icon-choice="<%= icon %>" data-action="note-icon#choose"><%= icon %></button>
+      <% end %>
+    </div>
+    <button type="button" class="n-notes-icon-remove" data-note-icon-choice="" data-action="note-icon#choose"><%= t("nosia.notes.icon.remove") %></button>
+  </div>
+</div>

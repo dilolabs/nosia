@@ -102,6 +102,10 @@ fr:
           not_uploading: Cette importation n’accepte plus de fichiers.
       title: Notes
       wordmark_label: Nosia Notes
+      icon:
+        change: Changer l’icône
+        choose: Choisir une icône
+        remove: Retirer l’icône
       title_singular: Note
       no_account: Vous devez avoir accès à un compte pour utiliser Notes.
       account: "Compte : %{name}"

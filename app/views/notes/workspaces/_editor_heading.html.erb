@@ -10,6 +10,9 @@
       <%= inline_svg "svg/chevron-left.svg", aria_hidden: true, class: "n-notes-icon" %>
       <span class="sr-only"><%= back_label %></span>
     <% end %>
+    <% if note.persisted? %>
+      <%= render "notes/workspaces/icon_picker", account:, note: %>
+    <% end %>
     <p class="n-notes-meta n-notes-editor-context" title="<%= folder_path %>"><%= folder_path %></p>
     <% if note.persisted? %>
       <div class="n-notes-editor-actions">

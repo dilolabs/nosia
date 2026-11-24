@@ -102,6 +102,10 @@ en:
           not_uploading: This import is no longer accepting files.
       title: Notes
       wordmark_label: Nosia Notes
+      icon:
+        change: Change icon
+        choose: Choose an icon
+        remove: Remove icon
       title_singular: Note
       no_account: You need access to an account to use Notes.
       account: "Account: %{name}"

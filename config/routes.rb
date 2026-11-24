@@ -65,6 +65,7 @@ Rails.application.routes.draw do
           resource :index_retry, only: :create
           resource :movement, only: :create
           resource :pin, only: %i[ create destroy ]
+          resource :icon, only: :update, controller: "note_icons"
           resource :trashing, only: %i[ create destroy ], controller: "note_trashings"
           resource :purge, only: :destroy, controller: "note_purges"
         end

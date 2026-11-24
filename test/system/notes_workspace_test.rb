@@ -23,6 +23,37 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
+  test "checklist items toggle by their box and keep their state after reload" do
+    orbite_viewport(1440, 900)
+    @note.edit_content!(expected_revision: @note.content_revision, title: @note.title,
+      body_html: %(<ul><li aria-checked="false" value="1">Envoyer le devis</li><li aria-checked="true" value="2">Appeler Karim</li></ul>))
+    visit account_note_path(@account, @note)
+
+    assert_selector "#notes-body li[role='checkbox'][aria-checked='true']", text: "Appeler Karim"
+    box = find("#notes-body li[role='checkbox']", text: "Envoyer le devis")
+    # Capybara offsets are from the element's center; aim at the box in the leading padding.
+    box.click(x: 10 - page.evaluate_script("arguments[0].getBoundingClientRect().width", box) / 2, y: 0)
+    assert_selector "#notes-body li[role='checkbox'][aria-checked='true']", text: "Envoyer le devis"
+    assert_save_status "Saved"
+
+    visit account_note_path(@account, @note)
+    assert_selector "#notes-body li[role='checkbox'][aria-checked='true']", count: 2
+    assert_includes @note.reload.body_html, %(<li aria-checked="true" value="1">Envoyer le devis</li>)
+  end
+
+  test "choosing a page icon shows it and keeps it" do
+    orbite_viewport(1440, 900)
+    visit account_note_path(@account, @note)
+
+    find("[data-note-icon-target='button']").click
+    find("[data-note-icon-choice='📞']").click
+    assert_selector "[data-note-icon-target='button']", text: "📞"
+    assert_equal "📞", @note.reload.icon
+
+    visit account_note_path(@account, @note)
+    assert_selector "[data-note-icon-target='button']", text: "📞"
+  end
+
   test "notes use the Ink and Signal identity without restyling the rest of the app" do
     orbite_viewport(1440, 900)
     visit account_note_path(@account, @note)
