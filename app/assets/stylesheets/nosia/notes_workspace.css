@@ -888,3 +888,100 @@
     scrollbar-width: thin;
   }
 }
+
+/* ---- Coherence pass: every Notes page uses the same page head, quiet actions and Paper rows ---- */
+
+/* Page heads: Trash, folder form, import, conflict */
+.n-notes .n-notes-trash > h2,
+.n-notes .n-notes-reader > h2#notes-reader-heading:not(.sr-only),
+.n-notes.n-notes-import > .n-notes-identity h1,
+.n-notes > .n-notes-identity h1 {
+  margin: 0 0 .5rem;
+  font-family: var(--nx-font-display);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.n-notes .n-notes-trash > h2::before { content: "🗑 "; font-size: .8em; opacity: .55; }
+.n-notes .n-notes-trash { padding-block-start: 1.75rem; max-inline-size: 48rem; }
+.n-notes .n-notes-trash > p { color: var(--nx-ink-2); font-size: .875rem; margin-block-end: 1rem; }
+
+/* Trash rows read like list rows */
+.n-notes .n-notes-trash ul { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--nx-line); }
+.n-notes .n-notes-trash li:is([data-notes-trash-folder], [data-notes-trash-note]) { padding: .625rem .5rem; border-block-end: 1px solid var(--nx-line); }
+.n-notes .n-notes-trash li > strong { font-weight: 500; }
+.n-notes .n-notes-trash li > .n-notes-meta { margin: .125rem 0 .25rem; font-family: var(--nx-font-mono); font-size: .6875rem; color: var(--nx-ink-3); }
+.n-notes .n-notes-trash .n-notes-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--nx-ink-2);
+  font-size: .8125rem;
+}
+.n-notes .n-notes-trash .n-notes-button:hover { background: var(--nx-stone); color: var(--nx-ink); }
+
+/* Folder form: a small page, aligned with the content column */
+.n-notes .n-notes-reader > .n-notes-back:not(.n-notes-icon-button) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--nx-ink-3);
+  font-family: var(--nx-font-mono);
+  font-size: .75rem;
+  padding-inline: .25rem;
+}
+.n-notes .n-notes-reader > .n-notes-back:not(.n-notes-icon-button)::before { content: "← "; }
+.n-notes .n-notes-reader > .n-notes-form:not(:has(lexxy-editor)) {
+  max-inline-size: 28rem;
+  margin-inline: 0;
+  padding-block: .5rem;
+  gap: .375rem;
+}
+.n-notes .n-notes-reader > .n-notes-form:not(:has(lexxy-editor)) label { font-size: .8125rem; font-weight: 500; color: var(--nx-ink-2); margin-block-start: .5rem; }
+.n-notes .n-notes-reader > .n-notes-form:not(:has(lexxy-editor)) :is(input[type="text"], select) {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding-inline: .75rem;
+  border: 1px solid var(--nx-line);
+  border-radius: 8px;
+  background: var(--nx-paper);
+}
+.n-notes .n-notes-reader > .n-notes-form:not(:has(lexxy-editor)) .n-notes-primary { justify-self: start; margin-block-start: .75rem; }
+
+/* Import: a centred page with the same rhythm */
+.n-notes.n-notes-import { max-inline-size: 44rem; margin-inline: auto; padding-block: 1.5rem; color: var(--nx-ink); font-family: var(--nx-font-ui); }
+.n-notes.n-notes-import .n-notes-import-report {
+  padding: .875rem 1rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--nx-stone-2);
+  font-size: .875rem;
+  color: var(--nx-ink-2);
+}
+.n-notes.n-notes-import .n-notes-import-report strong { color: var(--nx-ink); }
+.n-notes.n-notes-import input[type="file"] {
+  inline-size: 100%;
+  padding: 1.75rem 1rem;
+  border: 1.5px dashed var(--nx-line);
+  border-radius: 12px;
+  background: var(--nx-paper);
+  color: var(--nx-ink-2);
+  font-size: .875rem;
+}
+.n-notes.n-notes-import input[type="file"]:not(:disabled):hover { border-color: var(--nx-lead); }
+.n-notes.n-notes-import input[type="file"]::file-selector-button {
+  margin-inline-end: .75rem;
+  padding: .5rem .875rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--nx-ink);
+  color: var(--nx-paper);
+  font: 500 .8125rem var(--nx-font-ui);
+  cursor: pointer;
+}
+.n-notes.n-notes-import .n-notes-button:not(.n-notes-primary) { border-color: transparent; background: transparent; color: var(--nx-ink-2); }
+.n-notes.n-notes-import .n-notes-button:not(.n-notes-primary):hover { background: var(--nx-stone); }
+.n-notes.n-notes-import > .n-notes-identity { max-inline-size: none; }
+@media (width < 48rem) {
+  .n-notes .n-notes-trash, .n-notes .n-notes-list { padding-block-start: .5rem; }
+  .n-notes .n-notes-trash > h2 { font-size: 1.25rem; margin-block-end: .25rem; }
+  .n-notes .n-notes-trash > p { margin-block-end: .5rem; }
+}
