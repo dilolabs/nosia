@@ -146,14 +146,18 @@
 
 .n-notes,
 .n-orbite-shell .n-orbite-main:has(.n-notes) {
-  --nx-paper: #faf9f6;
-  --nx-stone: #efece6;
-  --nx-stone-2: #f4f2ed;
-  --nx-lead: #8a857b;
-  --nx-ink: #16150f;
-  --nx-ink-2: rgb(22 21 15 / .62);
-  --nx-ink-3: rgb(22 21 15 / .4);
-  --nx-line: rgb(22 21 15 / .09);
+  /* Light mode follows the app's sage charter (Orbite), refined: same frame and paper,
+     a deep green-black ink and deep sage primary actions. */
+  --nx-paper: #fcfdf9;
+  --nx-stone: #eef1eb;
+  --nx-stone-2: #f4f6f1;
+  --nx-lead: #71806f;
+  --nx-ink: #1f2b22;
+  --nx-ink-2: rgb(31 43 34 / .66);
+  --nx-ink-3: rgb(31 43 34 / .42);
+  --nx-line: rgb(38 51 42 / .1);
+  --nx-accent: #335940;
+  --nx-on-accent: #ffffff;
   --nx-signal: #1fcf5d;
   --nx-signal-text: #12a046;
   --nx-signal-tint: rgb(31 207 93 / .12);
@@ -172,6 +176,8 @@
   --nx-ink-2: rgb(236 235 230 / .62);
   --nx-ink-3: rgb(236 235 230 / .4);
   --nx-line: rgb(236 235 230 / .09);
+  --nx-accent: #c2dcb4;
+  --nx-on-accent: #1d301d;
   --nx-signal-text: #1fcf5d;
 }
 
@@ -204,11 +210,11 @@
 }
 .n-notes :is(.n-workspace-button, .n-notes-button):hover { background: var(--nx-stone); }
 .n-notes :is(.n-workspace-primary, .n-notes-primary) {
-  border-color: var(--nx-ink);
-  background: var(--nx-ink);
-  color: var(--nx-paper);
+  border-color: var(--nx-accent);
+  background: var(--nx-accent);
+  color: var(--nx-on-accent);
 }
-.n-notes :is(.n-workspace-primary, .n-notes-primary):hover { background: var(--nx-ink); opacity: .88; }
+.n-notes :is(.n-workspace-primary, .n-notes-primary):hover { background: var(--nx-accent); opacity: .9; }
 .n-notes :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--nx-ink);
   outline-offset: 2px;
@@ -222,19 +228,8 @@
 }
 .n-notes :is(.n-field, input, textarea)::placeholder { color: var(--nx-ink-3); }
 
-/* The Orbite frame around Notes is neutral Stone, warm like the Paper panel. Green is a signal,
-   never a surface: only a small dot marks Notes as the active rail entry. */
-.n-orbite-shell:has(.n-notes) {
-  --orbite-shell: #f4f2ed;
-  --orbite-paper: #faf9f6;
-  --orbite-bubble: #ebe8e1;
-  --orbite-text: #16150f;
-  --orbite-muted: rgb(22 21 15 / .62);
-  --orbite-line: rgb(22 21 15 / .09);
-  --orbite-control: #8a857b;
-  --orbite-accent: #16150f;
-  --orbite-on-accent: #faf9f6;
-}
+/* The Orbite frame keeps the app's sage in light mode. Green as a signal only marks Notes as the
+   active rail entry. */
 .dark .n-orbite-shell:has(.n-notes) {
   --orbite-shell: #0e0e0c;
   --orbite-paper: #121210;

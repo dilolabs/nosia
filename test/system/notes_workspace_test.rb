@@ -181,15 +181,15 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     orbite_viewport(1440, 900)
     visit account_note_path(@account, @note)
     orbite_theme(false)
+    # Light mode follows the app's sage charter: same frame and paper, deep sage primary actions.
     paper = "getComputedStyle(document.querySelector('.n-notes')).getPropertyValue('--nx-paper').trim()"
-    assert_equal "#faf9f6", page.evaluate_script(paper)
+    assert_equal "#fcfdf9", page.evaluate_script(paper)
     surface = "getComputedStyle(document.querySelector('.n-orbite-main')).backgroundColor"
-    assert_equal "rgb(250, 249, 246)", page.evaluate_script(surface)
+    assert_equal "rgb(252, 253, 249)", page.evaluate_script(surface)
     primary = "getComputedStyle(document.querySelector('.n-notes .n-workspace-primary')).backgroundColor"
-    assert_equal "rgb(22, 21, 15)", page.evaluate_script(primary)
-    # A neutral Stone frame; green only marks the active Notes rail entry.
+    assert_equal "rgb(51, 89, 64)", page.evaluate_script(primary)
     frame = "getComputedStyle(document.querySelector('.n-orbite-shell')).backgroundColor"
-    assert_equal "rgb(244, 242, 237)", page.evaluate_script(frame)
+    assert_equal "rgb(238, 241, 235)", page.evaluate_script(frame)
     dot = "getComputedStyle(document.querySelector('.n-orbite-rail a[href=\"/notes\"]'), '::after').backgroundColor"
     assert_equal "rgb(31, 207, 93)", page.evaluate_script(dot)
     other = "getComputedStyle(document.querySelector('.n-orbite-rail a[href=\"/sources\"]'), '::after').backgroundColor"
@@ -198,6 +198,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_equal "rgb(14, 14, 12)", page.evaluate_script(frame)
     assert_equal "rgb(18, 18, 16)", page.evaluate_script(surface)
     assert_equal "#121210", page.evaluate_script(paper)
+    assert_equal "rgb(194, 220, 180)", page.evaluate_script(primary)
     orbite_theme(false)
     visit chats_path
     assert_equal "", page.evaluate_script("getComputedStyle(document.body).getPropertyValue('--nx-paper').trim()")

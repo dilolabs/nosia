@@ -79,11 +79,11 @@
 .n-notes .n-notes-button:hover { background: var(--nx-stone); }
 .n-notes .n-notes-button[hidden], .n-notes-copy[hidden] { display: none; }
 .n-notes .n-notes-primary {
-  border-color: var(--nx-ink);
-  background: var(--nx-ink);
-  color: var(--nx-paper);
+  border-color: var(--nx-accent);
+  background: var(--nx-accent);
+  color: var(--nx-on-accent);
 }
-.n-notes .n-notes-primary:hover { background: var(--nx-ink); text-decoration: underline; }
+.n-notes .n-notes-primary:hover { background: var(--nx-accent); text-decoration: underline; }
 .n-notes :is(.n-notes-button.n-notes-primary, .n-notes-header .n-workspace-primary):focus-visible { outline-color: var(--nx-paper); }
 .n-notes-icon { inline-size: 1rem; block-size: 1rem; flex: none; }
 
@@ -429,8 +429,8 @@
 }
 .n-notes .lexxy-editor__content li[role="checkbox"][aria-checked="true"]::before,
 .n-notes .lexxy-content li[aria-checked="true"]::before {
-  background: var(--nx-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 0.8rem no-repeat;
-  border-color: var(--nx-ink);
+  background: var(--nx-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 0.8rem no-repeat;
+  border-color: var(--nx-accent);
 }
 
 /* Page icon picker */
@@ -972,8 +972,8 @@
   padding: .5rem .875rem;
   border: 0;
   border-radius: 8px;
-  background: var(--nx-ink);
-  color: var(--nx-paper);
+  background: var(--nx-accent);
+  color: var(--nx-on-accent);
   font: 500 .8125rem var(--nx-font-ui);
   cursor: pointer;
 }
