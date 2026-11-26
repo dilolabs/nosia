@@ -103,6 +103,7 @@ en:
       title: Notes
       wordmark_label: Nosia Notes
       search_placeholder: Search notes…
+      search_shortcut: "⌘K"
       slash:
         empty: No matching block
         open: Insert a block
@@ -143,6 +144,7 @@ en:
         underline: Underline
         link: Link
         link_url: Link address
+        link_placeholder: "https://…"
         label: Text formatting
         bold: Bold
         italic: Italic
@@ -186,6 +188,7 @@ en:
       body: Note text
       save_note: Save note
       formatting: Formatting
+      formatting_glyph: "Aa"
       saving: Saving…
       saved: Saved
       unsaved: Unsaved changes

@@ -17,7 +17,7 @@
   </div>
   <div data-notes-tree>
     <%= render "notes/workspaces/folder_tree", account:, groups:, parent_id: nil, selected_folder:,
-               open_ids: notes_folder_ancestors(tree_folder&.id, folders), current_note: %>
+               open_ids: notes_folder_ancestors(tree_folder&.id, folders), current_note: current_note %>
   </div>
 
   <% if tags.any? %>

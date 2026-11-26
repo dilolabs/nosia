@@ -26,7 +26,7 @@
             data-action="note-editor#openLink">↗</button>
     <%# Not a <form>: this toolbar lives inside the note form. %>
     <div class="n-notes-floating-link" hidden data-note-editor-target="linkForm">
-      <input type="url" placeholder="https://…" aria-label="<%= t("nosia.notes.toolbar.link_url") %>" form=""
+      <input type="url" placeholder="<%= t("nosia.notes.toolbar.link_placeholder") %>" aria-label="<%= t("nosia.notes.toolbar.link_url") %>" form=""
              data-note-editor-target="linkInput" data-action="keydown.enter->note-editor#applyLink keydown.esc->note-editor#closeLink">
     </div>
   </div>

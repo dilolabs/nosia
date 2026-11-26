@@ -59,7 +59,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
       })()
     JS
     assert_equal "0px", styles.fetch("titleBorder")
-    assert_match "Space Grotesk", styles.fetch("titleFont")
+    assert_match "Raleway", styles.fetch("titleFont")
     assert_operator styles.fetch("titleSize"), :>=, 32
     assert_equal "0px", styles.fetch("bodyBorder")
     assert_operator styles.fetch("bodySize"), :>=, 15
@@ -195,10 +195,10 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     other = "getComputedStyle(document.querySelector('.n-orbite-rail a[href=\"/sources\"]'), '::after').backgroundColor"
     assert_not_equal "rgb(31, 207, 93)", page.evaluate_script(other)
     orbite_theme(true)
-    assert_equal "rgb(14, 14, 12)", page.evaluate_script(frame)
-    assert_equal "rgb(18, 18, 16)", page.evaluate_script(surface)
-    assert_equal "#121210", page.evaluate_script(paper)
-    assert_equal "rgb(194, 220, 180)", page.evaluate_script(primary)
+    assert_equal "rgb(19, 24, 21)", page.evaluate_script(frame)
+    assert_equal "rgb(23, 28, 25)", page.evaluate_script(surface)
+    assert_equal "#171c19", page.evaluate_script(paper)
+    assert_equal "rgb(134, 239, 172)", page.evaluate_script(primary)
     orbite_theme(false)
     visit chats_path
     assert_equal "", page.evaluate_script("getComputedStyle(document.body).getPropertyValue('--nx-paper').trim()")

@@ -19,7 +19,7 @@
       <%= inline_svg "svg/file-search.svg", aria_hidden: true, class: "n-notes-search-icon" %>
       <%= form.search_field :q, value: @list_options[:q], size: 24, maxlength: NotesWorkspaceRendering::MAX_QUERY_LENGTH,
                             placeholder: t("nosia.notes.search_placeholder"), class: "n-field", autocomplete: "off" %>
-      <kbd class="n-notes-search-kbd" aria-hidden="true">⌘K</kbd>
+      <kbd class="n-notes-search-kbd" aria-hidden="true"><%= t("nosia.notes.search_shortcut") %></kbd>
       <button type="submit" class="n-notes-search-submit"><span class="sr-only"><%= t("nosia.notes.search") %></span>↵</button>
     <% end %>
     <%= render "notes/workspaces/header_actions", account: @account, options: list_options, screen: @screen %>

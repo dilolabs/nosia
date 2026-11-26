@@ -24,7 +24,7 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     page.current_window.resize_to(*@original_size) if @original_size
   end
 
-  test "the Orbite frame is sage in light mode and neutral ink in dark mode" do
+  test "the Orbite frame is sage in light mode and deep green like nosia.ai in dark mode" do
     orbite_viewport(1400, 1000)
     visit chat_path(@chat)
     frame = "getComputedStyle(document.querySelector('.n-orbite-shell')).backgroundColor"
@@ -32,8 +32,8 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     orbite_theme(false)
     assert_equal "rgb(238, 241, 235)", page.evaluate_script(frame)
     orbite_theme(true)
-    assert_equal "rgb(14, 14, 12)", page.evaluate_script(frame)
-    assert_equal "rgb(18, 18, 16)", page.evaluate_script(canvas)
+    assert_equal "rgb(19, 24, 21)", page.evaluate_script(frame)
+    assert_equal "rgb(23, 28, 25)", page.evaluate_script(canvas)
   end
 
   test "context scrolls away while the real composer remains visible in every viewport" do

@@ -22,15 +22,15 @@
 }
 
 .dark .n-orbite-shell {
-  --orbite-shell: #0e0e0c;
-  --orbite-paper: #121210;
-  --orbite-text: #ecebe6;
-  --orbite-muted: #a8a49b;
-  --orbite-line: #2a2925;
-  --orbite-control: #8a857b;
-  --orbite-accent: #c2dcb4;
-  --orbite-on-accent: #1d301d;
-  --orbite-bubble: #1c1b18;
+  --orbite-shell: #131815;
+  --orbite-paper: #171c19;
+  --orbite-text: #f1f3ed;
+  --orbite-muted: #bdc5bb;
+  --orbite-line: #3a4239;
+  --orbite-control: #8c9988;
+  --orbite-accent: #86efac;
+  --orbite-on-accent: #052e16;
+  --orbite-bubble: #2b332b;
 }
 
 .n-orbite-shell:has(> .n-orbite-navigation[data-inline=true][open]) {

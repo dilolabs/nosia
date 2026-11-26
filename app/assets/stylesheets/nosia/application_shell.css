@@ -30,8 +30,9 @@
 .n-application-header :is(.n-application-home, .n-nav-link, #language_preference_locale) { border-radius: .25rem; }
 .n-application-header :is(a, button, select):focus-visible { @apply outline-2 -outline-offset-2 outline-green-700 dark:outline-green-300; }
 
-.n-application-page :is(.n-workspace-title, .n-main-title, .n-title, .n-dashboard-heading h1) { font-size: 1.25rem; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
-.n-application-page > h1 { font-size: 1.25rem; line-height: 1.4; font-weight: 600; }
+/* Page titles: the Raleway display step of the design system (see docs/design-system.md). */
+.n-application-page :is(.n-workspace-title, .n-main-title, .n-title, .n-dashboard-heading h1) { font-size: clamp(1.5rem, 1.25rem + .8vw, 1.875rem); line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; }
+.n-application-page > h1 { font-size: clamp(1.5rem, 1.25rem + .8vw, 1.875rem); line-height: 1.15; font-weight: 700; }
 .n-application-page :is(.n-workspace-header, .n-dashboard-heading) { margin-block: 0 .75rem; }
 .n-application-page :is(.n-workspace-heading-row, .n-account-header) { align-items: center; gap: .5rem 1rem; }
 .n-application-page .n-workspace-actions { gap: .5rem; }

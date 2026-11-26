@@ -162,22 +162,23 @@
   --nx-signal-text: #12a046;
   --nx-signal-tint: rgb(31 207 93 / .12);
   --nx-font-ui: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --nx-font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --nx-font-display: var(--font-display);
   --nx-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
   font-family: var(--nx-font-ui);
 }
 
 .dark .n-notes,
 .dark .n-orbite-shell .n-orbite-main:has(.n-notes) {
-  --nx-paper: #121210;
-  --nx-stone: #1c1b18;
-  --nx-stone-2: #232220;
-  --nx-ink: #ecebe6;
-  --nx-ink-2: rgb(236 235 230 / .62);
-  --nx-ink-3: rgb(236 235 230 / .4);
-  --nx-line: rgb(236 235 230 / .09);
-  --nx-accent: #c2dcb4;
-  --nx-on-accent: #1d301d;
+  --nx-paper: #171c19;
+  --nx-stone: #222923;
+  --nx-stone-2: #2b332b;
+  --nx-lead: #8c9988;
+  --nx-ink: #f1f3ed;
+  --nx-ink-2: rgb(241 243 237 / .66);
+  --nx-ink-3: rgb(241 243 237 / .42);
+  --nx-line: rgb(241 243 237 / .1);
+  --nx-accent: #86efac;
+  --nx-on-accent: #052e16;
   --nx-signal-text: #1fcf5d;
 }
 
@@ -230,17 +231,6 @@
 
 /* The Orbite frame keeps the app's sage in light mode. Green as a signal only marks Notes as the
    active rail entry. */
-.dark .n-orbite-shell:has(.n-notes) {
-  --orbite-shell: #0e0e0c;
-  --orbite-paper: #121210;
-  --orbite-bubble: #1c1b18;
-  --orbite-text: #ecebe6;
-  --orbite-muted: rgb(236 235 230 / .62);
-  --orbite-line: rgb(236 235 230 / .09);
-  --orbite-control: #8a857b;
-  --orbite-accent: #ecebe6;
-  --orbite-on-accent: #121210;
-}
 .n-orbite-shell:has(.n-notes) .n-orbite-rail .n-orbite-link { position: relative; }
 .n-orbite-shell:has(.n-notes) .n-orbite-rail .n-orbite-link[href="/notes"] {
   background: var(--orbite-paper);

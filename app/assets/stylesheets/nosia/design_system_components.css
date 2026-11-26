@@ -1,0 +1,61 @@
+/* Nosia design system — shared component layer ("Sauge Atelier").
+   Imported last and unlayered so it refines the per-screen stylesheets without touching their
+   markup. Only design tokens are used here (design_system.css and the @theme block). */
+
+/* 1. Surfaces: panels and cards sit on a hairline and a soft, sage-tinted layered shadow
+      instead of a heavy border. Border width is kept so layout does not move. */
+:is(.n-dashboard-panel, .n-account-panel, .n-workspace-panel, .n-card, .n-settings-card, .n-mcp-row, .n-mcp-card,
+    .n-settings-tool-row, .n-profile-card, .n-skills-workspace .n-skills-rows, .n-source-dropzone, .n-dashboard-shortcut, .n-account-source) {
+  border-color: var(--ds-hairline);
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-elevation-1);
+}
+
+/* 2. Interactive cards lift on hover and settle on press (transform and shadow only). */
+:is(a.n-card, .n-settings-card, .n-dashboard-shortcut, a.n-account-source) {
+  transition:
+    transform var(--ds-duration-base) var(--ds-ease-out),
+    box-shadow var(--ds-duration-base) var(--ds-ease-out),
+    background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+@media (hover: hover) {
+  :is(a.n-card, .n-settings-card, .n-dashboard-shortcut, a.n-account-source):hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ds-elevation-2);
+  }
+}
+:is(a.n-card, .n-settings-card, .n-dashboard-shortcut, a.n-account-source):active {
+  transform: translateY(0) scale(.985);
+  transition-duration: var(--ds-duration-instant);
+}
+
+/* 3. Buttons: instant press, spring release, one action green. */
+:is(.n-workspace-button, .n-btn, .n-btn-primary, .n-btn-secondary, .n-notes-button, .n-orbite-control) {
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    color var(--ds-duration-fast) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-spring-snappy) var(--ds-ease-out);
+  transition-timing-function: var(--ds-ease-standard), var(--ds-ease-standard), var(--ds-ease-standard), var(--ds-ease-standard), var(--ds-spring-snappy);
+}
+:is(.n-workspace-button, .n-btn, .n-btn-primary, .n-btn-secondary, .n-notes-button, .n-orbite-control):not(:disabled):active {
+  transform: scale(.97);
+  transition-duration: var(--ds-duration-instant);
+}
+:is(.n-workspace-primary, .n-btn-primary) {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 1px 2px rgb(26 36 29 / .16);
+}
+.n-btn-primary {
+  border-color: var(--color-green-700);
+  background-color: var(--color-green-700);
+  color: #fff;
+}
+.n-btn-primary:hover { background-color: var(--color-green-800); }
+.dark .n-btn-primary { border-color: var(--color-green-200); background-color: var(--color-green-200); color: var(--color-green-950); }
+.dark .n-btn-primary:hover { background-color: var(--color-green-100); }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(a.n-card, .n-settings-card, .n-dashboard-shortcut, a.n-account-source):hover,
+  :is(.n-workspace-button, .n-btn, .n-btn-primary, .n-btn-secondary, .n-notes-button, .n-orbite-control):active { transform: none; }
+}

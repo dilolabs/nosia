@@ -103,6 +103,7 @@ fr:
       title: Notes
       wordmark_label: Nosia Notes
       search_placeholder: Rechercher dans les notes…
+      search_shortcut: "⌘K"
       slash:
         empty: Aucun bloc correspondant
         open: Insérer un bloc
@@ -143,6 +144,7 @@ fr:
         underline: Souligné
         link: Lien
         link_url: Adresse du lien
+        link_placeholder: "https://…"
         label: Mise en forme du texte
         bold: Gras
         italic: Italique
@@ -186,6 +188,7 @@ fr:
       body: Texte de la note
       save_note: Enregistrer la note
       formatting: Mise en forme
+      formatting_glyph: "Aa"
       saving: Enregistrement…
       saved: Enregistrée
       unsaved: Modifications non enregistrées

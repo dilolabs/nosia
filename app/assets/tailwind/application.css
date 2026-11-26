@@ -1,5 +1,41 @@
 @import "tailwindcss";
 
+/* Nosia design system — "Sauge Atelier", aligned with nosia.ai. Tailwind's neutral and green palettes are remapped onto
+   the Orbite sage and pine ramps so every screen shares one charter: sage-tinted light neutrals,
+   neutral ink in dark mode and a single action green. See docs/design-system.md. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Raleway", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-neutral-50: #f6f8f3;
+  --color-neutral-100: #eef1eb;
+  --color-neutral-200: #dfe5da;
+  --color-neutral-300: #cfd8cb;
+  --color-neutral-400: #a1ab9d;
+  --color-neutral-500: #66735f;
+  --color-neutral-600: #5b685e;
+  --color-neutral-700: #34332e;
+  --color-neutral-800: #1c1b18;
+  --color-neutral-900: #121210;
+  --color-neutral-950: #0e0e0c;
+
+  --color-green-50: #eef4ee;
+  --color-green-100: #dbe8dc;
+  --color-green-200: #c2dcb4;
+  --color-green-300: #a3c59a;
+  --color-green-400: #7faa80;
+  --color-green-500: #4f8a60;
+  --color-green-600: #3f6b4e;
+  --color-green-700: #335940;
+  --color-green-800: #284733;
+  --color-green-900: #1f3a29;
+  --color-green-950: #142619;
+
+  --color-signal: #1fcf5d;
+}
+
+@import "../stylesheets/nosia/design_system.css" layer(base);
 @import "../stylesheets/nosia/accounts.css" layer(utilities);
 @import "../stylesheets/nosia/dashboard.css" layer(utilities);
 @import "../stylesheets/nosia/workspace.css" layer(utilities);
@@ -24,6 +60,7 @@
 @import "../stylesheets/nosia/main.css" layer(utilities);
 @import "../stylesheets/nosia/menu.css" layer(utilities);
 @import "../stylesheets/nosia/tag.css" layer(utilities);
+@import "../stylesheets/nosia/design_system_components.css";
 
 @config '../../../config/tailwind.config.js';
 

@@ -15,7 +15,7 @@
       <%# Wide screens open the docked formatting toolbar from here; note-autosave wires it after Lexxy loads. %>
       <button type="button" class="n-notes-button n-notes-icon-button n-notes-formatting-shortcut" aria-expanded="false"
               aria-controls="notes-formatting" aria-label="<%= t("nosia.notes.formatting") %>" title="<%= t("nosia.notes.formatting") %>"
-              data-notes-formatting-shortcut><span aria-hidden="true">Aa</span></button>
+              data-notes-formatting-shortcut><span aria-hidden="true"><%= t("nosia.notes.formatting_glyph") %></span></button>
       <% if note.persisted? %>
         <%= render layout: "notes/workspaces/dropdown",
               locals: { id: "note-actions-#{note.id}", label: t("nosia.notes.note_actions"), icon: "ellipsis", close_on_focus_leave: true } do %>
