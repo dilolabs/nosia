@@ -95,27 +95,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_selector "#notes-body h2", text: "Prochaines étapes"
   end
 
-  test "selecting text shows a floating formatting toolbar" do
-    orbite_viewport(1440, 900)
-    visit account_note_path(@account, @note)
-    find("lexxy-editor[connected]")
-    page.execute_script(<<~JS)
-      const text = document.querySelector("#notes-body .lexxy-editor__content p").firstChild.firstChild
-      const range = document.createRange()
-      range.setStart(text, 0); range.setEnd(text, 9)
-      const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range)
-    JS
-    assert_selector "[data-notes-floating-toolbar]"
-    toolbar = page.evaluate_script("document.querySelector('[data-notes-floating-toolbar]').getBoundingClientRect().toJSON()")
-    word = page.evaluate_script("getSelection().getRangeAt(0).getBoundingClientRect().toJSON()")
-    assert_operator (toolbar["bottom"] - word["top"]).abs, :<=, 16
-    find("[data-notes-floating-toolbar] button[name='bold']").click
-    assert_selector "#notes-body strong", text: "Interview"
-    page.execute_script("getSelection().removeAllRanges()")
-    assert_no_selector "[data-notes-floating-toolbar]"
-  end
-
-  test "dragging over text offers Notion-style formatting" do
+  test "selecting text with the mouse shows no formatting bubble" do
     orbite_viewport(1440, 900)
     @note.edit_content!(expected_revision: @note.content_revision, title: @note.title, body_html: "<p>Interview outline for Monday</p>")
     visit account_note_path(@account, @note)
@@ -124,21 +104,9 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     page.driver.browser.action.move_to(paragraph.native, -(width / 2).to_i + 2, 0).click_and_hold
       .move_to(paragraph.native, -(width / 2).to_i + 60, 0).release.perform
 
-    assert_selector "[data-notes-floating-toolbar]"
-    find("[data-notes-floating-toolbar] button[name='italic']").click
-    assert_selector "#notes-body em"
-    click_button "Text ▾"
-    within("[data-notes-floating-toolbar] [role=menu]") { click_button "Heading 2" }
-    assert_selector "#notes-body h3", text: "Interview outline"
-
-    heading = find("#notes-body h3")
-    width = page.evaluate_script("arguments[0].getBoundingClientRect().width", heading)
-    page.driver.browser.action.move_to(heading.native, -(width / 2).to_i + 2, 0).click_and_hold
-      .move_to(heading.native, -(width / 2).to_i + 60, 0).release.perform
-    find("[data-notes-floating-toolbar] button[name='link']").click
-    find("[data-notes-floating-toolbar] input[type=url]").send_keys("https://example.com", :enter)
-    assert_selector "#notes-body a[href='https://example.com']"
-    assert_save_status "Saved"
+    refute page.evaluate_script("getSelection().isCollapsed"), "the drag did not select text"
+    assert_no_selector "[role=toolbar]"
+    assert_no_selector "lexxy-toolbar"
   end
 
   test "checklist items toggle by their box and keep their state after reload" do

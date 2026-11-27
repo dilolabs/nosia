@@ -44,7 +44,6 @@
                                         action: "lexxy:initialize->note-checklist#restore click->note-checklist#toggle mousemove->note-editor#trackBlock" } do %>
     <%= render "notes/workspaces/slash_menu" %>
   <% end %>
-  <%= render "notes/workspaces/floating_toolbar" %>
   <button type="button" class="n-notes-block-plus" hidden data-note-editor-target="plus" data-action="note-editor#openBlockMenu"
           aria-label="<%= t("nosia.notes.slash.open") %>" title="<%= t("nosia.notes.slash.open") %>">+</button>
   <div class="n-notes-actions n-notes-save-row">

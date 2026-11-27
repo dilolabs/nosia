@@ -131,26 +131,6 @@ en:
         divider:
           label: Divider
           hint: Separate sections
-      toolbar:
-        turn_into: Text
-        paragraph: Text
-        heading1: Heading 1
-        heading2: Heading 2
-        heading3: Heading 3
-        bulleted: Bulleted list
-        numbered: Numbered list
-        quote: Quote
-        code_block: Code
-        underline: Underline
-        link: Link
-        link_url: Link address
-        link_placeholder: "https://…"
-        label: Text formatting
-        bold: Bold
-        italic: Italic
-        strikethrough: Strikethrough
-        code: Inline code
-        heading: Heading
       tree:
         show_more: Show more
       icon:

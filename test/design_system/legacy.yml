@@ -37,7 +37,7 @@ undocumented Stimulus controller:
   app/assets/stylesheets/nosia/composer.css: 2
   app/assets/stylesheets/nosia/main.css: 5
   app/assets/stylesheets/nosia/notes_identity.css: 1
-  app/assets/stylesheets/nosia/notes_workspace.css: 11
+  app/assets/stylesheets/nosia/notes_workspace.css: 4
   app/assets/stylesheets/nosia/orbite_chat.css: 7
   app/assets/stylesheets/nosia/orbite_shell.css: 3
 'raw colour value in a view: use a design token':
