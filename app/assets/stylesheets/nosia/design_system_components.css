@@ -79,6 +79,8 @@
 
 /* 5. Dialog: spring in from slightly below, quicker exit, blurred sage scrim. */
 .ds-dialog {
+  /* Tailwind's reset zeroes margins; native modal dialogs centre themselves with margin: auto. */
+  margin: auto;
   inline-size: min(26rem, calc(100vw - 2rem));
   padding: 1.5rem;
   border: 0;

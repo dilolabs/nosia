@@ -30,6 +30,14 @@ class DesignSystemBrowserTest < ApplicationSystemTestCase
 
     click_on "Open a dialog"
     assert_selector "dialog#design-dialog[open]"
+    sleep 0.6 # let the entry spring settle before measuring
+    offsets = page.evaluate_script(<<~JS)
+      (() => {
+        const box = document.getElementById("design-dialog").getBoundingClientRect()
+        return [ Math.abs(box.left + box.width / 2 - innerWidth / 2), Math.abs(box.top + box.height / 2 - innerHeight / 2) ]
+      })()
+    JS
+    assert offsets.all? { |offset| offset <= 2 }, "dialog is not centred: #{offsets.inspect}"
     within("dialog#design-dialog") { click_on "Cancel" }
     assert_no_selector "dialog#design-dialog[open]"
 
