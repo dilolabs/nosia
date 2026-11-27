@@ -241,6 +241,12 @@ th[aria-sort="descending"] .ds-sort::after { content: "↓"; opacity: 1; }
   opacity: 0; transform: scale(.96); transform-origin: top left;
   transition: opacity var(--ds-duration-fast) var(--ds-ease-in), transform var(--ds-duration-fast) var(--ds-ease-in), overlay var(--ds-duration-fast) allow-discrete, display var(--ds-duration-fast) allow-discrete; }
 .dark .ds-menu { background: var(--color-neutral-800); }
+/* Anchored under the button that opens it (popovertarget gives the implicit anchor); flips when there is no room.
+   Browsers without anchor positioning centre it like a small dialog instead of leaving it at the top-left. */
+.ds-menu:popover-open { margin: auto; }
+@supports (position-area: block-end) {
+  .ds-menu:popover-open { margin: .375rem 0 0; inset: auto; position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+}
 .ds-menu:popover-open { opacity: 1; transform: scale(1); transition-duration: var(--ds-duration-base); transition-timing-function: var(--ds-ease-out); }
 @starting-style { .ds-menu:popover-open { opacity: 0; transform: scale(.96); } }
 .ds-menu-item { display: flex; align-items: center; gap: .625rem; inline-size: 100%; min-block-size: 2.25rem; padding: 0 .625rem; border: 0; border-radius: var(--ds-radius-sm); background: none; color: inherit; font: 400 .875rem/1 var(--font-sans); text-align: start; text-decoration: none; cursor: pointer;

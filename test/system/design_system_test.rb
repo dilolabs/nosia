@@ -46,8 +46,18 @@ class DesignSystemBrowserTest < ApplicationSystemTestCase
     find("dialog#design-sheet [aria-label=Close]").click
     assert_no_selector "dialog#design-sheet[open]"
 
+    page.execute_script("document.querySelector('[popovertarget=design-menu]').scrollIntoView({ block: 'center' })")
     click_on "Note actions"
     assert_selector "#design-menu:popover-open [role=menuitem]", count: 3
+    sleep 0.3 # let the entry transition settle before measuring
+    gap, offset = page.evaluate_script(<<~JS)
+      (() => {
+        const trigger = document.querySelector("[popovertarget=design-menu]").getBoundingClientRect()
+        const menu = document.getElementById("design-menu").getBoundingClientRect()
+        return [ menu.top - trigger.bottom, Math.abs(menu.left - trigger.left) ]
+      })()
+    JS
+    assert gap.between?(0, 12) && offset <= 2, "menu is not anchored under its button: gap #{gap}, offset #{offset}"
     find("#design-menu [role=menuitem]", text: "Pin").click
     assert_no_selector "#design-menu:popover-open"
 
