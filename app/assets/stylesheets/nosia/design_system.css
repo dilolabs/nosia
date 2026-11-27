@@ -36,6 +36,13 @@
   --ds-duration-spring-snappy: 300ms;
   --ds-duration-spring-smooth: 460ms;
   --ds-duration-spring-pop: 560ms;
+  /* Loops and delays: spinners, shimmer and the thinking orbit run linearly; tooltips wait before showing. */
+  --ds-ease-linear: linear;
+  --ds-duration-spin: 700ms;
+  --ds-duration-pulse: 1.2s;
+  --ds-duration-loop: 1.6s;
+  --ds-delay-draw: 120ms;
+  --ds-delay-tooltip: 300ms;
 
   /* Concentric radii: inner = outer - padding. */
   --ds-radius-sm: 8px;
@@ -70,7 +77,7 @@
 }
 
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
-::selection { background: rgb(79 138 96 / .22); }
+::selection { background: color-mix(in oklab, var(--color-green-500) 22%, transparent); }
 
 /* Titles use the display face with tight tracking; body text keeps Inter. */
 h1, h2, .n-title { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }

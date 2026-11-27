@@ -2,9 +2,9 @@ import { Controller } from "@hotwired/stimulus"
 
 // Interactive specimens of the /design style guide (local only).
 // Usage: data-controller="design-specimen" on the guide; buttons call replay, validate,
-// openDialog, dialogClick, toast and think. All words come from data attributes.
+// openDialog, openSheet, dialogClick, segment, tab, toast and think. All words come from data attributes.
 export default class extends Controller {
-  static targets = [ "email", "hint", "dialog", "toasts", "toastTemplate", "composer", "status" ]
+  static targets = [ "email", "hint", "dialog", "sheet", "toasts", "toastTemplate", "composer", "status" ]
 
   replay(event) {
     const motion = event.currentTarget.closest("[data-motion]")
@@ -28,8 +28,22 @@ export default class extends Controller {
     this.dialogTarget.showModal()
   }
 
+  openSheet() {
+    this.sheetTarget.showModal()
+  }
+
+  // Backdrop clicks and [data-design-close] buttons close the dialog or sheet they belong to.
   dialogClick(event) {
-    if (event.target === this.dialogTarget || event.target.closest("[data-design-close]")) this.dialogTarget.close()
+    const dialog = event.currentTarget
+    if (event.target === dialog || event.target.closest("[data-design-close]")) dialog.close()
+  }
+
+  segment(event) {
+    this.#select(event, "button", "aria-pressed")
+  }
+
+  tab(event) {
+    this.#select(event, "[role=tab]", "aria-selected")
   }
 
   toast(event) {
@@ -50,6 +64,12 @@ export default class extends Controller {
 
   disconnect() {
     clearTimeout(this.thinkingTimer)
+  }
+
+  #select(event, selector, attribute) {
+    const choice = event.target.closest(selector)
+    if (!choice) return
+    event.currentTarget.querySelectorAll(selector).forEach(item => item.setAttribute(attribute, String(item === choice)))
   }
 
   #showToast(message) {

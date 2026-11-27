@@ -92,24 +92,84 @@ Rules: transform and opacity only; `prefers-reduced-motion` collapses durations 
 
 ## 3. Components
 
-| Component | Class | Notes |
+The component library lives in `design_system_library.css` (prefixed `ds-` so it never collides with the per-screen `n-*` classes or Tailwind). `/design` shows every one with its states. Older screens still use their `n-*` classes; migrate them screen by screen (the conformance baseline tracks progress).
+
+### Actions
+| Component | Markup | Notes |
 | --- | --- | --- |
-| Primary button | `.n-workspace-button.n-workspace-primary`, `.n-btn-primary` | Action green, inset highlight, one per screen |
-| Secondary button | `.n-workspace-button` | Surface + strong border (3:1) |
-| Panel | `.n-workspace-panel`, `.n-dashboard-panel`, `.n-account-panel`, `.n-profile-card` | Hairline + elevation-1 |
-| Interactive card | `.n-settings-card`, `.n-dashboard-shortcut`, `a.n-card` | Lift on hover |
-| Rows | `.n-mcp-row`, `.n-settings-tool-row`, `.n-skills-rows` | Hairline + elevation-1 |
+| Button | `.ds-btn` + `.ds-btn-primary` / `-secondary` / `-ghost` / `-danger` | One primary per screen; sizes `.ds-btn-sm` / `.ds-btn-lg`, `.ds-btn-block`, icon-only `.ds-btn-icon` + `aria-label`; busy with `aria-busy="true"` (spinner, width kept); press scale on a snappy spring |
+| Link | `.ds-link`, `.ds-link-more` (arrow nudges on hover) | |
+| Legacy buttons | `.n-workspace-button(.n-workspace-primary)`, `.n-btn-primary` | Restyled by `design_system_components.css`; prefer `.ds-btn` in new code |
 
-| Field | `.ds-input` | Soft well, action-green focus ring, one shake on error (`aria-invalid`) |
-| Dialog | `dialog.ds-dialog` | Smooth-spring entry, faster exit, blurred sage scrim |
-| Toast | `.ds-toast` in `.ds-toasts` | Snappy-spring rise, drawn check |
+### Forms — use `DesignSystemFormBuilder`
+```erb
+<%= form_with model: @record, builder: DesignSystemFormBuilder do |f| %>
+  <%= f.field :title, hint: t(".title_hint") %>
+  <%= f.field :kind, as: :select, choices: @kinds %>
+  <%= f.field :notes, as: :text_area, optional: true %>
+  <%= f.switch :enabled, t(".enabled") %>
+  <%= f.submit t(".save") %>
+<% end %>
+```
+Renders `.ds-field` > `.ds-label` (+ `.ds-label-optional`) + `.ds-input` / `.ds-textarea` / `.ds-select` + `.ds-hint` + `.ds-field-error` (icon + message). Errors set `aria-invalid` and `aria-describedby`; Rails' `field_with_errors` wrapper is off (`config/initializers/field_error_proc.rb`). Choices: `.ds-choice` with `.ds-checkbox`, `.ds-radio`, `.ds-switch` (`role="switch"`). Search: `.ds-search` + `icon("search")` + `.ds-kbd`. The builder is opt-in per form for now; make it `default_form_builder` once the legacy forms are migrated.
 
-New surfaces join the selector lists in `design_system_components.css` instead of adding their own border colour.
+### Navigation
+`.ds-breadcrumb` (`aria-current="page"` on the last item), `.ds-tabs` > `.ds-tab[role=tab][aria-selected]` (underline slides on a spring), `.ds-segmented` > `button[aria-pressed]`, `.ds-pagination` (`aria-current` on the page).
 
-## 4. Content rules
+### Status vocabulary — `status_badge(object, status)`
+| Object | Statuses (tone) |
+| --- | --- |
+| `:source` | pending (info), indexed (success), failed (danger + icon) |
+| `:note_index` | empty, pending (info), ready (success), failed (danger + icon) |
+| `:mcp_server` | disabled, disconnected (warning), connecting (info), ready (success), error (danger + icon) |
+| `:skill_run` | pending (info), completed (success), failed (danger + icon), timed_out (warning) |
+| `:note_import` | uploading, sealed, queued (info), running (live — Signal dot), succeeded (success), failed (danger + icon), expired |
 
-- Every user-facing string lives in the locale files (en and fr); `test/internationalization/view_copy_test.rb` fails on literals.
-- Sample data is synthetic.
+Words live in `statuses.<object>.<status>` (en and fr). An unknown status raises `ArgumentError`: add it to `StatusHelper::STATUSES`, the locales and this table in the same change.
+
+### Data
+`.ds-stat` (`.ds-stat-label`, `.ds-stat-value` in Raleway with tabular figures, `.ds-stat-trend`), `.ds-table-wrap` > `.ds-table` (`th[aria-sort]` + `.ds-sort`, `tr[aria-selected]`, `.ds-num`), `.ds-kv` description list, `.ds-timeline` + `.ds-avatar`.
+
+### Feedback
+`.ds-alert` + `-info` / `-success` / `-warning` / `-danger` (icon, `.ds-alert-title`, text; `role="alert"` for danger), `.ds-spinner`, `.ds-progress` (`--value` 0–1), `.ds-skeleton` (+ `-title`, `-line-short`, inside `turbo-frame[aria-busy]`), `.ds-empty` (icon, `.ds-empty-title`, sentence, one action), `[data-ds-tooltip]`, toasts `.ds-toast`.
+
+### Popups
+| Popup | Use | Markup |
+| --- | --- | --- |
+| Menu | A few actions on one object | `button[popovertarget]` + `.ds-menu[popover][role=menu]` > `.ds-menu-item` (`-danger`), `.ds-menu-separator` |
+| Dialog | A blocking decision or a short form | `dialog.ds-dialog` opened with `showModal()`; centred, smooth spring |
+| Side sheet | Details or filters next to the content | `dialog.ds-sheet` |
+| Toast | Confirm something that already happened | `.ds-toast` in an `aria-live` `.ds-toasts` region |
+
+### Editorial
+`.ds-prose` for chat answers, note previews and help pages (headings in Raleway, lists, quotes, code, tables); `.ds-citation` for numbered source links.
+
+### Density
+Add `.density-compact` on a container to tighten buttons, fields, tables, stats and badges — never a second component set.
+
+### Surfaces (legacy screens)
+`.n-workspace-panel`, `.n-dashboard-panel`, `.n-account-panel`, `.n-profile-card`, `.n-settings-card`, `.n-dashboard-shortcut`, `a.n-card` and the MCP/skills/settings rows get the hairline + elevation treatment from `design_system_components.css`. New surfaces join that selector list instead of adding their own border colour.
+
+### Signature components
+`.ds-thinking.is-thinking` (orbit), `.ds-input` (soft well, error shake), `dialog.ds-dialog`, `.ds-toast` (drawn check).
+
+### Error pages
+`public/404.html`, `422.html`, `500.html`, `406-unsupported-browser.html`: self-contained (no external assets), token values inlined as custom properties, light and dark, bilingual en/fr, one action back to Nosia, a short rise with a reduced-motion fallback. Guarded by `test/packaging/bilingual_error_pages_test.rb`.
+
+### E-mails
+Out of scope: Nosia sends no e-mail today. When it does, add a table-based mailer layout with token values inlined, a text part, a preview linked from `/design`, and a mailer-layout test.
+
+## 4. Content and data rules
+
+| Need | Helper | Result |
+| --- | --- | --- |
+| Status | `status_badge(:source, :indexed)` | toned `.ds-badge` with translated words |
+| Icon | `icon("search")`, `icon("trash-bin", label: t(".delete"))` | curated SVG, hidden unless labelled; unknown names raise |
+| Date | `format_date(date, :short \| :long)` | `<time>` "26 nov." / "26 novembre 2026" |
+| Relative time | `format_relative_time(time)` | `<time>` "il y a 3 min", long date after a week |
+
+- Every user-facing string lives in the locale files (en and fr); `test/internationalization/view_copy_test.rb` fails on literals. Scripts read their words from data attributes or `<template>`s.
+- Sample data in `/design` is synthetic (`DesignSystemController::SampleRequest`, `DesignSystemHelper`).
 
 ## 5. Accessibility checklist
 
@@ -117,11 +177,17 @@ New surfaces join the selector lists in `design_system_components.css` instead o
 - Touch targets ≥ 44 px on primary mobile actions.
 - Real elements: `<button>`, `<a href>`, `<label>`, `<dialog>`, `<nav>`.
 
-## 6. Adding or changing a component
+## 6. Enforcement
+
+`test/design_system/conformance_test.rb` scans every view (except `/design`), every stylesheet and every Stimulus controller and fails on: inline `style` (custom properties allowed), raw colours in views, arbitrary Tailwind colours, inline `<svg>`, inline event handlers, emoji, arbitrary Tailwind timings; in stylesheets raw colours outside a `--token` declaration, `transition: all`, raw durations and easing curves, animated layout properties; words in JavaScript; controllers without a usage comment; missing reduced-motion blocks. A justified technical exception carries `design-system: allow (reason)` on the same line.
+
+Existing offences live in `test/design_system/legacy.yml` (117 at creation): new files must be clean and counts may only go down — the test prints which entries to lower. Other guards: `test/controllers/design_system_controller_test.rb` (every section, variant, status and popup of `/design`), `test/system/design_system_test.rb` (interactions, centred dialog, no horizontal scroll at 375 px), `test/form_builders/design_system_form_builder_test.rb`, `test/helpers/status_helper_test.rb`, `test/packaging/bilingual_error_pages_test.rb`.
+
+## 7. Adding or changing a component
 
 1. Compose from existing classes and tokens; a missing value becomes a token with a reason.
 2. Give it every state (hover, pressed, focus, disabled, loading, error, empty) and phone layout (no horizontal scroll at 375 px).
 3. Use only motion tokens; no `transition: all`, no animated layout properties.
 4. Document it here in the same change.
 5. Add a specimen with every state to `/design`.
-6. Run `bin/rails test test/controllers/design_system_controller_test.rb test/system/design_system_test.rb test/internationalization` and the browser tests of the screen.
+6. Run `bin/rails test test/design_system test/controllers/design_system_controller_test.rb test/form_builders test/helpers test/internationalization` and `bin/rails test test/system/design_system_test.rb` plus the browser tests of the screen.

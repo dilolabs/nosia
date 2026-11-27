@@ -44,12 +44,12 @@
   transition-duration: var(--ds-duration-instant);
 }
 :is(.n-workspace-primary, .n-btn-primary) {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 1px 2px rgb(26 36 29 / .16);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-white) 14%, transparent), 0 1px 2px color-mix(in oklab, var(--color-green-950) 16%, transparent);
 }
 .n-btn-primary {
   border-color: var(--color-green-700);
   background-color: var(--color-green-700);
-  color: #fff;
+  color: var(--color-white);
 }
 .n-btn-primary:hover { background-color: var(--color-green-800); }
 .dark .n-btn-primary { border-color: var(--color-green-200); background-color: var(--color-green-200); color: var(--color-green-950); }
@@ -72,9 +72,9 @@
   transition: border-color var(--ds-duration-fast) var(--ds-ease-standard), box-shadow var(--ds-duration-fast) var(--ds-ease-out);
 }
 .dark .ds-input { border-color: var(--color-neutral-500); background: var(--color-neutral-800); }
-.ds-input:focus { outline: none; border-color: var(--color-green-700); box-shadow: 0 0 0 3px rgb(79 138 96 / .2); }
+.ds-input:focus { outline: none; border-color: var(--color-green-700); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-green-500) 20%, transparent); }
 .dark .ds-input:focus { border-color: var(--color-green-300); }
-.ds-input[aria-invalid="true"] { border-color: var(--color-red-700); box-shadow: 0 0 0 3px rgb(185 28 28 / .14); animation: ds-shake 300ms var(--ds-ease-out); }
+.ds-input[aria-invalid="true"] { border-color: var(--color-red-700); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-red-700) 14%, transparent); animation: ds-shake var(--ds-duration-slow) var(--ds-ease-out); }
 @keyframes ds-shake { 20% { transform: translateX(-4px); } 45% { transform: translateX(3px); } 70% { transform: translateX(-2px); } }
 
 /* 5. Dialog: spring in from slightly below, quicker exit, blurred sage scrim. */
@@ -95,9 +95,9 @@
 }
 .ds-dialog[open] { opacity: 1; transform: none; transition-duration: var(--ds-duration-spring-smooth); transition-timing-function: var(--ds-spring-smooth); }
 @starting-style { .ds-dialog[open] { opacity: 0; transform: translateY(8px) scale(.96); } }
-.ds-dialog::backdrop { background: rgb(19 24 21 / 0); transition: background-color var(--ds-duration-base) var(--ds-ease-out), overlay var(--ds-duration-base) allow-discrete, display var(--ds-duration-base) allow-discrete; }
-.ds-dialog[open]::backdrop { background: rgb(19 24 21 / .36); backdrop-filter: blur(3px); }
-@starting-style { .ds-dialog[open]::backdrop { background: rgb(19 24 21 / 0); } }
+.ds-dialog::backdrop { background: color-mix(in oklab, var(--color-neutral-950) 0%, transparent); transition: background-color var(--ds-duration-base) var(--ds-ease-out), overlay var(--ds-duration-base) allow-discrete, display var(--ds-duration-base) allow-discrete; }
+.ds-dialog[open]::backdrop { background: color-mix(in oklab, var(--color-neutral-950) 36%, transparent); backdrop-filter: blur(3px); }
+@starting-style { .ds-dialog[open]::backdrop { background: color-mix(in oklab, var(--color-neutral-950) 0%, transparent); } }
 
 /* 6. Toast: rises from the edge on a snappy spring; the check pops and draws itself. */
 .ds-toasts { position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 60; display: grid; gap: .5rem; }
@@ -112,7 +112,7 @@
 .ds-toast-check { display: grid; place-items: center; inline-size: 1.375rem; block-size: 1.375rem; border-radius: 999px; background: var(--color-signal); color: var(--color-green-950);
   animation: ds-pop var(--ds-duration-spring-pop) var(--ds-spring-pop) both; }
 .ds-toast-check svg { inline-size: .75rem; block-size: .75rem; }
-.ds-toast-check path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ds-draw var(--ds-duration-slow) var(--ds-ease-out) 120ms forwards; }
+.ds-toast-check path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ds-draw var(--ds-duration-slow) var(--ds-ease-out) var(--ds-delay-draw) forwards; }
 @keyframes ds-toast-in { from { opacity: 0; transform: translateY(16px); } }
 @keyframes ds-toast-out { to { opacity: 0; transform: scale(.96); } }
 @keyframes ds-pop { from { transform: scale(.6); } }
@@ -124,8 +124,8 @@
 .ds-thinking.is-thinking::before {
   content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none;
   background: conic-gradient(from var(--ds-orbit-angle), transparent 0 68%, var(--color-signal) 86%, transparent 100%);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: ds-orbit 1.6s linear infinite;
+  mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+  animation: ds-orbit var(--ds-duration-loop) var(--ds-ease-linear) infinite;
 }
 @keyframes ds-orbit { to { --ds-orbit-angle: 360deg; } }
 

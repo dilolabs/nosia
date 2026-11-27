@@ -1,194 +1,508 @@
 <% content_for :title, t("nosia.design.title") %>
-<% sections = %w[colours typography shape motion components signature] %>
+<% groups = {
+     foundations: %w[colours typography shape icons motion],
+     components: %w[buttons forms navigation badges data feedback popups editorial density signature],
+     pages: %w[errors emails]
+   } %>
+<% section_title = ->(section) { I18n.exists?("nosia.design.sections.#{section}") ? t("nosia.design.sections.#{section}") : t("nosia.design.more_sections.#{section}") } %>
 <div class="ds-guide" data-controller="design-specimen">
-  <header class="ds-guide-head">
-    <p class="ds-eyebrow"><%= t("nosia.design.eyebrow") %></p>
-    <h1 class="ds-guide-title"><%= t("nosia.design.title") %></h1>
-    <p class="ds-lede"><%= t("nosia.design.intro") %></p>
-    <nav class="ds-toc" aria-label="<%= t("nosia.design.toc") %>">
-      <% sections.each do |section| %>
-        <a href="#design-<%= section %>"><%= t("nosia.design.sections.#{section}") %></a>
-      <% end %>
-    </nav>
-  </header>
-
-  <section id="design-colours" class="ds-section" aria-labelledby="design-colours-title">
-    <h2 id="design-colours-title"><%= t("nosia.design.sections.colours") %></h2>
-    <p class="ds-help"><%= t("nosia.design.colours.help") %></p>
-    <% DesignSystemHelper::SWATCHES.group_by { |swatch| swatch.fetch(:group) }.each do |group, swatches| %>
-      <h3 class="ds-subtitle"><%= t("nosia.design.colours.groups.#{group}") %></h3>
-      <ul class="ds-swatches !list-none" role="list">
-        <% swatches.each do |swatch| %>
-          <li class="ds-swatch" data-swatch="<%= swatch.fetch(:token) %>" style="<%= design_swatch_style(swatch) %>">
-            <span class="ds-swatch-chip" aria-hidden="true"></span>
-            <strong><%= t("nosia.design.colours.uses.#{swatch.fetch(:use)}") %></strong>
-            <code><%= swatch.fetch(:token) %></code>
-            <span class="ds-swatch-values">
-              <span><%= t("nosia.design.colours.light") %> <code><%= swatch.fetch(:light) %></code></span>
-              <span><%= t("nosia.design.colours.dark") %> <code><%= swatch.fetch(:dark) %></code></span>
-            </span>
-          </li>
+  <nav class="ds-sidenav" aria-label="<%= t("nosia.design.toc") %>">
+    <% groups.each do |group, sections| %>
+      <p class="ds-eyebrow"><%= t("nosia.design.groups.#{group}") %></p>
+      <ul class="!list-none" role="list">
+        <% sections.each do |section| %>
+          <li><a href="#design-<%= section %>"><%= section_title.(section) %></a></li>
         <% end %>
       </ul>
     <% end %>
-  </section>
+  </nav>
 
-  <section id="design-typography" class="ds-section" aria-labelledby="design-typography-title">
-    <h2 id="design-typography-title"><%= t("nosia.design.sections.typography") %></h2>
-    <div class="ds-type">
-      <div class="ds-type-row">
-        <p class="ds-eyebrow"><%= t("nosia.design.typography.display") %></p>
-        <p class="ds-type-display"><%= t("nosia.design.typography.display_sample") %></p>
-        <p class="ds-type-heading"><%= t("nosia.design.typography.heading_sample") %></p>
-      </div>
-      <div class="ds-type-row">
-        <p class="ds-eyebrow"><%= t("nosia.design.typography.ui") %></p>
-        <p class="ds-type-body"><%= t("nosia.design.typography.body_sample") %></p>
-        <p class="ds-type-small"><%= t("nosia.design.typography.small_sample") %></p>
-      </div>
-      <div class="ds-type-row">
-        <p class="ds-eyebrow"><%= t("nosia.design.typography.mono") %></p>
-        <p class="ds-type-mono"><%= t("nosia.design.typography.mono_sample") %></p>
-      </div>
-    </div>
-  </section>
+  <div class="ds-guide-body">
+    <header class="ds-guide-head">
+      <p class="ds-eyebrow"><%= t("nosia.design.eyebrow") %></p>
+      <h1 class="ds-guide-title"><%= t("nosia.design.title") %></h1>
+      <p class="ds-lede"><%= t("nosia.design.intro") %></p>
+    </header>
 
-  <section id="design-shape" class="ds-section" aria-labelledby="design-shape-title">
-    <h2 id="design-shape-title"><%= t("nosia.design.sections.shape") %></h2>
-    <div class="ds-grid-2">
-      <div>
-        <h3 class="ds-subtitle"><%= t("nosia.design.shape.radii") %></h3>
-        <ul class="ds-tiles !list-none" role="list">
-          <% DesignSystemHelper::RADII.each do |token| %>
-            <li class="ds-tile ds-tile-radius" style="--tile-radius: var(<%= token %>)">
-              <strong><%= t("nosia.design.shape.#{token.delete_prefix("--ds-").tr("-", "_")}") %></strong>
-              <code><%= token %></code>
+    <%# ── Foundations ─────────────────────────────────────────────────────────── %>
+    <section id="design-colours" class="ds-section" aria-labelledby="design-colours-title">
+      <h2 id="design-colours-title"><%= section_title.("colours") %></h2>
+      <p class="ds-help"><%= t("nosia.design.colours.help") %></p>
+      <% DesignSystemHelper::SWATCHES.group_by { |swatch| swatch.fetch(:group) }.each do |group, swatches| %>
+        <h3 class="ds-subtitle"><%= t("nosia.design.colours.groups.#{group}") %></h3>
+        <ul class="ds-swatches !list-none" role="list">
+          <% swatches.each do |swatch| %>
+            <li class="ds-swatch" data-swatch="<%= swatch.fetch(:token) %>" style="<%= design_swatch_style(swatch) %>">
+              <span class="ds-swatch-chip" aria-hidden="true"></span>
+              <strong><%= t("nosia.design.colours.uses.#{swatch.fetch(:use)}") %></strong>
+              <code><%= swatch.fetch(:token) %></code>
+              <span class="ds-swatch-values">
+                <span><%= t("nosia.design.colours.light") %> <code><%= swatch.fetch(:light) %></code></span>
+                <span><%= t("nosia.design.colours.dark") %> <code><%= swatch.fetch(:dark) %></code></span>
+              </span>
             </li>
           <% end %>
         </ul>
-      </div>
-      <div>
-        <h3 class="ds-subtitle"><%= t("nosia.design.shape.depth") %></h3>
-        <ul class="ds-tiles !list-none" role="list">
-          <% DesignSystemHelper::DEPTHS.each do |token| %>
-            <li class="ds-tile ds-tile-depth" style="--tile-shadow: var(<%= token %>)">
-              <strong><%= t("nosia.design.shape.#{token.delete_prefix("--ds-").tr("-", "_")}") %></strong>
-              <code><%= token %></code>
-            </li>
-          <% end %>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="design-motion" class="ds-section" aria-labelledby="design-motion-title">
-    <h2 id="design-motion-title"><%= t("nosia.design.sections.motion") %></h2>
-    <p class="ds-help"><%= t("nosia.design.motion.help") %></p>
-    <ul class="ds-motions !list-none" role="list">
-      <% DesignSystemHelper::MOTIONS.each do |motion| %>
-        <li class="ds-motion" data-motion="<%= motion.fetch(:key) %>"
-            style="--motion-duration: var(<%= motion.fetch(:duration) %>); --motion-curve: var(<%= motion.fetch(:curve) %>)">
-          <div class="ds-motion-track" aria-hidden="true"><span class="ds-motion-dot"></span></div>
-          <div class="ds-motion-meta">
-            <strong><%= t("nosia.design.motion.names.#{motion.fetch(:key)}") %></strong>
-            <code><%= motion.fetch(:curve) %></code>
-          </div>
-          <button type="button" class="n-workspace-button" data-action="design-specimen#replay">
-            <%= t("nosia.design.motion.replay") %>
-          </button>
-        </li>
       <% end %>
-    </ul>
-  </section>
+    </section>
 
-  <section id="design-components" class="ds-section" aria-labelledby="design-components-title">
-    <h2 id="design-components-title"><%= t("nosia.design.sections.components") %></h2>
-    <div class="ds-grid-2">
-      <div class="ds-specimen">
-        <h3 class="ds-subtitle"><%= t("nosia.design.components.buttons") %></h3>
-        <div class="ds-inline">
-          <button type="button" class="n-workspace-button n-workspace-primary"><%= t("nosia.design.components.primary") %></button>
-          <button type="button" class="n-workspace-button"><%= t("nosia.design.components.secondary") %></button>
-          <button type="button" class="n-workspace-button" disabled><%= t("nosia.design.components.disabled") %></button>
+    <section id="design-typography" class="ds-section" aria-labelledby="design-typography-title">
+      <h2 id="design-typography-title"><%= section_title.("typography") %></h2>
+      <div class="ds-type">
+        <div class="ds-type-row">
+          <p class="ds-eyebrow"><%= t("nosia.design.typography.display") %></p>
+          <p class="ds-type-display"><%= t("nosia.design.typography.display_sample") %></p>
+          <p class="ds-type-heading"><%= t("nosia.design.typography.heading_sample") %></p>
+        </div>
+        <div class="ds-type-row">
+          <p class="ds-eyebrow"><%= t("nosia.design.typography.ui") %></p>
+          <p class="ds-type-body"><%= t("nosia.design.typography.body_sample") %></p>
+          <p class="ds-type-small"><%= t("nosia.design.typography.small_sample") %></p>
+        </div>
+        <div class="ds-type-row">
+          <p class="ds-eyebrow"><%= t("nosia.design.typography.mono") %></p>
+          <p class="ds-type-mono"><%= t("nosia.design.typography.mono_sample") %></p>
         </div>
       </div>
+    </section>
 
-      <div class="ds-specimen">
-        <h3 class="ds-subtitle"><%= t("nosia.design.components.fields") %></h3>
-        <div class="ds-field">
-          <label for="design-email"><%= t("nosia.design.components.field_label") %></label>
-          <input id="design-email" type="email" class="ds-input" autocomplete="off"
-                 placeholder="<%= t("nosia.design.components.field_placeholder") %>" aria-describedby="design-email-hint"
-                 data-design-specimen-target="email" data-action="keydown.enter->design-specimen#validate"
-                 data-error="<%= t("nosia.design.components.field_error") %>" data-ok="<%= t("nosia.design.components.field_ok") %>">
-          <p id="design-email-hint" class="ds-hint" data-design-specimen-target="hint"><%= t("nosia.design.components.field_hint") %></p>
+    <section id="design-shape" class="ds-section" aria-labelledby="design-shape-title">
+      <h2 id="design-shape-title"><%= section_title.("shape") %></h2>
+      <div class="ds-grid-2">
+        <div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.shape.radii") %></h3>
+          <ul class="ds-tiles !list-none" role="list">
+            <% DesignSystemHelper::RADII.each do |token| %>
+              <li class="ds-tile ds-tile-radius" style="--tile-radius: var(<%= token %>)">
+                <strong><%= t("nosia.design.shape.#{token.delete_prefix("--ds-").tr("-", "_")}") %></strong>
+                <code><%= token %></code>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+        <div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.shape.depth") %></h3>
+          <ul class="ds-tiles !list-none" role="list">
+            <% DesignSystemHelper::DEPTHS.each do |token| %>
+              <li class="ds-tile ds-tile-depth" style="--tile-shadow: var(<%= token %>)">
+                <strong><%= t("nosia.design.shape.#{token.delete_prefix("--ds-").tr("-", "_")}") %></strong>
+                <code><%= token %></code>
+              </li>
+            <% end %>
+          </ul>
         </div>
       </div>
+    </section>
 
-      <div class="ds-specimen">
-        <h3 class="ds-subtitle"><%= t("nosia.design.components.cards") %></h3>
-        <div class="ds-cards">
-          <a href="#design-components" class="n-settings-card">
-            <%= inline_svg "svg/file-search.svg", aria_hidden: true, class: "ds-card-icon" %>
-            <strong><%= t("nosia.design.components.card_title") %></strong>
-            <span><%= t("nosia.design.components.card_text") %></span>
-          </a>
-          <a href="#design-components" class="n-settings-card">
-            <%= inline_svg "svg/note.svg", aria_hidden: true, class: "ds-card-icon" %>
-            <strong><%= t("nosia.design.components.card_title_2") %></strong>
-            <span><%= t("nosia.design.components.card_text_2") %></span>
-          </a>
+    <section id="design-icons" class="ds-section" aria-labelledby="design-icons-title">
+      <h2 id="design-icons-title"><%= section_title.("icons") %></h2>
+      <p class="ds-help"><%= t("nosia.design.icons.help") %></p>
+      <ul class="ds-icons !list-none" role="list">
+        <% IconHelper::ICON_NAMES.sort.each do |name| %>
+          <li data-icon="<%= name %>"><%= icon(name) %><code><%= name %></code></li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section id="design-motion" class="ds-section" aria-labelledby="design-motion-title">
+      <h2 id="design-motion-title"><%= section_title.("motion") %></h2>
+      <p class="ds-help"><%= t("nosia.design.motion.help") %></p>
+      <ul class="ds-motions !list-none" role="list">
+        <% DesignSystemHelper::MOTIONS.each do |motion| %>
+          <li class="ds-motion" data-motion="<%= motion.fetch(:key) %>"
+              style="--motion-duration: var(<%= motion.fetch(:duration) %>); --motion-curve: var(<%= motion.fetch(:curve) %>)">
+            <div class="ds-motion-track" aria-hidden="true"><span class="ds-motion-dot"></span></div>
+            <div class="ds-motion-meta">
+              <strong><%= t("nosia.design.motion.names.#{motion.fetch(:key)}") %></strong>
+              <code><%= motion.fetch(:curve) %></code>
+            </div>
+            <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" data-action="design-specimen#replay">
+              <%= icon("refresh") %><%= t("nosia.design.motion.replay") %>
+            </button>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+
+    <%# ── Components ──────────────────────────────────────────────────────────── %>
+    <section id="design-buttons" class="ds-section" aria-labelledby="design-buttons-title">
+      <h2 id="design-buttons-title"><%= section_title.("buttons") %></h2>
+      <div class="ds-table-wrap">
+        <table class="ds-table ds-states">
+          <thead>
+            <tr>
+              <th scope="col"><%= t("nosia.design.buttons.variant") %></th>
+              <th scope="col"><%= t("nosia.design.buttons.rest") %></th>
+              <th scope="col"><%= t("nosia.design.buttons.busy") %></th>
+              <th scope="col"><%= t("nosia.design.buttons.disabled") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% %w[primary secondary ghost danger].each do |variant| %>
+              <tr data-variant="<%= variant %>">
+                <th scope="row"><%= t("nosia.design.buttons.#{variant}") %></th>
+                <td><button type="button" class="ds-btn ds-btn-<%= variant %>"><%= t("nosia.design.buttons.action") %></button></td>
+                <td><button type="button" class="ds-btn ds-btn-<%= variant %>" aria-busy="true"><%= t("nosia.design.buttons.action") %></button></td>
+                <td><button type="button" class="ds-btn ds-btn-<%= variant %>" disabled><%= t("nosia.design.buttons.action") %></button></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="ds-subtitle"><%= t("nosia.design.buttons.sizes") %></h3>
+      <div class="ds-inline">
+        <button type="button" class="ds-btn ds-btn-primary ds-btn-sm"><%= t("nosia.design.buttons.small") %></button>
+        <button type="button" class="ds-btn ds-btn-primary"><%= t("nosia.design.buttons.medium") %></button>
+        <button type="button" class="ds-btn ds-btn-primary ds-btn-lg"><%= t("nosia.design.buttons.large") %></button>
+        <button type="button" class="ds-btn ds-btn-secondary"><%= icon("search") %><%= t("nosia.design.buttons.with_icon") %></button>
+        <button type="button" class="ds-btn ds-btn-ghost ds-btn-icon" aria-label="<%= t("nosia.design.buttons.icon_only") %>"><%= icon("trash-bin") %></button>
+      </div>
+      <div class="ds-block-demo"><button type="button" class="ds-btn ds-btn-secondary ds-btn-block"><%= t("nosia.design.buttons.block") %></button></div>
+      <h3 class="ds-subtitle"><%= t("nosia.design.buttons.links") %></h3>
+      <p class="ds-type-body"><%= t("nosia.design.buttons.inline_sentence") %> <a class="ds-link" href="#design-buttons"><%= t("nosia.design.buttons.inline_link") %></a>.</p>
+      <a class="ds-link-more" href="#design-buttons"><%= t("nosia.design.buttons.more") %><%= icon("arrow-right") %></a>
+    </section>
+
+    <section id="design-forms" class="ds-section" aria-labelledby="design-forms-title">
+      <h2 id="design-forms-title"><%= section_title.("forms") %></h2>
+      <div class="ds-grid-2">
+        <div class="ds-specimen">
+          <h3 class="ds-subtitle"><%= t("nosia.design.forms.builder") %></h3>
+          <p class="ds-help"><%= t("nosia.design.forms.builder_help") %></p>
+          <%= form_with model: @sample_request, url: design_path, method: :get, builder: DesignSystemFormBuilder, class: "ds-form", data: { turbo: false } do |f| %>
+            <%= f.field :name, label: t("nosia.design.forms.name_label") %>
+            <%= f.field :email, as: :email_field, label: t("nosia.design.forms.email_label"), hint: t("nosia.design.forms.email_hint") %>
+            <%= f.field :scope, as: :select, label: t("nosia.design.forms.scope_label"), choices: [ t("nosia.design.forms.scope_first"), t("nosia.design.forms.scope_second") ] %>
+            <%= f.field :notes, as: :text_area, label: t("nosia.design.forms.notes_label"), optional: true %>
+            <%= f.switch :notify, t("nosia.design.forms.notify_label") %>
+            <%= f.submit t("nosia.design.forms.submit") %>
+          <% end %>
+        </div>
+        <div class="ds-specimen">
+          <h3 class="ds-subtitle"><%= t("nosia.design.forms.states") %></h3>
+          <div class="ds-field">
+            <label for="design-email" class="ds-label"><%= t("nosia.design.components.field_label") %></label>
+            <input id="design-email" type="email" class="ds-input" autocomplete="off"
+                   placeholder="<%= t("nosia.design.components.field_placeholder") %>" aria-describedby="design-email-hint"
+                   data-design-specimen-target="email" data-action="keydown.enter->design-specimen#validate"
+                   data-error="<%= t("nosia.design.components.field_error") %>" data-ok="<%= t("nosia.design.components.field_ok") %>">
+            <p id="design-email-hint" class="ds-hint" data-design-specimen-target="hint"><%= t("nosia.design.components.field_hint") %></p>
+          </div>
+          <div class="ds-field">
+            <label for="design-disabled" class="ds-label"><%= t("nosia.design.forms.disabled_label") %></label>
+            <input id="design-disabled" type="text" class="ds-input" value="<%= t("nosia.design.forms.disabled_value") %>" disabled>
+          </div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.forms.search") %></h3>
+          <div class="ds-search">
+            <%= icon("search") %>
+            <input type="search" class="ds-input" placeholder="<%= t("nosia.design.forms.search_placeholder") %>" aria-label="<%= t("nosia.design.forms.search_label") %>">
+            <kbd class="ds-kbd"><%= t("nosia.design.forms.shortcut") %></kbd>
+          </div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.forms.choices") %></h3>
+          <fieldset class="ds-choices">
+            <label class="ds-choice"><input type="radio" class="ds-radio" name="design-scope" checked><%= t("nosia.design.forms.choice_account") %></label>
+            <label class="ds-choice"><input type="radio" class="ds-radio" name="design-scope"><%= t("nosia.design.forms.choice_all") %></label>
+            <label class="ds-choice"><input type="checkbox" class="ds-checkbox" checked><%= t("nosia.design.forms.choice_cite") %></label>
+            <label class="ds-choice justify-between"><span><%= t("nosia.design.forms.choice_switch") %></span><input type="checkbox" role="switch" class="ds-switch" checked></label>
+          </fieldset>
         </div>
       </div>
+    </section>
 
-      <div class="ds-specimen">
-        <h3 class="ds-subtitle"><%= t("nosia.design.components.panel") %></h3>
-        <div class="n-workspace-panel">
-          <strong><%= t("nosia.design.components.panel_title") %></strong>
-          <p class="ds-help"><%= t("nosia.design.components.panel_text") %></p>
+    <section id="design-navigation" class="ds-section" aria-labelledby="design-navigation-title">
+      <h2 id="design-navigation-title"><%= section_title.("navigation") %></h2>
+      <div class="ds-grid-2">
+        <div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.navigation.breadcrumb") %></h3>
+          <nav aria-label="<%= t("nosia.design.navigation.breadcrumb") %>">
+            <ol class="ds-breadcrumb">
+              <li><a href="#design-navigation"><%= t("nosia.design.navigation.trail_home") %></a></li>
+              <li><a href="#design-navigation"><%= t("nosia.design.navigation.trail_notes") %></a></li>
+              <li aria-current="page"><%= t("nosia.design.navigation.trail_current") %></li>
+            </ol>
+          </nav>
+          <h3 class="ds-subtitle"><%= t("nosia.design.navigation.segmented") %></h3>
+          <div class="ds-segmented" role="group" aria-label="<%= t("nosia.design.navigation.segmented") %>" data-action="click->design-specimen#segment">
+            <button type="button" aria-pressed="false"><%= t("nosia.design.navigation.segment_day") %></button>
+            <button type="button" aria-pressed="true"><%= t("nosia.design.navigation.segment_week") %></button>
+            <button type="button" aria-pressed="false"><%= t("nosia.design.navigation.segment_month") %></button>
+          </div>
+        </div>
+        <div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.navigation.tabs") %></h3>
+          <div class="ds-tabs" role="tablist" aria-label="<%= t("nosia.design.navigation.tabs") %>" data-action="click->design-specimen#tab">
+            <button type="button" role="tab" class="ds-tab" aria-selected="true"><%= t("nosia.design.navigation.tab_documents") %></button>
+            <button type="button" role="tab" class="ds-tab" aria-selected="false"><%= t("nosia.design.navigation.tab_websites") %></button>
+            <button type="button" role="tab" class="ds-tab" aria-selected="false"><%= t("nosia.design.navigation.tab_qas") %></button>
+          </div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.navigation.pagination") %></h3>
+          <nav class="ds-pagination" aria-label="<%= t("nosia.design.navigation.pagination") %>">
+            <a href="#design-navigation" aria-label="<%= t("nosia.design.navigation.previous") %>"><%= icon("chevron-left") %></a>
+            <a href="#design-navigation">1</a>
+            <span aria-current="page">2</span>
+            <a href="#design-navigation">3</a>
+            <a href="#design-navigation" aria-label="<%= t("nosia.design.navigation.next") %>"><%= icon("chevron-right") %></a>
+          </nav>
         </div>
       </div>
+    </section>
 
-      <div class="ds-specimen">
-        <h3 class="ds-subtitle"><%= t("nosia.design.components.overlays") %></h3>
-        <div class="ds-inline">
-          <button type="button" class="n-workspace-button" data-action="design-specimen#openDialog"><%= t("nosia.design.components.open_dialog") %></button>
-          <button type="button" class="n-workspace-button n-workspace-primary" data-action="design-specimen#toast"
-                  data-message="<%= t("nosia.design.components.toast_saved") %>"><%= t("nosia.design.components.show_toast") %></button>
+    <section id="design-badges" class="ds-section" aria-labelledby="design-badges-title">
+      <h2 id="design-badges-title"><%= section_title.("badges") %></h2>
+      <p class="ds-help"><%= t("nosia.design.badges.help") %></p>
+      <dl class="ds-vocabulary">
+        <% StatusHelper::STATUSES.each do |object, statuses| %>
+          <dt><%= t("nosia.design.badges.objects.#{object}") %></dt>
+          <dd class="ds-inline">
+            <% statuses.each_key do |status| %>
+              <span data-ds-tooltip="<%= object %>.<%= status %>"><%= status_badge(object, status) %></span>
+            <% end %>
+          </dd>
+        <% end %>
+      </dl>
+    </section>
+
+    <section id="design-data" class="ds-section" aria-labelledby="design-data-title">
+      <h2 id="design-data-title"><%= section_title.("data") %></h2>
+      <h3 class="ds-subtitle"><%= t("nosia.design.data.stats") %></h3>
+      <div class="ds-stats">
+        <div class="ds-stat"><span class="ds-stat-label"><%= t("nosia.design.data.stat_tokens") %></span><span class="ds-stat-value"><%= t("nosia.design.data.stat_tokens_value") %></span><span class="ds-stat-trend"><%= t("nosia.design.data.stat_tokens_trend") %></span></div>
+        <div class="ds-stat"><span class="ds-stat-label"><%= t("nosia.design.data.stat_sources") %></span><span class="ds-stat-value"><%= t("nosia.design.data.stat_sources_value") %></span></div>
+        <div class="ds-stat"><span class="ds-stat-label"><%= t("nosia.design.data.stat_notes") %></span><span class="ds-stat-value"><%= t("nosia.design.data.stat_notes_value") %></span></div>
+      </div>
+      <h3 class="ds-subtitle"><%= t("nosia.design.data.table") %></h3>
+      <div class="ds-table-wrap">
+        <table class="ds-table">
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="ascending"><button type="button" class="ds-sort"><%= t("nosia.design.data.col_name") %></button></th>
+              <th scope="col"><%= t("nosia.design.data.col_status") %></th>
+              <th scope="col" class="ds-num"><%= t("nosia.design.data.col_size") %></th>
+              <th scope="col"><%= t("nosia.design.data.col_added") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% [ [ :row_contract, :indexed, 42, 2.days.ago ], [ :row_handbook, :pending, 18, 3.hours.ago ], [ :row_minutes, :failed, 6, 12.minutes.ago ] ].each_with_index do |(key, status, pages, added), index| %>
+              <tr <%= "aria-selected=true" if index.zero? %>>
+                <td><%= t("nosia.design.data.#{key}") %></td>
+                <td><%= status_badge(:source, status) %></td>
+                <td class="ds-num"><%= pages %></td>
+                <td><%= format_relative_time(added) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="ds-grid-2">
+        <div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.data.kv") %></h3>
+          <dl class="ds-kv">
+            <dt><%= t("nosia.design.data.kv_model") %></dt><dd><%= t("nosia.design.data.kv_model_value") %></dd>
+            <dt><%= t("nosia.design.data.kv_embeddings") %></dt><dd><%= t("nosia.design.data.kv_embeddings_value") %></dd>
+            <dt><%= t("nosia.design.data.kv_account") %></dt><dd><%= t("nosia.design.data.kv_account_value") %></dd>
+          </dl>
+        </div>
+        <div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.data.timeline") %></h3>
+          <ol class="ds-timeline">
+            <li><span class="ds-avatar" aria-hidden="true"><%= icon("file-search") %></span><div><%= t("nosia.design.data.event_indexed") %><%= format_relative_time(14.minutes.ago) %></div></li>
+            <li><span class="ds-avatar" aria-hidden="true"><%= icon("edit") %></span><div><%= t("nosia.design.data.event_note") %><%= format_relative_time(2.hours.ago) %></div></li>
+            <li><span class="ds-avatar" aria-hidden="true"><%= icon("download") %></span><div><%= t("nosia.design.data.event_import") %><%= format_date(9.days.ago, :long) %></div></li>
+          </ol>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="design-signature" class="ds-section" aria-labelledby="design-signature-title">
-    <h2 id="design-signature-title"><%= t("nosia.design.sections.signature") %></h2>
-    <h3 class="ds-subtitle"><%= t("nosia.design.signature.thinking") %></h3>
-    <p class="ds-help"><%= t("nosia.design.signature.thinking_help") %></p>
-    <div class="ds-thinking ds-composer" data-design-specimen-target="composer">
-      <label class="sr-only" for="design-question"><%= t("nosia.design.signature.composer_placeholder") %></label>
-      <textarea id="design-question" rows="2" placeholder="<%= t("nosia.design.signature.composer_placeholder") %>"></textarea>
-      <div class="ds-composer-row">
-        <p class="ds-thinking-status" data-design-specimen-target="status" aria-live="polite"></p>
-        <button type="button" class="n-workspace-button n-workspace-primary" data-action="design-specimen#think"
-                data-thinking="<%= t("nosia.design.signature.thinking_status") %>"
-                data-ready="<%= t("nosia.design.signature.answer_ready") %>"><%= t("nosia.design.signature.ask") %></button>
+    <section id="design-feedback" class="ds-section" aria-labelledby="design-feedback-title">
+      <h2 id="design-feedback-title"><%= section_title.("feedback") %></h2>
+      <h3 class="ds-subtitle"><%= t("nosia.design.feedback.alerts") %></h3>
+      <div class="ds-grid-2">
+        <% { info: "info", success: "circle-check", warning: "triangle-alert", danger: "circle-alert" }.each do |tone, glyph| %>
+          <div class="ds-alert ds-alert-<%= tone %>" role="<%= tone == :danger ? "alert" : "status" %>">
+            <%= icon(glyph) %>
+            <p class="ds-alert-title"><%= t("nosia.design.feedback.#{tone}_title") %></p>
+            <p><%= t("nosia.design.feedback.#{tone}_text") %></p>
+          </div>
+        <% end %>
       </div>
-    </div>
-  </section>
+      <div class="ds-grid-2">
+        <div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.feedback.loading") %></h3>
+          <div class="ds-inline">
+            <span class="ds-spinner" role="status" aria-label="<%= t("nosia.design.feedback.loading") %>"></span>
+            <div class="ds-progress-demo">
+              <p class="ds-hint"><%= t("nosia.design.feedback.progress_label") %></p>
+              <div class="ds-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" aria-label="<%= t("nosia.design.feedback.progress_label") %>" style="--value: .64"><span></span></div>
+            </div>
+          </div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.feedback.tooltip") %></h3>
+          <button type="button" class="ds-btn ds-btn-secondary" data-ds-tooltip="<%= t("nosia.design.feedback.tooltip_text") %>"><%= t("nosia.design.feedback.tooltip_trigger") %></button>
+        </div>
+        <div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.feedback.skeleton") %></h3>
+          <turbo-frame id="design-skeleton" aria-busy="true">
+            <div class="ds-skeleton-group">
+              <span class="ds-skeleton ds-skeleton-title"></span>
+              <span class="ds-skeleton"></span>
+              <span class="ds-skeleton ds-skeleton-line-short"></span>
+            </div>
+          </turbo-frame>
+        </div>
+      </div>
+      <h3 class="ds-subtitle"><%= t("nosia.design.feedback.empty") %></h3>
+      <div class="ds-empty">
+        <%= icon("file-search") %>
+        <p class="ds-empty-title"><%= t("nosia.design.feedback.empty_title") %></p>
+        <p><%= t("nosia.design.feedback.empty_text") %></p>
+        <button type="button" class="ds-btn ds-btn-primary"><%= icon("plus") %><%= t("nosia.design.feedback.empty_action") %></button>
+      </div>
+    </section>
+
+    <section id="design-popups" class="ds-section" aria-labelledby="design-popups-title">
+      <h2 id="design-popups-title"><%= section_title.("popups") %></h2>
+      <p class="ds-help"><%= t("nosia.design.popups.help") %></p>
+      <div class="ds-table-wrap">
+        <table class="ds-table">
+          <thead>
+            <tr>
+              <th scope="col"><%= t("nosia.design.popups.col_type") %></th>
+              <th scope="col"><%= t("nosia.design.popups.col_when") %></th>
+              <th scope="col"><%= t("nosia.design.popups.col_try") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><%= t("nosia.design.popups.menu") %></th>
+              <td><%= t("nosia.design.popups.menu_when") %></td>
+              <td>
+                <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" popovertarget="design-menu"><%= icon("ellipsis") %><%= t("nosia.design.popups.menu_open") %></button>
+                <div id="design-menu" class="ds-menu" popover role="menu">
+                  <button type="button" class="ds-menu-item" role="menuitem" popovertarget="design-menu" popovertargetaction="hide"><%= icon("plus") %><%= t("nosia.design.popups.menu_pin") %></button>
+                  <button type="button" class="ds-menu-item" role="menuitem" popovertarget="design-menu" popovertargetaction="hide"><%= icon("folders") %><%= t("nosia.design.popups.menu_move") %></button>
+                  <hr class="ds-menu-separator">
+                  <button type="button" class="ds-menu-item ds-menu-item-danger" role="menuitem" popovertarget="design-menu" popovertargetaction="hide"><%= icon("trash-bin") %><%= t("nosia.design.popups.menu_delete") %></button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><%= t("nosia.design.popups.dialog") %></th>
+              <td><%= t("nosia.design.popups.dialog_when") %></td>
+              <td><button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" data-action="design-specimen#openDialog"><%= t("nosia.design.components.open_dialog") %></button></td>
+            </tr>
+            <tr>
+              <th scope="row"><%= t("nosia.design.popups.sheet") %></th>
+              <td><%= t("nosia.design.popups.sheet_when") %></td>
+              <td><button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" data-action="design-specimen#openSheet"><%= t("nosia.design.popups.sheet_open") %></button></td>
+            </tr>
+            <tr>
+              <th scope="row"><%= t("nosia.design.popups.toast") %></th>
+              <td><%= t("nosia.design.popups.toast_when") %></td>
+              <td><button type="button" class="ds-btn ds-btn-primary ds-btn-sm" data-action="design-specimen#toast" data-message="<%= t("nosia.design.components.toast_saved") %>"><%= t("nosia.design.components.show_toast") %></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="design-editorial" class="ds-section" aria-labelledby="design-editorial-title">
+      <h2 id="design-editorial-title"><%= section_title.("editorial") %></h2>
+      <p class="ds-help"><%= t("nosia.design.editorial.help") %></p>
+      <article class="ds-prose ds-article">
+        <h2><%= t("nosia.design.editorial.heading") %></h2>
+        <p><%= t("nosia.design.editorial.intro") %> <a class="ds-citation" href="#design-data">1</a></p>
+        <ul>
+          <li><%= t("nosia.design.editorial.item_1") %></li>
+          <li><%= t("nosia.design.editorial.item_2") %></li>
+          <li><%= t("nosia.design.editorial.item_3") %> <a class="ds-citation" href="#design-data">2</a></li>
+        </ul>
+        <h3><%= t("nosia.design.editorial.subheading") %></h3>
+        <blockquote><%= t("nosia.design.editorial.quote") %></blockquote>
+        <p><%= t("nosia.design.editorial.closing") %></p>
+      </article>
+    </section>
+
+    <section id="design-density" class="ds-section" aria-labelledby="design-density-title">
+      <h2 id="design-density-title"><%= section_title.("density") %></h2>
+      <p class="ds-help"><%= t("nosia.design.density.help") %></p>
+      <div class="ds-grid-2">
+        <% [ nil, "density-compact" ].each do |density| %>
+          <div class="<%= density %>">
+            <h3 class="ds-subtitle"><%= t(density ? "nosia.design.density.compact" : "nosia.design.density.default") %></h3>
+            <div class="ds-stat"><span class="ds-stat-label"><%= t("nosia.design.data.stat_sources") %></span><span class="ds-stat-value"><%= t("nosia.design.data.stat_sources_value") %></span></div>
+            <div class="ds-table-wrap ds-density-table">
+              <table class="ds-table">
+                <tbody>
+                  <tr><td><%= t("nosia.design.data.row_contract") %></td><td><%= status_badge(:source, :indexed) %></td></tr>
+                  <tr><td><%= t("nosia.design.data.row_handbook") %></td><td><%= status_badge(:source, :pending) %></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="ds-inline"><button type="button" class="ds-btn ds-btn-primary"><%= t("nosia.design.buttons.action") %></button><button type="button" class="ds-btn ds-btn-secondary"><%= t("nosia.design.components.secondary") %></button></div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <section id="design-signature" class="ds-section" aria-labelledby="design-signature-title">
+      <h2 id="design-signature-title"><%= section_title.("signature") %></h2>
+      <h3 class="ds-subtitle"><%= t("nosia.design.signature.thinking") %></h3>
+      <p class="ds-help"><%= t("nosia.design.signature.thinking_help") %></p>
+      <div class="ds-thinking ds-composer" data-design-specimen-target="composer">
+        <label class="sr-only" for="design-question"><%= t("nosia.design.signature.composer_placeholder") %></label>
+        <textarea id="design-question" rows="2" placeholder="<%= t("nosia.design.signature.composer_placeholder") %>"></textarea>
+        <div class="ds-composer-row">
+          <p class="ds-thinking-status" data-design-specimen-target="status" aria-live="polite"></p>
+          <button type="button" class="ds-btn ds-btn-primary" data-action="design-specimen#think"
+                  data-thinking="<%= t("nosia.design.signature.thinking_status") %>"
+                  data-ready="<%= t("nosia.design.signature.answer_ready") %>"><%= t("nosia.design.signature.ask") %></button>
+        </div>
+      </div>
+    </section>
+
+    <%# ── Pages ───────────────────────────────────────────────────────────────── %>
+    <section id="design-errors" class="ds-section" aria-labelledby="design-errors-title">
+      <h2 id="design-errors-title"><%= section_title.("errors") %></h2>
+      <p class="ds-help"><%= t("nosia.design.errors.help") %></p>
+      <div class="ds-inline">
+        <% %w[404 422 500 406].each do |code| %>
+          <% path = code == "406" ? "/406-unsupported-browser.html" : "/#{code}.html" %>
+          <a class="ds-btn ds-btn-secondary" href="<%= path %>" target="_blank" rel="noopener"><%= t("nosia.design.errors.page_#{code}") %><%= icon("arrow-right") %></a>
+        <% end %>
+      </div>
+    </section>
+
+    <section id="design-emails" class="ds-section" aria-labelledby="design-emails-title">
+      <h2 id="design-emails-title"><%= section_title.("emails") %></h2>
+      <p class="ds-help"><%= t("nosia.design.emails.help") %></p>
+    </section>
+  </div>
 
   <dialog id="design-dialog" class="ds-dialog" aria-labelledby="design-dialog-title" data-design-specimen-target="dialog"
           data-action="click->design-specimen#dialogClick">
     <h2 id="design-dialog-title"><%= t("nosia.design.components.dialog_title") %></h2>
     <p><%= t("nosia.design.components.dialog_text") %></p>
     <div class="ds-inline ds-dialog-actions">
-      <button type="button" class="n-workspace-button" data-design-close><%= t("nosia.design.components.dialog_cancel") %></button>
-      <button type="button" class="n-workspace-button n-workspace-primary" data-design-close><%= t("nosia.design.components.dialog_confirm") %></button>
+      <button type="button" class="ds-btn ds-btn-secondary" data-design-close><%= t("nosia.design.components.dialog_cancel") %></button>
+      <button type="button" class="ds-btn ds-btn-danger" data-design-close><%= t("nosia.design.components.dialog_confirm") %></button>
     </div>
+  </dialog>
+  <dialog id="design-sheet" class="ds-sheet" aria-labelledby="design-sheet-title" data-design-specimen-target="sheet"
+          data-action="click->design-specimen#dialogClick">
+    <div class="ds-sheet-head">
+      <h2 id="design-sheet-title"><%= t("nosia.design.popups.sheet_title") %></h2>
+      <button type="button" class="ds-btn ds-btn-ghost ds-btn-icon" aria-label="<%= t("nosia.design.popups.sheet_close") %>" data-design-close><%= icon("close") %></button>
+    </div>
+    <dl class="ds-kv">
+      <dt><%= t("nosia.design.data.col_name") %></dt><dd><%= t("nosia.design.data.row_contract") %></dd>
+      <dt><%= t("nosia.design.data.col_status") %></dt><dd><%= status_badge(:source, :indexed) %></dd>
+      <dt><%= t("nosia.design.data.col_size") %></dt><dd>42</dd>
+      <dt><%= t("nosia.design.data.col_added") %></dt><dd><%= format_date(2.days.ago, :long) %></dd>
+    </dl>
   </dialog>
   <div class="ds-toasts" aria-live="polite" data-design-specimen-target="toasts"></div>
   <template data-design-specimen-target="toastTemplate">
     <div class="ds-toast" role="status">
-      <span class="ds-toast-check" aria-hidden="true"><%= inline_svg "svg/check.svg", aria_hidden: true %></span>
+      <span class="ds-toast-check" aria-hidden="true"><%= icon("check") %></span>
       <span data-toast-message></span>
     </div>
   </template>

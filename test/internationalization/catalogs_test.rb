@@ -21,6 +21,9 @@ class CatalogsTest < ActiveSupport::TestCase
     nosia.skills_workspace.counts
     nosia.usage.token_unit
     nosia.usage.token_quantity
+    relative_time.minutes
+    relative_time.hours
+    relative_time.days
   ].freeze
 
   test "application catalogs have identical nonempty string leaves including owned Rails keys" do

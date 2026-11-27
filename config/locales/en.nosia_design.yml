@@ -1,4 +1,17 @@
 en:
+  statuses:
+    source: { pending: Indexing, indexed: Indexed, failed: Failed }
+    note_index: { empty: No text, pending: Indexing, ready: Searchable, failed: Indexing failed }
+    mcp_server: { disabled: Disabled, disconnected: Disconnected, connecting: Connecting, ready: Connected, error: Error }
+    skill_run: { pending: Running, completed: Completed, failed: Failed, timed_out: Timed out }
+    note_import: { uploading: Uploading, sealed: Received, queued: Queued, running: Importing, succeeded: Imported, failed: Failed, expired: Expired }
+  forms:
+    optional: (optional)
+  relative_time:
+    now: just now
+    minutes: { one: 1 min ago, other: "%{count} min ago" }
+    hours: { one: 1 h ago, other: "%{count} h ago" }
+    days: { one: yesterday, other: "%{count} days ago" }
   nosia:
     design:
       title: Design system
@@ -95,3 +108,181 @@ en:
         ask: Ask
         thinking_status: Nosia is reading 3 notes and 12 sources…
         answer_ready: Answer ready · 3 notes cited
+      groups:
+        foundations: Foundations
+        components: Components
+        pages: Pages
+      more_sections:
+        icons: Icons
+        buttons: Buttons
+        forms: Forms
+        navigation: Navigation
+        badges: Status badges
+        data: Data
+        feedback: Feedback
+        popups: Popups
+        editorial: Editorial
+        density: Density
+        errors: Error pages
+        emails: E-mails
+      icons:
+        help: One curated set, 1.5 px stroke, current colour. Call icon("name"); add a label only for icon-only buttons.
+      buttons:
+        variant: Variant
+        rest: Rest
+        busy: Busy
+        disabled: Disabled
+        primary: Primary
+        secondary: Secondary
+        ghost: Ghost
+        danger: Danger
+        action: Save
+        sizes: Sizes
+        small: Small
+        medium: Medium
+        large: Large
+        block: Full width
+        with_icon: Search sources
+        icon_only: Delete
+        links: Links
+        inline_link: an inline link
+        inline_sentence: Read the guide on
+        more: See all sources
+      forms:
+        states: Field states
+        builder: Form builder (real validation error)
+        builder_help: Built with f.field — the error comes from the model.
+        name_label: Full name
+        email_label: Work e-mail
+        email_hint: We only use it to sign you in.
+        scope_label: Account
+        scope_first: First team
+        scope_second: Research team
+        notes_label: Notes
+        notify_label: E-mail me when indexing finishes
+        submit: Send
+        disabled_label: Workspace
+        disabled_value: First team
+        choices: Choices
+        choice_account: This account only
+        choice_all: All my accounts
+        choice_cite: Cite sources in answers
+        choice_switch: Live suggestions
+        search: Search
+        search_placeholder: Search notes…
+        search_label: Search notes
+        shortcut: "⌘K"
+      navigation:
+        breadcrumb: Breadcrumb
+        trail_home: Home
+        trail_notes: Notes
+        trail_current: Field notes
+        tabs: Tabs
+        tab_documents: Documents
+        tab_websites: Websites
+        tab_qas: Q&As
+        segmented: Segmented control
+        segment_day: Day
+        segment_week: Week
+        segment_month: Month
+        pagination: Pagination
+        previous: Previous
+        next: Next
+      badges:
+        help: Every status of the closed vocabulary (StatusHelper::STATUSES), with its key on hover. Views call status_badge(object, status).
+        objects:
+          source: Sources
+          note_index: Note indexing
+          mcp_server: MCP servers
+          skill_run: Skill runs
+          note_import: Note imports
+      data:
+        stats: Stat tiles
+        stat_tokens: Tokens this month
+        stat_tokens_value: "48 210"
+        stat_tokens_trend: +12 % vs last month
+        stat_sources: Sources indexed
+        stat_sources_value: "128"
+        stat_notes: Notes
+        stat_notes_value: "342"
+        table: Table
+        col_name: Name
+        col_status: Status
+        col_size: Pages
+        col_added: Added
+        row_contract: Framework contract 2026.pdf
+        row_handbook: Team handbook.pdf
+        row_minutes: Board minutes.pdf
+        kv: Description list
+        kv_model: Model
+        kv_model_value: Mistral Small 3
+        kv_embeddings: Embeddings
+        kv_embeddings_value: nomic-embed-text
+        kv_account: Account
+        kv_account_value: First team
+        timeline: Timeline
+        event_indexed: Framework contract 2026.pdf was indexed
+        event_note: Camille edited Field notes
+        event_import: 14 notes imported from Markdown
+      feedback:
+        alerts: Alerts
+        info_title: Indexing in progress
+        info_text: Answers will cite this source in a few minutes.
+        success_title: Source indexed
+        success_text: 42 pages are now searchable.
+        warning_title: Provider not configured
+        warning_text: Add an embedding model in Settings to index notes.
+        danger_title: Indexing failed
+        danger_text: The file is password protected. Upload an unlocked copy.
+        loading: Loading
+        progress_label: Importing notes
+        skeleton: Skeleton
+        empty: Empty state
+        empty_title: No sources yet
+        empty_text: Add a document, a website or a Q&A and Nosia will cite it in its answers.
+        empty_action: Add a source
+        tooltip: Tooltip
+        tooltip_trigger: Hover me
+        tooltip_text: Indexed 2 minutes ago
+      popups:
+        help: Pick the lightest popup that does the job.
+        col_type: Type
+        col_when: When to use it
+        col_try: Try it
+        menu: Menu
+        menu_when: A few actions on one object.
+        menu_open: Note actions
+        menu_pin: Pin
+        menu_move: Move to…
+        menu_delete: Move to trash
+        dialog: Dialog
+        dialog_when: A decision that blocks the task (confirm, short form).
+        sheet: Side sheet
+        sheet_when: Details or filters next to the content, without leaving it.
+        sheet_open: Open the sheet
+        sheet_title: Source details
+        sheet_close: Close
+        toast: Toast
+        toast_when: Confirm something that already happened.
+      editorial:
+        help: Chat answers, note previews and help pages use .ds-prose; citations link to their sources.
+        heading: What changed in the 2026 contract
+        intro: "The renewal keeps the same scope but changes three clauses:"
+        item_1: The notice period goes from 30 to 60 days.
+        item_2: Price revisions are capped at 3 % a year.
+        item_3: Data stays hosted in the EU.
+        subheading: Next steps
+        quote: Both parties must sign before 15 December.
+        closing: Ask Nosia to draft the reminder e-mail when you are ready.
+      density:
+        help: The same components, tighter, for admin and data-heavy screens. Add the density-compact class to a container.
+        default: Default
+        compact: Compact
+      errors:
+        help: Static pages served even when the app is down. Self-contained, with the design tokens inlined.
+        page_404: Page not found
+        page_422: Change rejected
+        page_500: Something went wrong
+        page_406: Browser not supported
+      emails:
+        help: Nosia sends no e-mail today, so there is no mailer layout yet. When it does, add a table-based layout with the tokens inlined, a text part and a preview here.

@@ -73,3 +73,51 @@ code { font-family: var(--font-mono); font-size: .75rem; }
 .ds-composer textarea:focus { outline: none; }
 .ds-composer-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .ds-thinking-status { margin: 0; font: 400 .75rem/1.4 var(--font-mono); color: var(--color-neutral-500); }
+
+/* Grouped sticky side navigation (Foundations · Components · Pages). */
+.ds-guide { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 2.5rem; max-inline-size: 80rem; }
+.ds-sidenav { position: sticky; inset-block-start: 0; align-self: start; max-block-size: 100dvh; overflow-y: auto; padding-block: .75rem 2rem; }
+.ds-sidenav .ds-eyebrow { margin-block: 1.25rem .375rem; }
+.ds-sidenav .ds-eyebrow:first-child { margin-block-start: 0; }
+.ds-sidenav ul { display: grid; gap: 1px; padding: 0; margin: 0; }
+.ds-sidenav a { display: block; padding: .3125rem .625rem; border-radius: var(--ds-radius-sm); color: var(--color-neutral-600); font-size: .8125rem; text-decoration: none;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard), color var(--ds-duration-fast) var(--ds-ease-standard); }
+.ds-sidenav a:hover { background: var(--color-neutral-100); color: var(--color-neutral-900); }
+.dark .ds-sidenav a { color: var(--color-neutral-300); }
+.dark .ds-sidenav a:hover { background: var(--color-neutral-700); color: var(--color-neutral-50); }
+.ds-guide-body { min-inline-size: 0; }
+@media (max-width: 64rem) {
+  .ds-guide { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ds-sidenav { position: static; max-block-size: none; display: flex; flex-wrap: wrap; gap: .25rem .5rem; padding-block-end: 1rem; border-block-end: 1px solid var(--ds-hairline); }
+  .ds-sidenav .ds-eyebrow { display: none; }
+  .ds-sidenav ul { display: contents; }
+  .ds-sidenav a { background: var(--color-neutral-100); border-radius: 999px; }
+  .dark .ds-sidenav a { background: var(--color-neutral-700); }
+}
+
+.ds-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem; padding: 0; margin: 1rem 0 0; }
+.ds-icons li { display: grid; justify-items: center; gap: .5rem; padding: 1rem .5rem .75rem; border: 1px solid var(--ds-hairline); border-radius: var(--ds-radius-md); background: var(--color-white); }
+.dark .ds-icons li { background: var(--color-neutral-800); }
+.ds-icons .ds-icon { inline-size: 1.5rem; block-size: 1.5rem; }
+.ds-icons code { font-size: .6875rem; color: var(--color-neutral-500); }
+.ds-states td, .ds-states th { vertical-align: middle; }
+.ds-block-demo { max-inline-size: 24rem; margin-block-start: .75rem; }
+.ds-form { display: grid; gap: 1rem; max-inline-size: 28rem; }
+.ds-specimen .ds-field + .ds-field { margin-block-start: 1rem; }
+.ds-choices { display: grid; gap: .125rem; max-inline-size: 24rem; padding: 0; margin: 0; border: 0; }
+.ds-vocabulary { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .875rem 1.5rem; align-items: center; margin: 1rem 0 0; }
+.ds-vocabulary dt { font-size: .8125rem; font-weight: 600; }
+.ds-vocabulary dd { margin: 0; }
+@media (max-width: 40rem) { .ds-vocabulary { grid-template-columns: minmax(0, 1fr); gap: .375rem; } .ds-vocabulary dd { margin-block-end: .75rem; } }
+.ds-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; }
+.ds-section .ds-table-wrap + .ds-grid-2 { margin-block-start: .5rem; }
+.ds-timeline div { display: grid; gap: .125rem; }
+.ds-timeline .ds-avatar .ds-icon { inline-size: 1rem; block-size: 1rem; }
+.ds-progress-demo { display: grid; gap: .375rem; inline-size: min(100%, 16rem); }
+.ds-article { padding: 1.5rem; border: 1px solid var(--ds-hairline); border-radius: var(--ds-radius-md); background: var(--color-white); }
+.dark .ds-article { background: var(--color-neutral-800); }
+.ds-article > h2 { margin-block-start: 0; }
+.ds-density-table { margin-block: .75rem; }
+.ds-density-table + .ds-inline { margin-block-start: .75rem; }
+.ds-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-end: 1.25rem; }
+.ds-sheet-head h2 { margin: 0; font-size: 1.25rem; }
