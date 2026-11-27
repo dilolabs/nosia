@@ -30,7 +30,8 @@
 .ds-page-context > * { max-inline-size: 65ch; overflow-wrap: anywhere; }
 .ds-page-description { margin: 0; color: var(--ds-text-muted); font-size: .875rem; line-height: 1.6; }
 .ds-page-scope {
-  justify-self: start; max-inline-size: 100%; margin: 0; padding: .1875rem .625rem; border-radius: 999px;
+  /* 6 px corners: a fully rounded pill would leave its own corners unclickable. */
+  justify-self: start; max-inline-size: 100%; margin: 0; padding: .1875rem .625rem; border-radius: 6px;
   background: var(--ds-surface-sunken); color: var(--ds-text); font-size: .8125rem; font-weight: 500; overflow-wrap: anywhere;
 }
 .ds-page-trail { color: var(--ds-text-muted); font-size: .8125rem; }
