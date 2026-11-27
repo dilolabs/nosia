@@ -1,0 +1,50 @@
+import { Controller } from "@hotwired/stimulus"
+
+// Search in the conversation palette (chats/_history_items). Typing filters conversations by title and
+// account, hides empty date groups and shows the empty message; ArrowDown/ArrowUp move through the visible
+// results and Enter opens the active one. Words come from the page, never from here.
+//
+//   <div data-controller="history-palette">
+//     <input data-history-palette-target="query" data-action="input->history-palette#filter keydown->history-palette#navigate">
+//     <section data-history-palette-target="group"> … <a data-history-palette-target="item">…</a> … </section>
+//     <p data-history-palette-target="empty" hidden>…</p>
+//   </div>
+export default class extends Controller {
+  static targets = [ "query", "group", "item", "empty" ]
+
+  filter() {
+    const words = this.queryTarget.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean)
+    this.itemTargets.forEach(item => {
+      const text = item.textContent.toLocaleLowerCase()
+      item.closest("li").hidden = !words.every(word => text.includes(word))
+    })
+    this.groupTargets.forEach(group => { group.hidden = !group.querySelector("li:not([hidden])") })
+    if (this.hasEmptyTarget) this.emptyTarget.hidden = this.visibleItems.length > 0
+    this.#activate(this.visibleItems[0], { scroll: false })
+  }
+
+  navigate(event) {
+    const items = this.visibleItems
+    if (!items.length) return
+
+    const index = items.indexOf(this.active)
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault()
+      const step = event.key === "ArrowDown" ? 1 : -1
+      this.#activate(items[(index + step + items.length) % items.length], { scroll: true })
+    } else if (event.key === "Enter" && this.active) {
+      event.preventDefault()
+      this.active.click()
+    }
+  }
+
+  get visibleItems() {
+    return this.itemTargets.filter(item => !item.closest("li").hidden)
+  }
+
+  #activate(item, { scroll }) {
+    this.itemTargets.forEach(element => element.classList.toggle("is-active", element === item))
+    this.active = item
+    if (item && scroll) item.scrollIntoView({ block: "nearest" })
+  }
+}

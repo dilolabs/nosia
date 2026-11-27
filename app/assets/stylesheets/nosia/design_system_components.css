@@ -2,29 +2,28 @@
    Imported last and unlayered so it refines the per-screen stylesheets without touching their
    markup. Only design tokens are used here (design_system.css and the @theme block). */
 
-/* 1. Surfaces: panels and cards sit on a hairline and a soft, sage-tinted layered shadow
+/* 1. Surfaces (screens not yet on .ds-panel): cards sit on a hairline and a soft, sage-tinted layered shadow
       instead of a heavy border. Border width is kept so layout does not move. */
-:is(.n-dashboard-panel, .n-account-panel, .n-workspace-panel, .n-card, .n-settings-card, .n-mcp-row, .n-mcp-card,
-    .n-settings-tool-row, .n-profile-card, .n-skills-workspace .n-skills-rows, .n-source-dropzone, .n-dashboard-shortcut, .n-account-source) {
+:is(.n-card, .n-mcp-row, .n-settings-tool-row, .n-source-dropzone, .n-account-source) {
   border-color: var(--ds-hairline);
   border-radius: var(--ds-radius-md);
   box-shadow: var(--ds-elevation-1);
 }
 
 /* 2. Interactive cards lift on hover and settle on press (transform and shadow only). */
-:is(a.n-card, .n-settings-card, .n-dashboard-shortcut, a.n-account-source) {
+:is(a.n-card, a.n-account-source) {
   transition:
     transform var(--ds-duration-base) var(--ds-ease-out),
     box-shadow var(--ds-duration-base) var(--ds-ease-out),
     background-color var(--ds-duration-fast) var(--ds-ease-standard);
 }
 @media (hover: hover) {
-  :is(a.n-card, .n-settings-card, .n-dashboard-shortcut, a.n-account-source):hover {
+  :is(a.n-card, a.n-account-source):hover {
     transform: translateY(-2px);
     box-shadow: var(--ds-elevation-2);
   }
 }
-:is(a.n-card, .n-settings-card, .n-dashboard-shortcut, a.n-account-source):active {
+:is(a.n-card, a.n-account-source):active {
   transform: translateY(0) scale(.985);
   transition-duration: var(--ds-duration-instant);
 }
@@ -56,7 +55,7 @@
 .dark .n-btn-primary:hover { background-color: var(--color-green-100); }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(a.n-card, .n-settings-card, .n-dashboard-shortcut, a.n-account-source):hover,
+  :is(a.n-card, a.n-account-source):hover,
   :is(.n-workspace-button, .n-btn, .n-btn-primary, .n-btn-secondary, .n-notes-button, .n-orbite-control):active { transform: none; }
 }
 

@@ -113,6 +113,8 @@ en:
         components: Components
         pages: Pages
       more_sections:
+        layout: "Structure"
+        frame: "App frame"
         chat: Conversation
         icons: Icons
         buttons: Buttons
@@ -317,6 +319,46 @@ en:
         history_onboarding: "Onboarding checklist"
         history_pricing: "Pricing questions"
         history_account: "Studio Martin"
+      layout:
+        help: "The structure every screen is built from: a page header, panels, card grids, navigation cards and list rows. Screens keep their own column layout; the look comes from these."
+        page_header: "Page header"
+        page_title: "Sources"
+        page_scope: "Studio Martin"
+        page_description: "Documents, websites and notes Nosia answers from."
+        crumb_accounts: "Accounts"
+        add_source: "Add a source"
+        panels: "Panels"
+        panel_title: "Account"
+        panel_description: "Who can use these sources, and with which model."
+        panel_model: "Model"
+        panel_model_value: "Mistral Small"
+        panel_members: "Members"
+        panel_sunken: "Sunken panel"
+        panel_sunken_description: "For context inside another surface: usage, help, summaries."
+        navcards: "Navigation cards"
+        navcard_mcp: "MCP servers"
+        navcard_mcp_description: "Connect the tools Nosia can call."
+        navcard_tokens: "API tokens"
+        navcard_tokens_description: "Use Nosia from other apps."
+        navcard_usage: "Usage"
+        navcard_usage_description: "Tokens, energy and CO₂ by account."
+        rows: "List rows"
+        row_contract: "2026 service contract.pdf"
+        row_site: "docs.example.com"
+        row_scan: "Scanned invoice.pdf"
+        row_chunks:
+          one: "%{count} passage"
+          other: "%{count} passages"
+      frame:
+        help: "The app frame: a sage frame, a rail of icon links (the current one is tinted), the paper canvas, and the navigation panel that opens over it on small screens."
+        rail: "Main navigation"
+        chat: "Chat"
+        notes: "Notes"
+        sources: "Sources"
+        account: "Account menu"
+        canvas: "Canvas"
+        canvas_help: "Every page sits on this paper surface."
+        panel: "History"
       editorial:
         help: Chat answers, note previews and help pages use .ds-prose; citations link to their sources.
         heading: What changed in the 2026 contract

@@ -8,7 +8,7 @@
           <%= link_to chat_path(conversation), class: "n-workspace-link ds-navlist-item", title: title,
             aria: { current: conversation == chat ? "page" : nil } do %>
             <span class="n-chat-history-title ds-navlist-title"><%= title %></span>
-            <span class="n-chat-history-meta ds-navlist-meta">
+            <span class="n-chat-history-meta n-workspace-help ds-navlist-meta">
               <span class="n-chat-history-account" title="<%= conversation.account.name %>"><%= conversation.account.name %></span>
               <time datetime="<%= conversation.updated_at.iso8601 %>"><%= l(conversation.updated_at, format: :short) %></time>
             </span>

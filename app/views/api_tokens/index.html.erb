@@ -6,7 +6,7 @@
     <% if @account || Current.user.accounts.exists? %>
       <%= render "form", api_token: @api_token %>
     <% else %>
-      <section class="n-workspace-panel" data-token-setup><h2 class="n-workspace-section-title"><%= t("nosia.settings_tools.setup_account") %></h2><p class="n-workspace-help"><%= t("nosia.settings_tools.setup_account_help") %></p><%= link_to t("nosia.settings_tools.setup_account"), new_account_path, class: "n-workspace-link" %></section>
+      <section class="n-workspace-panel ds-panel" data-token-setup><h2 class="n-workspace-section-title"><%= t("nosia.settings_tools.setup_account") %></h2><p class="n-workspace-help"><%= t("nosia.settings_tools.setup_account_help") %></p><%= link_to t("nosia.settings_tools.setup_account"), new_account_path, class: "n-workspace-link" %></section>
     <% end %>
     <section class="min-w-0 space-y-4"><h2 class="n-workspace-section-title"><%= t("nosia.settings_tools.personal_tokens") %></h2>
       <% if @api_tokens.any? %><ul class="n-settings-tool-rows !list-none" role="list"><%= render partial: "token", collection: @api_tokens, as: :token %></ul>

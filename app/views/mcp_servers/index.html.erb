@@ -29,12 +29,12 @@
   <% if @mcp_servers.any? %>
     <ul class="n-mcp-rows !list-none" role="list"><%= render partial: "mcp_server", collection: @mcp_servers, as: :server %></ul>
   <% elsif @account.mcp_servers.exists? %>
-    <section class="n-workspace-panel" data-mcp-filtered-empty>
+    <section class="n-workspace-panel ds-panel" data-mcp-filtered-empty>
       <h2 class="n-workspace-section-title"><%= t("nosia.mcp_workspace.filtered_empty") %></h2>
       <%= link_to t("nosia.mcp_workspace.reset"), mcp_index_path, class: "n-workspace-link" %>
     </section>
   <% else %>
-    <section class="n-workspace-panel">
+    <section class="n-workspace-panel ds-panel">
       <h2 class="n-workspace-section-title"><%= t("nosia.mcp_workspace.empty") %></h2>
       <p class="n-workspace-help"><%= t("nosia.mcp_workspace.empty_help") %></p>
       <%= link_to t("nosia.mcp_workspace.browse_catalog"), mcp_catalog_list_path, class: "n-workspace-button n-workspace-primary" %>

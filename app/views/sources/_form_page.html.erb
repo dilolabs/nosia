@@ -14,7 +14,7 @@
         show_new_chat: !@scoped_source_account %>
 
   <div class="n-source-form-layout">
-    <section class="n-workspace-panel">
+    <section class="n-workspace-panel ds-panel">
       <%= render partial: "sources/#{type.pluralize}/form", locals: { type.to_sym => record } %>
     </section>
     <%= render "sources/form_help", record: record %>

@@ -58,7 +58,10 @@
   --ds-elevation-2: 0 2px 4px -1px rgb(26 36 29 / .06), 0 10px 24px -8px rgb(26 36 29 / .14);
   --ds-shadow-3: 0 0 0 1px var(--ds-hairline), 0 12px 28px -8px rgb(26 36 29 / .18), 0 32px 64px -24px rgb(26 36 29 / .22);
   /* Semantic surfaces for components (same values as the Orbite frame). */
+  --ds-frame: #eef1eb;
   --ds-surface: #fcfdf9;
+  --ds-surface-raised: var(--color-white);
+  --ds-surface-hover: var(--color-neutral-50);
   --ds-surface-sunken: #e9eee5;
   --ds-text: #26332a;
   --ds-text-muted: #5b685e;
@@ -84,7 +87,10 @@
   --ds-elevation-1: 0 1px 2px rgb(0 0 0 / .2);
   --ds-elevation-2: 0 10px 24px -8px rgb(0 0 0 / .5);
   --ds-shadow-3: 0 0 0 1px rgb(241 243 237 / .16), 0 24px 56px -16px rgb(0 0 0 / .7);
+  --ds-frame: #131815;
   --ds-surface: #171c19;
+  --ds-surface-raised: var(--color-neutral-800);
+  --ds-surface-hover: var(--color-neutral-900);
   --ds-surface-sunken: #2b332b;
   --ds-text: #f1f3ed;
   --ds-text-muted: #bdc5bb;

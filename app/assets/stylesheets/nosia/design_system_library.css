@@ -6,7 +6,7 @@
 /* 1. Buttons ------------------------------------------------------------------------------ */
 .ds-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-block-size: 2.5rem; padding: 0 1rem; border: 1px solid transparent; border-radius: var(--ds-radius-sm);
+  min-block-size: 2.75rem; padding: 0 1rem; border: 1px solid transparent; border-radius: var(--ds-radius-sm);
   font: 500 .875rem/1 var(--font-sans); text-decoration: none; white-space: nowrap; cursor: pointer;
   transition:
     background-color var(--ds-duration-fast) var(--ds-ease-standard),
@@ -34,7 +34,7 @@
 .ds-btn-sm { min-block-size: 2rem; padding: 0 .75rem; font-size: .8125rem; }
 .ds-btn-lg { min-block-size: 3rem; padding: 0 1.375rem; font-size: 1rem; }
 .ds-btn-block { inline-size: 100%; }
-.ds-btn-icon { inline-size: 2.5rem; padding: 0; }
+.ds-btn-icon { inline-size: 2.75rem; padding: 0; }
 .ds-btn:disabled { opacity: .5; cursor: not-allowed; }
 .ds-btn[aria-busy="true"] { position: relative; color: transparent; pointer-events: none; }
 .ds-btn[aria-busy="true"]::after {

@@ -4,7 +4,7 @@
   <%= render "mcp_workspace/feedback" %>
   <div class="n-mcp-form-layout">
     <%= render "form", mcp_server: @mcp_server %>
-    <aside class="n-workspace-panel">
+    <aside class="n-workspace-panel ds-panel">
       <h2 class="n-workspace-section-title"><%= t("nosia.mcp.catalog") %></h2>
       <p class="n-workspace-help"><%= t("nosia.mcp.catalog_help") %></p>
       <%= link_to t("nosia.mcp_workspace.browse_catalog"), mcp_catalog_list_path, class: "n-workspace-link" %>

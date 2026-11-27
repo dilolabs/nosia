@@ -9,6 +9,7 @@ Nosia is a self-hosted AI workspace for small teams, associations and freelancer
 | Shared component layer (surfaces, buttons, presses) | `app/assets/stylesheets/nosia/design_system_components.css` |
 | Component library (`ds-` buttons, forms, navigation, data, feedback, popups, editorial) | `app/assets/stylesheets/nosia/design_system_library.css` |
 | Conversation components (messages, answers, composer, usage, history) | `app/assets/stylesheets/nosia/design_system_chat.css` |
+| Page structure (frame, page header, panels, card grids, navigation cards, list rows) | `app/assets/stylesheets/nosia/design_system_layout.css` |
 | Orbite app frame (rail, canvas) | `app/assets/stylesheets/nosia/orbite_shell.css` |
 | Notes identity tokens (`--nx-*`) | `app/assets/stylesheets/nosia/notes_identity.css` |
 | Fonts (self-hosted, SIL OFL) | `app/assets/fonts/brand/` (Raleway), `app/assets/fonts/notes/` (Inter, Space Grotesk, JetBrains Mono) |
@@ -43,6 +44,7 @@ Tailwind's `neutral` and `green` palettes are remapped, so existing utilities (`
 | On action | `#ffffff` | `#052e16` | Text on primary buttons |
 | Signal (`--color-signal`) | `#1fcf5d` | `#1fcf5d` | Nosia thinking / live only |
 | Hairline (`--ds-hairline`) | ink 10 % | ink 10 % | Surface edges |
+| Frame (`--ds-frame`), raised surface (`--ds-surface-raised`, hover `--ds-surface-hover`) | `#eef1eb`, white, `neutral-50` | `#131815`, `neutral-800`, `neutral-900` | App background; panels and cards; their hover. Orbite's `--orbite-*` variables are aliases of these |
 | Component surfaces (`--ds-surface`, `--ds-surface-sunken`, `--ds-text`, `--ds-text-muted`, `--ds-line`, `--ds-control`, `--ds-accent`, `--ds-accent-alt`, `--ds-on-accent`) | Orbite values | Orbite values | What `ds-` components paint with, so they look the same inside and outside the app frame |
 
 Text contrast ≥ 4.5:1; control boundaries ≥ 3:1.
@@ -146,6 +148,20 @@ Words live in `statuses.<object>.<status>` (en and fr). An unknown status raises
 
 ### Editorial
 `.ds-prose` for chat answers, note previews and help pages (headings in Raleway, lists, quotes, code, tables); `.ds-citation` for numbered source links.
+
+### Structure (`/design#design-layout`, `/design#design-frame`)
+Every screen is built from these. Screens keep their `n-*` classes as hooks and set only their own columns.
+
+| Component | Markup | Notes |
+| --- | --- | --- |
+| Page header | `workspaces/_header` renders `.ds-page-header` > `.ds-page-heading-row` > `.ds-page-heading` (`h1.ds-page-title`, `.ds-page-context` with `.ds-page-scope`, `.ds-page-description`, `nav.ds-page-trail`) + `.ds-page-actions` | Use the partial; Raleway title, scope as a soft pill, trail with visible `/` separators |
+| Panel | `.ds-panel` (+ `.ds-panel-flush`, `.ds-panel-sunken`), `.ds-panel-header`, `.ds-panel-title`, `.ds-panel-description` | Raised white surface, hairline, elevation 1; 1.25 → 1.5 rem padding from 40 rem |
+| Card grid | `ul.ds-card-grid` | Auto-fill columns of at least 16 rem |
+| Navigation card | `a.ds-navcard` > `.ds-navcard-icon`, `.ds-navcard-title`, `.ds-navcard-chevron`, `.ds-navcard-description`; `.ds-navcard-stacked` for compact tiles | Hover tints the surface (`--ds-surface-hover`) and nudges the chevron; the card never moves |
+| List row | `.ds-rows` (in a `.ds-panel.ds-panel-flush`) > `.ds-row` > `.ds-row-identity` (`.ds-row-icon`, `.ds-row-main` with `.ds-row-title`, `.ds-row-detail`, `.ds-row-meta`) + `.ds-row-actions`; `.ds-row-top` aligns to the top | Columns come from `--ds-row-columns` and `--ds-row-columns-wide` (from 80 rem), padding from `--ds-row-padding`; one column under 40 rem. Destructive row action: `.ds-btn.ds-btn-ghost.ds-btn-danger-text` |
+| Frame | `.ds-frame`, `.ds-rail-item` (icon links and controls, `aria-current="page"` tinted), `.ds-canvas`, `.ds-nav-panel` | The real frame is `application/_orbite_shell`; its rail items are `.ds-rail-item` |
+
+Buttons are 44 px tall (`.ds-btn`, `.ds-btn-icon`) to keep touch targets; `.ds-btn-sm` (32 px) only where a larger target sits around it.
 
 ### Conversation (`/design#design-chat`)
 The chat screens use only these. The `n-chat-*` / `n-composer-*` classes stay on the markup as hooks for Stimulus and tests; they carry layout only, never colour, radius or motion.

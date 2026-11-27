@@ -11,12 +11,12 @@
       <%= image_tag "nosia-logo.png", alt: "", aria: { hidden: true } %>
     <% end %>
     <%= render "application/orbite_links", compact: true %>
-    <button id="workspace-history-rail-trigger" type="button" class="n-orbite-control" aria-controls="chat-history" aria-expanded="false"
+    <button id="workspace-history-rail-trigger" type="button" class="n-orbite-control ds-rail-item" aria-controls="chat-history" aria-expanded="false"
             data-workspace-navigation-target="trigger" data-action="workspace-navigation#toggle">
       <%= inline_svg "svg/menu.svg", aria_hidden: true, class: "h-5 w-5" %>
       <span class="sr-only"><%= t(chat_workspace_page? ? "nosia.orbite.expand_history" : "nosia.orbite.navigation") %></span>
     </button>
-    <button id="workspace-utilities-trigger" type="button" class="n-orbite-control n-orbite-utilities-trigger" aria-controls="dropdown" aria-expanded="false" data-user-menu-target="trigger" data-action="user-menu#toggle">
+    <button id="workspace-utilities-trigger" type="button" class="n-orbite-control ds-rail-item n-orbite-utilities-trigger" aria-controls="dropdown" aria-expanded="false" data-user-menu-target="trigger" data-action="user-menu#toggle">
       <%= inline_svg "svg/user-circle.svg", aria_hidden: true, class: "h-5 w-5" %>
       <span class="sr-only"><%= t("nosia.nav.open_user_menu") %></span>
     </button>
@@ -32,7 +32,7 @@
           <%= t("nosia.chat_workspace.new_chat") %>
         <% end %>
       <% end %>
-      <button id="workspace-navigation-close" type="button" class="n-orbite-control n-orbite-navigation-close"
+      <button id="workspace-navigation-close" type="button" class="n-orbite-control ds-rail-item n-orbite-navigation-close"
               aria-label="<%= t('nosia.chat_workspace.close') %>" title="<%= t('nosia.chat_workspace.close') %>"
               data-chat-dialog-initial-focus data-action="workspace-navigation#close">
         <%= inline_svg "svg/close.svg", aria_hidden: true, class: "h-5 w-5" %>
@@ -67,7 +67,7 @@
       <% end %>
     </div>
     <% unless chat_workspace_page? && @chat.account %>
-      <button id="workspace-mobile-trigger" type="button" class="n-orbite-control n-orbite-mobile-only" aria-controls="chat-history" aria-haspopup="dialog" data-workspace-navigation-target="trigger" data-action="workspace-navigation#toggle"><%= t("nosia.orbite.navigation") %></button>
+      <button id="workspace-mobile-trigger" type="button" class="n-orbite-control ds-rail-item n-orbite-mobile-only" aria-controls="chat-history" aria-haspopup="dialog" data-workspace-navigation-target="trigger" data-action="workspace-navigation#toggle"><%= t("nosia.orbite.navigation") %></button>
     <% end %>
     <%= page %>
   <% end %>

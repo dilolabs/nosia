@@ -1,5 +1,5 @@
 <%# locals: (chat:) %>
-<section class="n-dashboard-panel n-dashboard-compose" aria-labelledby="dashboard-composer-title"
+<section class="n-dashboard-panel ds-panel n-dashboard-compose" aria-labelledby="dashboard-composer-title"
          data-controller="chat-account" data-chat-account-account-id-value="<%= chat.account_id %>"
          data-chat-account-confirm-message-value="<%= t('nosia.chat.change_account') %>"
          data-action="composer-sources:state->chat-account#sourceState dropzone:state->chat-account#sourceState turbo:submit-start->chat-account#submitStarted turbo:submit-end->chat-account#submitEnded turbo:before-cache@document->chat-account#beforeCache:capture">

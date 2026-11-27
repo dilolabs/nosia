@@ -123,3 +123,11 @@ code { font-family: var(--font-mono); font-size: .75rem; }
 .ds-density-table + .ds-inline { margin-block-start: .75rem; }
 .ds-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-end: 1.25rem; }
 .ds-sheet-head h2 { margin: 0; font-size: 1.25rem; }
+
+/* App frame specimen. */
+.ds-frame-specimen { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 14rem); gap: .5rem; padding: .75rem; border-radius: var(--ds-radius-lg); }
+.ds-frame-rail { display: flex; flex-direction: column; gap: .375rem; }
+.ds-frame-rail-end { margin-block-start: auto; }
+.ds-frame-canvas { min-block-size: 12rem; padding: 1.25rem; }
+.ds-frame-panel { align-self: start; padding: .75rem; }
+@media (max-width: 47.99rem) { .ds-frame-specimen { grid-template-columns: auto minmax(0, 1fr); } .ds-frame-panel { grid-column: 1 / -1; } }

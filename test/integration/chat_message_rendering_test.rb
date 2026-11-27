@@ -194,7 +194,7 @@ class ChatMessageRenderingTest < ActionDispatch::IntegrationTest
       assert_select "summary##{dom_id(message, :sources_summary)}", text: I18n.t("nosia.chat.sources", count: 1, formatted_count: "1")
       assert_select "##{dom_id(message, :search_content)} a.n-chat-source[href='#{chunk_path(local, chat_id: message.chat_id)}'][target=_blank][rel=noopener]", count: 1 do
         assert_select "span[aria-hidden=true]", text: "1"
-        assert_select "p.font-medium", text: local.title
+        assert_select "p.ds-source-title", text: local.title
         assert_select "script", count: 0
       end
       assert_select "details details", count: 0

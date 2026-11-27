@@ -1,13 +1,14 @@
 .n-orbite-shell {
-  --orbite-shell: #eef1eb;
-  --orbite-paper: #fcfdf9;
-  --orbite-text: #26332a;
-  --orbite-muted: #5b685e;
-  --orbite-line: #cfd8cb;
-  --orbite-control: #71806f;
-  --orbite-accent: #335940;
-  --orbite-on-accent: #fff;
-  --orbite-bubble: #e9eee5;
+  /* Aliases of the design-system tokens (design_system.css), which switch with .dark. */
+  --orbite-shell: var(--ds-frame);
+  --orbite-paper: var(--ds-surface);
+  --orbite-text: var(--ds-text);
+  --orbite-muted: var(--ds-text-muted);
+  --orbite-line: var(--ds-line);
+  --orbite-control: var(--ds-control);
+  --orbite-accent: var(--ds-accent);
+  --orbite-on-accent: var(--ds-on-accent);
+  --orbite-bubble: var(--ds-surface-sunken);
   display: grid;
   grid-template-columns: 4rem minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -19,18 +20,6 @@
   overflow: hidden;
   background: var(--orbite-shell);
   color: var(--orbite-text);
-}
-
-.dark .n-orbite-shell {
-  --orbite-shell: #131815;
-  --orbite-paper: #171c19;
-  --orbite-text: #f1f3ed;
-  --orbite-muted: #bdc5bb;
-  --orbite-line: #3a4239;
-  --orbite-control: #8c9988;
-  --orbite-accent: #86efac;
-  --orbite-on-accent: #052e16;
-  --orbite-bubble: #2b332b;
 }
 
 .n-orbite-shell:has(> .n-orbite-navigation[data-inline=true][open]) {
@@ -48,24 +37,18 @@
   padding: .25rem;
 }
 
-.n-orbite-shell .n-orbite-logo,
-.n-orbite-shell .n-orbite-control,
-.n-orbite-shell .n-orbite-link {
+.n-orbite-shell .n-orbite-logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .5rem;
   min-width: 2.75rem;
   min-height: 2.75rem;
   border-radius: .625rem;
 }
 
+/* Rail links and icon controls are .ds-rail-item (design_system_layout.css). */
 .n-orbite-shell .n-orbite-logo { padding: .25rem; background: white; }
 .n-orbite-shell .n-orbite-logo img { max-width: 2.5rem; height: auto; }
-.n-orbite-shell .n-orbite-control { border: 0; padding: .5rem; background: transparent; color: var(--orbite-text); cursor: pointer; }
-.n-orbite-shell .n-orbite-link { padding: .5rem; color: var(--orbite-muted); text-decoration: none; }
-.n-orbite-shell .n-orbite-control:hover,
-.n-orbite-shell .n-orbite-link:hover { background: var(--orbite-bubble); color: var(--orbite-text); }
 .n-orbite-shell .n-orbite-utilities-trigger { margin-top: auto; }
 
 .n-orbite-shell .n-orbite-main {

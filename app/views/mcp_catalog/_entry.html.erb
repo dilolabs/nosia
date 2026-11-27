@@ -1,7 +1,7 @@
 <%# locals: (entry:) %>
 <% added = @added_servers.fetch(entry[:id], []); blocked = entry[:transport_type] == "stdio" && !McpServer.stdio_enabled? %>
 <% admin_required = entry[:transport_type] == "stdio" && McpServer.stdio_enabled? && !Current.user.admin? %>
-<li class="n-mcp-card" data-mcp-entry="<%= entry[:id] %>">
+<li class="n-mcp-card ds-panel" data-mcp-entry="<%= entry[:id] %>">
   <span class="n-mcp-icon"><%= inline_svg mcp_icon(entry[:id]), aria_hidden: true, class: "h-6 w-6" %></span>
   <h3 class="n-workspace-section-title"><%= link_to entry[:name], mcp_template_path(entry[:id]), class: "n-workspace-link" %></h3>
   <p class="n-workspace-help"><%= catalog_entry_description(entry) %></p>

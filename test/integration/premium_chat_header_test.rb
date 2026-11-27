@@ -117,7 +117,7 @@ class PremiumChatHeaderTest < ActionDispatch::IntegrationTest
         selector = "#{root} [data-chat-token-part='#{part}']"
         assert_select fragment, selector, count: count.positive? ? 1 : 0
         if count.positive?
-          assert_equal "flex-grow: #{count}", fragment.at_css(selector)["style"]
+          assert_equal "--share: #{count}", fragment.at_css(selector)["style"]
         end
       end
       assert_select fragment, "#{root} table, #{root} details, #{root} summary, #{root} [hidden], #{root} [role=progressbar], #{root} canvas", count: 0

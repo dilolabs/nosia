@@ -1,7 +1,7 @@
 <%# locals: (api_token:) %>
 <%= form_with model: api_token, url: @account ? account_api_tokens_path(@account) : api_tokens_path, class: "n-settings-tool-form", data: { controller: "form-errors html-form", action: "click->form-errors#focusField invalid->form-errors#revealInvalid:capture turbo:before-fetch-request->html-form#requestHTML" } do |form| %>
   <%= render "settings_tools/errors", items: settings_tool_errors(api_token, targets: { name: "api_token_name", account: @account ? nil : "api_token_account_id" }) %>
-  <section class="n-workspace-panel space-y-4"><h2 class="n-workspace-section-title"><%= t("nosia.settings_tools.create_token") %></h2>
+  <section class="n-workspace-panel ds-panel space-y-4"><h2 class="n-workspace-section-title"><%= t("nosia.settings_tools.create_token") %></h2>
     <div><%= form.label :name, t("nosia.settings_tools.token_name"), class: "n-settings-tool-label" %>
       <%= form.text_field :name, required: true, class: "n-settings-tool-input", aria: settings_tool_field_aria("api_token_name", invalid: api_token.errors[:name].any?) %>
       <p id="api_token_name_help" class="n-workspace-help"><%= t("nosia.settings_tools.required") %></p>

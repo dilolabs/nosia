@@ -60,7 +60,6 @@ words in JavaScript:
 'inline <svg>: use icon("name") and add the SVG to app/assets/images/svg':
   app/views/application/_flash.html.erb: 4
   app/views/chunks/show.html.erb: 1
-  app/views/sources/_source.html.erb: 1
   app/views/token_usages/_activity.html.erb: 1
   app/views/token_usages/_overview.html.erb: 1
   app/views/token_usages/_summary_content.html.erb: 1

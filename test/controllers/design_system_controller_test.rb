@@ -4,7 +4,7 @@ require_relative "../support/chat_account_fixtures"
 class DesignSystemControllerTest < ActionDispatch::IntegrationTest
   include ChatAccountFixtures
 
-  SECTIONS = %w[colours typography shape icons motion buttons forms navigation badges data feedback popups editorial chat density signature errors emails].freeze
+  SECTIONS = %w[colours typography shape icons motion layout frame buttons forms navigation badges data feedback popups editorial chat density signature errors emails].freeze
 
   setup do
     sign_in_picker_user(users(:picker_owner))
@@ -60,6 +60,21 @@ class DesignSystemControllerTest < ActionDispatch::IntegrationTest
     assert_select "#design-density .density-compact .ds-table", 1
     assert_select ".ds-thinking", 1
     %w[/404.html /422.html /500.html /406-unsupported-browser.html].each { |path| assert_select "#design-errors a[href='#{path}']", 1 }
+  end
+
+  test "the structure and frame sections show every layout component" do
+    assert_select "#design-layout .ds-page-header .ds-page-title", 1
+    assert_select "#design-layout .ds-page-header .ds-page-scope", 1
+    assert_select "#design-layout .ds-page-header .ds-page-actions .ds-btn-primary", 1
+    assert_select "#design-layout [data-panel-specimen=default].ds-panel .ds-panel-header .ds-panel-title", 1
+    assert_select "#design-layout [data-panel-specimen=sunken].ds-panel-sunken", 1
+    assert_select "#design-layout .ds-card-grid .ds-navcard .ds-navcard-chevron", 3
+    assert_select "#design-layout .ds-rows .ds-row .ds-row-icon svg", 3
+    assert_select "#design-layout .ds-row[data-row-status=failed] .ds-row-actions .ds-btn-secondary", 1
+    assert_select "#design-layout .ds-row .ds-btn-icon[aria-label]", 3
+    assert_select "#design-frame .ds-frame .ds-rail-item[aria-current=page]", 1
+    assert_select "#design-frame .ds-canvas", 1
+    assert_select "#design-frame .ds-nav-panel .ds-navlist", 1
   end
 
   test "the conversation section shows every chat component and state" do

@@ -14,12 +14,9 @@
 .n-source-workspace .n-workspace-actions { margin-left: auto; }
 .n-source-workspace details[open] > summary { margin-bottom: 0; }
 .n-source-type-icon { @apply h-4 w-4 shrink-0; }
-.n-source-row { @apply grid min-w-0 grid-cols-1 items-center gap-3 border-b border-neutral-300 bg-white p-4 last:border-0 dark:border-neutral-600 dark:bg-neutral-800 xl:grid-cols-[minmax(0,1fr)_minmax(10rem,0.8fr)_auto]; }
-.n-source-identity { @apply flex min-w-0 items-start gap-3; }
+/* Rows are .ds-row; this screen only sets its columns. */
+.n-source-row { --ds-row-columns: minmax(0, 1fr); --ds-row-columns-wide: minmax(0, 1fr) minmax(10rem, .8fr) auto; --ds-row-padding: 1rem; }
 .n-source-title { overflow-wrap: anywhere; @apply block min-h-11 min-w-11 rounded-sm font-semibold text-neutral-900 focus:outline-2 focus:outline-offset-2 focus:outline-green-700 dark:text-neutral-100 dark:focus:outline-green-300; }
-.n-source-subtitle { overflow-wrap: anywhere; @apply mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300; }
-.n-source-metadata { @apply flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-sm text-neutral-600 dark:text-neutral-300; }
-.n-source-row-actions { @apply flex min-w-0 flex-wrap items-center gap-2; }
 .n-source-row-actions form { margin: 0; }
 .n-source-row-actions .n-workspace-button { @apply focus:outline-2 focus:outline-offset-2 focus:outline-green-700 dark:focus:outline-green-300; }
 .n-source-row-actions .n-workspace-danger { @apply focus:outline-red-700 dark:focus:outline-red-300; }

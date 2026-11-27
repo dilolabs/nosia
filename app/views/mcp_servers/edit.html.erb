@@ -4,7 +4,7 @@
   <%= render "mcp_workspace/feedback" %>
   <div class="n-mcp-form-layout">
     <%= render "form", mcp_server: @mcp_server %>
-    <aside class="n-workspace-panel space-y-3" data-mcp-busy-group>
+    <aside class="n-workspace-panel ds-panel space-y-3" data-mcp-busy-group>
       <h2 class="n-workspace-section-title"><%= t("nosia.mcp_workspace.saved_test") %></h2>
       <p class="n-workspace-help"><%= t("nosia.mcp_workspace.saved_test_help") %></p>
       <% if @mcp_server.saved_legacy_sse? %>

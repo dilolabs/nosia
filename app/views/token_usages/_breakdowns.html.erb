@@ -1,6 +1,6 @@
 <%# locals: (green_summary:, tokens_by_kind:) %>
 <% max_model = green_summary[:models].map { |entry| entry[:tokens] }.max.to_f; max_kind = tokens_by_kind.values.max.to_f %>
-<section class="n-workspace-panel" aria-labelledby="usage-breakdowns-title">
+<section class="n-workspace-panel ds-panel" aria-labelledby="usage-breakdowns-title">
   <h2 id="usage-breakdowns-title" class="n-workspace-section-title"><%= t("nosia.usage_workspace.lifetime_breakdowns") %></h2>
   <div class="n-usage-breakdowns">
     <section aria-labelledby="usage-models-title" data-usage-models>

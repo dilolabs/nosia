@@ -2,7 +2,7 @@
 <%= form_with model: skill_workspace_form_model(agent_skill), class: "n-skills-form", data: { skill_form: true, controller: "form-errors html-form", action: "click->form-errors#focusField invalid->form-errors#revealInvalid:capture turbo:before-fetch-request->html-form#requestHTML" } do |f| %>
   <%= render "agent_skills/form_errors", form: f %>
   <% if agent_skill.persisted? %>
-    <section class="n-workspace-panel" data-skill-saved-identity>
+    <section class="n-workspace-panel ds-panel" data-skill-saved-identity>
       <h2 class="n-workspace-section-title"><%= t("nosia.skills_workspace.saved_identity") %></h2>
       <p><strong><%= AgentSkill.human_attribute_name(:name) %>:</strong> <%= agent_skill.attribute_in_database(:name) %></p>
       <p><strong><%= t("nosia.skills.description") %>:</strong> <%= agent_skill.attribute_in_database(:description) %></p>
@@ -10,14 +10,14 @@
     </section>
   <% end %>
   <div class="n-skills-form-layout">
-    <section class="n-workspace-panel">
+    <section class="n-workspace-panel ds-panel">
       <h2 class="n-workspace-section-title"><%= t("nosia.skills_workspace.definition") %></h2>
       <%= f.label :skill_content, t(agent_skill.new_record? ? "nosia.skills.required_content" : "nosia.skills.content"), class: "n-skills-label" %>
       <%= f.text_area :skill_content, **skill_workspace_field_options(f, :skill_content), value: skill_workspace_value(agent_skill, :skill_content), rows: 20, required: agent_skill.new_record?, class: "n-skills-input n-skills-editor", placeholder: t("nosia.skills.content_placeholder") %>
       <p id="<%= f.field_id(:skill_content, :help) %>" class="n-workspace-help"><%= t("nosia.skills_workspace.source_help") %> <%= t("nosia.skills_workspace.name_help") %></p>
       <%= render "agent_skills/field_error", form: f, attribute: :skill_content %>
     </section>
-    <fieldset class="n-workspace-panel n-skills-behavior">
+    <fieldset class="n-workspace-panel ds-panel n-skills-behavior">
       <legend class="n-workspace-section-title"><%= t("nosia.skills_workspace.behavior") %></legend>
       <div>
         <%= f.label :execution_mode, t("nosia.skills.execution_mode"), class: "n-skills-label" %>

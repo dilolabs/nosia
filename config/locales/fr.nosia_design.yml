@@ -113,6 +113,8 @@ fr:
         components: Composants
         pages: Pages
       more_sections:
+        layout: "Structure"
+        frame: "Cadre de l’application"
         chat: Conversation
         icons: Icônes
         buttons: Boutons
@@ -317,6 +319,46 @@ fr:
         history_onboarding: "Checklist d’arrivée"
         history_pricing: "Questions tarifaires"
         history_account: "Studio Martin"
+      layout:
+        help: "La structure de chaque écran : en-tête de page, panneaux, grilles de cartes, cartes de navigation et lignes de liste. Les écrans gardent leur propre disposition en colonnes ; l’apparence vient d’ici."
+        page_header: "En-tête de page"
+        page_title: "Sources"
+        page_scope: "Studio Martin"
+        page_description: "Les documents, sites et notes à partir desquels Nosia répond."
+        crumb_accounts: "Comptes"
+        add_source: "Ajouter une source"
+        panels: "Panneaux"
+        panel_title: "Compte"
+        panel_description: "Qui peut utiliser ces sources, et avec quel modèle."
+        panel_model: "Modèle"
+        panel_model_value: "Mistral Small"
+        panel_members: "Membres"
+        panel_sunken: "Panneau en creux"
+        panel_sunken_description: "Pour du contexte dans une autre surface : consommation, aide, résumés."
+        navcards: "Cartes de navigation"
+        navcard_mcp: "Serveurs MCP"
+        navcard_mcp_description: "Connecter les outils que Nosia peut appeler."
+        navcard_tokens: "Jetons d’API"
+        navcard_tokens_description: "Utiliser Nosia depuis d’autres applications."
+        navcard_usage: "Consommation"
+        navcard_usage_description: "Tokens, énergie et CO₂ par compte."
+        rows: "Lignes de liste"
+        row_contract: "Contrat de service 2026.pdf"
+        row_site: "docs.example.com"
+        row_scan: "Facture scannée.pdf"
+        row_chunks:
+          one: "%{count} passage"
+          other: "%{count} passages"
+      frame:
+        help: "Le cadre de l’application : un fond sauge, un rail de liens icônes (le lien courant est teinté), le canevas papier, et le panneau de navigation qui s’ouvre par-dessus sur petit écran."
+        rail: "Navigation principale"
+        chat: "Chat"
+        notes: "Notes"
+        sources: "Sources"
+        account: "Menu du compte"
+        canvas: "Canevas"
+        canvas_help: "Chaque page repose sur cette surface papier."
+        panel: "Historique"
       editorial:
         help: Les réponses du chat, les aperçus de notes et les pages d'aide utilisent .ds-prose ; les citations renvoient à leurs sources.
         heading: Ce qui change dans le contrat 2026

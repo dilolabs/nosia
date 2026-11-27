@@ -15,7 +15,7 @@
 <div class="n-workspace n-source-workspace" data-source-workspace data-source-detail
      data-controller="source-navigation" data-action="turbo:before-fetch-request@document->source-navigation#requestHTML">
   <%= render "workspaces/header", title: title, scope_label: source_workspace_scope(account), trail: source_workspace_trail(title: title), back_path: source_index_path(type: type), show_new_chat: !@scoped_source_account, actions: actions %>
-  <section class="n-workspace-panel n-source-detail-panel">
+  <section class="n-workspace-panel ds-panel n-source-detail-panel">
     <div class="n-source-metadata">
       <span data-source-type-label><%= record.source_type_label %></span>
       <%= render "sources/status", row: row %>

@@ -29,7 +29,7 @@
   <section id="overview" class="n-mcp-panel" data-mcp-server-target="panel" data-tab-key="overview">
     <h2 class="n-workspace-section-title"><%= t("nosia.mcp.overview") %></h2>
     <div class="n-mcp-grid">
-      <section class="n-workspace-panel">
+      <section class="n-workspace-panel ds-panel">
         <h3 class="n-workspace-section-title"><%= t("nosia.mcp.configuration") %></h3>
         <dl>
           <dt class="n-mcp-label"><%= t("nosia.mcp.transport_type") %></dt>
@@ -43,7 +43,7 @@
         </dl>
       </section>
       <% unless oauth_state %>
-        <section class="n-workspace-panel">
+        <section class="n-workspace-panel ds-panel">
           <h3 class="n-workspace-section-title"><%= t("nosia.mcp_workspace.connection") %></h3>
           <p class="n-workspace-help"><%= t("nosia.mcp_workspace.historical") %></p>
           <% if @mcp_server.last_connected_at %>
@@ -56,7 +56,7 @@
       <% end %>
     </div>
     <% if @mcp_server.notes.present? %>
-      <section class="n-workspace-panel">
+      <section class="n-workspace-panel ds-panel">
         <h3 class="n-workspace-section-title"><%= t("nosia.mcp.notes") %></h3>
         <p class="n-workspace-help whitespace-pre-wrap"><%= @mcp_server.notes %></p>
       </section>

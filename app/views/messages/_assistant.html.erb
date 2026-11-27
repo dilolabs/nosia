@@ -12,7 +12,7 @@
         params: { message: { content: message.metadata['original_question'] } },
         method: :post,
         form: { class: "ds-message-actions", data: { turbo_frame: "_top" } },
-        class: "n-workspace-button ds-btn ds-btn-primary ds-btn-sm" %>
+        class: "n-workspace-button n-workspace-primary ds-btn ds-btn-primary ds-btn-sm" %>
     <% end %>
 
     <% similar_chunks = message.similar_chunks.to_a %>
