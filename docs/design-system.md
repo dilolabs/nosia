@@ -10,6 +10,7 @@ Nosia is a self-hosted AI workspace for small teams, associations and freelancer
 | Component library (`ds-` buttons, forms, navigation, data, feedback, popups, editorial) | `app/assets/stylesheets/nosia/design_system_library.css` |
 | Conversation components (messages, answers, composer, usage, history) | `app/assets/stylesheets/nosia/design_system_chat.css` |
 | Page structure (frame, page header, panels, card grids, navigation cards, list rows) | `app/assets/stylesheets/nosia/design_system_layout.css` |
+| Content (charts, file drop, secrets and code, trees and pickers, sign-in) | `app/assets/stylesheets/nosia/design_system_content.css` |
 | Orbite app frame (rail, canvas) | `app/assets/stylesheets/nosia/orbite_shell.css` |
 | Notes identity tokens (`--nx-*`) | `app/assets/stylesheets/nosia/notes_identity.css` |
 | Fonts (self-hosted, SIL OFL) | `app/assets/fonts/brand/` (Raleway), `app/assets/fonts/notes/` (Inter, Space Grotesk, JetBrains Mono) |
@@ -162,6 +163,20 @@ Every screen is built from these. Screens keep their `n-*` classes as hooks and 
 | Frame | `.ds-frame`, `.ds-rail-item` (icon links and controls, `aria-current="page"` tinted), `.ds-canvas`, `.ds-nav-panel` | The real frame is `application/_orbite_shell`; its rail items are `.ds-rail-item` |
 
 Buttons are 44 px tall (`.ds-btn`, `.ds-btn-icon`) to keep touch targets; `.ds-btn-sm` (32 px) only where a larger target sits around it.
+
+### Content (`/design#design-charts`, `#design-files`, `#design-secrets`, `#design-trees`, `#design-auth`)
+
+| Component | Markup | Notes |
+| --- | --- | --- |
+| Sparkline | `svg.ds-sparkline[role=img]` with `polyline[pathLength="1"]` (+ optional `path.ds-sparkline-area`); `.ds-sparkline-compact` for 3 rem | Draws itself once; numbers always also in a table (`details.ds-disclosure`) |
+| Bar | `.ds-bar > .ds-bar-fill[style="--value: 42%"]`, label row `.ds-bar-row` | Grows from the left; never an inline `width` |
+| Drop zone | `label.ds-dropzone` (`.ds-dropzone-icon`, `-title`, `-hint`, hidden file input); `data-dragging` or `data-active="true"` while a file is over it; `.ds-drop-overlay` for a whole page | Dashed → solid accent |
+| Upload list | `ul.ds-uploads > li.ds-upload[data-upload-status]` with `.ds-upload-mark`, `.ds-upload-name`, `.ds-upload-state`, `.ds-progress`, `.ds-upload-remove`; `.ds-upload-plain`, `.ds-upload-error` | The mark follows the status: ring, Signal spinner, drawn check, cross. Built by `dropzone_controller.js` |
+| Secret | `.ds-secret` > `input.ds-secret-value[readonly]` + `button.ds-btn.ds-copy[data-copied]` with `.ds-copy-idle` / `.ds-copy-done` icons | `data-copied="true"` after a successful copy draws the check |
+| Code | `.ds-code` (+ `.ds-code-header` with a `.ds-copy` button) `> pre` | Dark block in both themes; scrolls inside |
+| Tree | `ul.ds-tree[role=tree]`, `.ds-tree-item` (`aria-current`), `button.ds-tree-toggle[aria-expanded]`, `.ds-tree-count` | Children indent on a hairline guide |
+| Icon picker | `ul.ds-icon-grid > li > button.ds-icon-choice[aria-pressed]` | Pops on press |
+| Sign-in | `section.ds-auth > .ds-auth-card` (`.ds-auth-brand`, `h1.ds-auth-title`, `.ds-auth-lede`, form of `.ds-field`, `.ds-auth-footnote`) | Visible labels, one primary action |
 
 ### Conversation (`/design#design-chat`)
 The chat screens use only these. The `n-chat-*` / `n-composer-*` classes stay on the markup as hooks for Stimulus and tests; they carry layout only, never colour, radius or motion.
