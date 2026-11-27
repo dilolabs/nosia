@@ -1,20 +1,20 @@
 <% if similar_chunks.any? %>
-  <div class="space-y-2">
+  <ol class="ds-sources">
     <% similar_chunks.each_with_index do |chunk, index| %>
       <% path = chunk.note_chunk? ? account_note_path(chunk.account_id, chunk.chunkable_id) : chunk_path(chunk, chat_id: message.chat_id) %>
-      <%= link_to path, class: "n-chat-source", target: "_blank", rel: "noopener" do %>
-        <div class="flex min-w-0 items-start gap-3">
-          <span aria-hidden="true"><%= index + 1 %></span>
-          <div class="min-w-0">
-            <p class="font-medium"><%= chunk.title %></p>
+      <li>
+        <%= link_to path, class: "n-chat-source ds-source", target: "_blank", rel: "noopener" do %>
+          <span class="ds-source-index" aria-hidden="true"><%= index + 1 %></span>
+          <span class="min-w-0">
+            <span class="ds-source-title"><%= chunk.title %></span>
             <% if chunk.note_chunk? %>
-              <p class="n-workspace-help"><%= t("nosia.notes.title_singular") %></p>
+              <span class="ds-source-meta"><%= t("nosia.notes.title_singular") %></span>
             <% elsif chunk.respond_to?(:document) && chunk.document.present? %>
-              <p class="n-workspace-help"><%= chunk.document.name rescue t("nosia.chat.document") %></p>
+              <span class="ds-source-meta"><%= chunk.document.name rescue t("nosia.chat.document") %></span>
             <% end %>
-          </div>
-        </div>
-      <% end %>
+          </span>
+        <% end %>
+      </li>
     <% end %>
-  </div>
+  </ol>
 <% end %>

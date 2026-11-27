@@ -1,8 +1,8 @@
 <%# RubyLLM creation broadcasts render role partials directly; body updates do not. %>
 <% if local_assigns[:body_only] %>
-  <p class="n-chat-assistant-name"><%= t("nosia.chat.assistant") %></p>
-  <%= tag.div class: "n-chat-assistant-body", role: ("alert" if message.error?), data: { chat_error: message.error? } do %>
-    <%= tag.div id: dom_id(message, :content), class: "prose prose-sm dark:prose-invert max-w-none ai-response-content", data: { controller: "table-wrapper" } do %>
+  <p class="n-chat-assistant-name ds-message-role"><%= t("nosia.chat.assistant") %></p>
+  <%= tag.div class: "n-chat-assistant-body ds-message-body", role: ("alert" if message.error?), data: { chat_error: message.error? } do %>
+    <%= tag.div id: dom_id(message, :content), class: "ds-prose ds-prose-fill ai-response-content", data: { controller: "table-wrapper" } do %>
       <%= render "messages/content", message: message %>
     <% end %>
 
@@ -11,13 +11,13 @@
         chat_messages_path(message.chat),
         params: { message: { content: message.metadata['original_question'] } },
         method: :post,
-        form: { data: { turbo_frame: "_top" } },
-        class: "n-workspace-button n-workspace-primary" %>
+        form: { class: "ds-message-actions", data: { turbo_frame: "_top" } },
+        class: "n-workspace-button ds-btn ds-btn-primary ds-btn-sm" %>
     <% end %>
 
     <% similar_chunks = message.similar_chunks.to_a %>
     <% if similar_chunks.any? %>
-      <details id="<%= dom_id(message, :sources) %>" data-chat-detail class="n-chat-details">
+      <details id="<%= dom_id(message, :sources) %>" data-chat-detail class="n-chat-details ds-disclosure">
         <summary id="<%= dom_id(message, :sources_summary) %>">
           <% source_count = similar_chunks.size %>
           <%= t("nosia.chat.sources", count: source_count, formatted_count: number_with_delimiter(source_count)) %>
@@ -29,7 +29,7 @@
     <% end %>
 
     <% if message.reasoning_content.present? %>
-      <details id="<%= dom_id(message, :reasoning_details) %>" data-chat-detail class="n-chat-details">
+      <details id="<%= dom_id(message, :reasoning_details) %>" data-chat-detail class="n-chat-details ds-disclosure">
         <summary id="<%= dom_id(message, :reasoning_summary) %>"><%= t("nosia.chat.reasoning") %></summary>
         <%= tag.div id: dom_id(message, :reasoning_content) do %>
           <%= render "messages/reasoning_content", message: message %>

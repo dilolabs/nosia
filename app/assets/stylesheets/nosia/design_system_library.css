@@ -283,6 +283,26 @@ th[aria-sort="descending"] .ds-sort::after { content: "↓"; opacity: 1; }
 .dark .ds-prose a { color: var(--color-green-200); }
 .ds-prose table { inline-size: 100%; border-collapse: collapse; font-size: .875rem; }
 .ds-prose :is(th, td) { padding: .5rem .75rem; border-block-end: 1px solid var(--ds-hairline); text-align: start; }
+.ds-prose-fill { max-inline-size: none; }
+.ds-prose > :first-child { margin-block-start: 0; }
+.ds-prose h1 { margin-block-start: 1.75em; font-size: 1.5rem; line-height: 1.25; }
+.ds-prose h4 { margin-block-start: 1.25em; font: 600 1rem/1.4 var(--font-sans); }
+.ds-prose :is(ul, ol) :is(ul, ol) { margin-block-start: .375em; }
+.ds-prose ul ul { list-style: circle; }
+.ds-prose strong { font-weight: 600; }
+.ds-prose hr { margin-block: 2em; border: 0; border-block-start: 1px solid var(--ds-line); }
+.ds-prose img { max-inline-size: 100%; block-size: auto; border-radius: var(--ds-radius-sm); }
+.ds-prose code { color: inherit; font-family: var(--font-mono); }
+.ds-prose pre { overflow-x: auto; padding: 1rem; border-radius: var(--ds-radius-md); background: var(--color-neutral-900); color: var(--color-neutral-50); font: .8125rem/1.6 var(--font-mono); }
+.dark .ds-prose pre { border: 1px solid var(--ds-line); background: var(--color-neutral-950); }
+.ds-prose pre code { padding: 0; background: none; font-size: inherit; }
+.ds-prose kbd { padding: .0625rem .375rem; border: 1px solid var(--ds-line); border-block-end-width: 2px; border-radius: 5px; font: .8125em var(--font-mono); }
+/* table_wrapper_controller wraps answer tables so wide ones scroll inside the answer. */
+.ds-prose .table-wrapper { max-block-size: 37.5rem; overflow: auto; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); }
+.ds-prose .table-wrapper table { min-inline-size: 100%; }
+.ds-prose .table-wrapper tr:last-child > td { border-block-end: 0; }
+.ds-prose th { position: sticky; inset-block-start: 0; background: var(--ds-surface-sunken); font-weight: 600; white-space: nowrap; }
+.ds-prose td { font-variant-numeric: tabular-nums; }
 .ds-prose figcaption { margin-block-start: .5rem; font-size: .8125rem; color: var(--color-neutral-500); }
 .ds-citation { display: inline-grid; place-items: center; min-inline-size: 1.25rem; block-size: 1.25rem; padding: 0 .25rem; border-radius: 6px;
   background: var(--color-green-50); color: var(--color-green-800); font: 600 .6875rem/1 var(--font-sans); vertical-align: .125em; text-decoration: none; }

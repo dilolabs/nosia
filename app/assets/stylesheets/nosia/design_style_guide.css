@@ -67,11 +67,13 @@ code { font-family: var(--font-mono); font-size: .75rem; }
 .dark .ds-dialog p { color: var(--color-neutral-300); }
 .ds-dialog-actions { justify-content: flex-end; }
 
-.ds-composer { display: grid; gap: .5rem; max-inline-size: 44rem; padding: 1rem; border: 1px solid var(--ds-hairline); border-radius: var(--ds-radius-md); background: var(--color-white); box-shadow: var(--ds-elevation-1); }
-.dark .ds-composer { background: var(--color-neutral-800); }
-.ds-composer textarea { inline-size: 100%; border: 0; background: transparent; color: inherit; resize: none; font-size: 1rem; }
-.ds-composer textarea:focus { outline: none; }
-.ds-composer-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+/* Specimens of the conversation components. */
+.ds-guide-chat { max-inline-size: 74ch; }
+.ds-guide-chat + .ds-subtitle { margin-block-start: 2rem; }
+.ds-composer-stack { display: grid; gap: 1.25rem; max-inline-size: 48rem; }
+.ds-static-popups { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start; }
+.ds-static-popups :is(.ds-composer-popover, .ds-listbox) { position: static; inline-size: auto; max-inline-size: none; animation: none; }
+.ds-guide-history { max-inline-size: 20rem; }
 .ds-thinking-status { margin: 0; font: 400 .75rem/1.4 var(--font-mono); color: var(--color-neutral-500); }
 
 /* Grouped sticky side navigation (Foundations · Components · Pages). */

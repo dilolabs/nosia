@@ -1,15 +1,15 @@
 <%# locals: (chat:, server:, session:, unavailable: false) %>
 <% if unavailable %>
-  <div id="<%= dom_id(server, :chat_mcp_option) %>" class="n-composer-tool-option">
+  <div id="<%= dom_id(server, :chat_mcp_option) %>" class="n-composer-tool-option ds-menu-check">
     <span title="<%= server.name %>"><%= server.name %></span>
     <%= button_tag t("nosia.actions.remove"), form: dom_id(server, :chat_mcp_form),
       aria: { label: remove_unavailable_mcp_label(server) },
-      class: "n-composer-control" %>
+      class: "n-composer-control ds-composer-control" %>
   </div>
 <% else %>
-  <label id="<%= dom_id(server, :chat_mcp_option) %>" class="n-composer-tool-option">
+  <label id="<%= dom_id(server, :chat_mcp_option) %>" class="n-composer-tool-option ds-menu-check">
     <%= check_box_tag "mcp_server_ids[]", server.id, session.present?,
-      id: dom_id(server, :chat_mcp_checkbox), form: (dom_id(server, :chat_mcp_form) if chat.persisted?),
+      id: dom_id(server, :chat_mcp_checkbox), class: "ds-checkbox", form: (dom_id(server, :chat_mcp_form) if chat.persisted?),
       data: { action: chat.persisted? ? "change->mcp-selection#save" : "change->mcp-selection#updateCount" } %>
     <span title="<%= server.name %>"><%= server.name %></span>
   </label>

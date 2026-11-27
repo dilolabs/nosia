@@ -113,6 +113,7 @@ en:
         components: Components
         pages: Pages
       more_sections:
+        chat: Conversation
         icons: Icons
         buttons: Buttons
         forms: Forms
@@ -264,6 +265,58 @@ en:
         sheet_close: Close
         toast: Toast
         toast_when: Confirm something that already happened.
+      chat:
+        help: "Everything a conversation is made of: messages, the AI answer and its sources, the steps while Nosia works, the composer and its menus, usage and history. The chat screens are built only from these."
+        conversation: "Question and answer"
+        question: "What changes in the 2026 contract?"
+        assistant: "Nosia"
+        tool_name: "search_sources"
+        tool_arguments: "(query: \"2026 contract\", limit: 5)"
+        answer_intro: "The renewal keeps the same scope and changes two clauses:"
+        answer_code_intro: "The API key for the archive keeps its name:"
+        inline_code: "ARCHIVE_TOKEN"
+        code_block: "curl https://example.com/api/contracts/2026 \\\n  -H \"Authorization: Bearer $ARCHIVE_TOKEN\""
+        table_clause: "Clause"
+        table_before: "2025"
+        table_after: "2026"
+        table_notice: "Notice period"
+        table_notice_before: "30 days"
+        table_notice_after: "60 days"
+        table_price: "Price revision"
+        table_price_before: "Free"
+        table_price_after: "Capped at 3 %"
+        sources: "2 sources"
+        source_document: "Document · page 4"
+        source_note_title: "Negotiation call notes"
+        source_note: "Note"
+        reasoning: "Reasoning"
+        reasoning_text: "Compared the 2025 and 2026 versions clause by clause, then kept only the clauses whose wording changed."
+        details: "Response details"
+        input: "Input"
+        output: "Output"
+        impact: "Estimates: 0.000412 kWh · 0.02 gCO₂e"
+        states: "While Nosia works, and when it fails"
+        error: "The model did not answer in time. Your question is kept."
+        composer: "Composer"
+        composer_error: "Write a question or attach a PDF."
+        composer_account: "Account: Studio Martin"
+        composer_menus: "Composer menus: tools and skills"
+        tool_drive: "Shared drive"
+        tool_calendar: "Calendar"
+        tool_crm: "CRM"
+        tool_offline: "Old archive (offline)"
+        skill_summary: "/summary"
+        skill_summary_detail: "Summarise the attached document in five points"
+        skill_compare: "/compare"
+        skill_compare_detail: "Compare two versions of a contract"
+        skill_translate: "/translate"
+        skill_translate_detail: "Translate the answer into English"
+        usage: "Usage"
+        history: "History"
+        history_contract: "2026 contract changes"
+        history_onboarding: "Onboarding checklist"
+        history_pricing: "Pricing questions"
+        history_account: "Studio Martin"
       editorial:
         help: Chat answers, note previews and help pages use .ds-prose; citations link to their sources.
         heading: What changed in the 2026 contract

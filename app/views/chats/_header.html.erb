@@ -11,7 +11,7 @@
         <%= inline_svg "svg/trash-bin.svg", aria_hidden: true, class: "h-5 w-5" %>
       </button>
     </div>
-    <section id="chat-usage-details" class="n-chat-usage" aria-labelledby="chat-usage-summary">
+    <section id="chat-usage-details" class="n-chat-usage ds-inset" aria-labelledby="chat-usage-summary">
       <h2 id="chat-usage-summary" class="n-chat-usage-title"><%= t("nosia.chat_workspace.usage_details") %></h2>
       <p class="n-workspace-help n-chat-usage-account" data-chat-account-label><%= chat.account.name %></p>
       <%= render "chats/token_totals", chat: chat %>

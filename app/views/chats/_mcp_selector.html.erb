@@ -2,18 +2,18 @@
 <% servers = selection.fetch(:servers) %>
 <% sessions = selection.fetch(:sessions) %>
 <% unavailable = selection.fetch(:unavailable) %>
-<p class="n-composer-tools-heading"><%= t("nosia.chat.connected_tools") %></p>
+<p class="n-composer-tools-heading ds-menu-heading"><%= t("nosia.chat.connected_tools") %></p>
 <% if servers.any? %>
   <% servers.each do |server| %>
     <%= render "chats/mcp_option", chat: chat, server: server, session: sessions[server.id] %>
   <% end %>
 <% else %>
-  <p class="n-composer-tools-heading"><%= t("nosia.chat.no_ready_servers") %></p>
-  <%= link_to t("nosia.chat.configure_server"), account_mcp_servers_path(chat.account), class: "n-composer-control" %>
+  <p class="n-composer-tools-heading ds-menu-heading"><%= t("nosia.chat.no_ready_servers") %></p>
+  <%= link_to t("nosia.chat.configure_server"), account_mcp_servers_path(chat.account), class: "n-composer-control ds-composer-control" %>
 <% end %>
 <% if unavailable.any? %>
   <div id="chat-mcp-unavailable">
-    <p class="n-composer-tools-heading"><%= t("nosia.chat.unavailable_tools") %></p>
+    <p class="n-composer-tools-heading ds-menu-heading"><%= t("nosia.chat.unavailable_tools") %></p>
     <% unavailable.each_value do |session| %>
       <%= render "chats/mcp_option", chat: chat, server: session.mcp_server, session: session, unavailable: true %>
     <% end %>

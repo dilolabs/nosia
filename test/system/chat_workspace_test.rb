@@ -1858,7 +1858,7 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
         chat_contrast selector, minimum: 3, outline: true
         page.driver.browser.action.send_keys(:enter).perform
       end
-      chat_contrast ".n-chat-source p.font-medium"
+      chat_contrast ".n-chat-source .ds-source-title"
       chat_contrast "##{dom_id(answer, :response_details)} .n-workspace-help:not([data-estimate-note])"
       chat_contrast "##{dom_id(answer, :response_details)} .n-chat-values > div:first-child dd"
       orbite_read_start

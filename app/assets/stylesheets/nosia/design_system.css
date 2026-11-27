@@ -57,6 +57,16 @@
   --ds-elevation-1: 0 1px 2px rgb(26 36 29 / .04), 0 2px 8px -2px rgb(26 36 29 / .06);
   --ds-elevation-2: 0 2px 4px -1px rgb(26 36 29 / .06), 0 10px 24px -8px rgb(26 36 29 / .14);
   --ds-shadow-3: 0 0 0 1px var(--ds-hairline), 0 12px 28px -8px rgb(26 36 29 / .18), 0 32px 64px -24px rgb(26 36 29 / .22);
+  /* Semantic surfaces for components (same values as the Orbite frame). */
+  --ds-surface: #fcfdf9;
+  --ds-surface-sunken: #e9eee5;
+  --ds-text: #26332a;
+  --ds-text-muted: #5b685e;
+  --ds-line: #cfd8cb;
+  --ds-control: #71806f;
+  --ds-accent: #335940;
+  --ds-accent-alt: #6c8364;
+  --ds-on-accent: #fff;
 }
 .dark {
   /* Dark mode follows nosia.ai: deep green-tinted surfaces and a mint action green. */
@@ -74,6 +84,15 @@
   --ds-elevation-1: 0 1px 2px rgb(0 0 0 / .2);
   --ds-elevation-2: 0 10px 24px -8px rgb(0 0 0 / .5);
   --ds-shadow-3: 0 0 0 1px rgb(241 243 237 / .16), 0 24px 56px -16px rgb(0 0 0 / .7);
+  --ds-surface: #171c19;
+  --ds-surface-sunken: #2b332b;
+  --ds-text: #f1f3ed;
+  --ds-text-muted: #bdc5bb;
+  --ds-line: #3a4239;
+  --ds-control: #8c9988;
+  --ds-accent: #86efac;
+  --ds-accent-alt: #91ab82;
+  --ds-on-accent: #052e16;
 }
 
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }

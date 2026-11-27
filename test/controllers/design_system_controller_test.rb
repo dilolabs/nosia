@@ -4,7 +4,7 @@ require_relative "../support/chat_account_fixtures"
 class DesignSystemControllerTest < ActionDispatch::IntegrationTest
   include ChatAccountFixtures
 
-  SECTIONS = %w[colours typography shape icons motion buttons forms navigation badges data feedback popups editorial density signature errors emails].freeze
+  SECTIONS = %w[colours typography shape icons motion buttons forms navigation badges data feedback popups editorial chat density signature errors emails].freeze
 
   setup do
     sign_in_picker_user(users(:picker_owner))
@@ -60,6 +60,28 @@ class DesignSystemControllerTest < ActionDispatch::IntegrationTest
     assert_select "#design-density .density-compact .ds-table", 1
     assert_select ".ds-thinking", 1
     %w[/404.html /422.html /500.html /406-unsupported-browser.html].each { |path| assert_select "#design-errors a[href='#{path}']", 1 }
+  end
+
+  test "the conversation section shows every chat component and state" do
+    assert_select "#design-chat .ds-message-user .ds-bubble", 1
+    assert_select "#design-chat .ds-message-role", minimum: 2
+    assert_select "#design-chat .ds-prose pre code", 1
+    assert_select "#design-chat .ds-prose .table-wrapper table", 1
+    assert_select "#design-chat .ds-tool-call .ds-tool-call-name", 1
+    assert_select "#design-chat details.ds-disclosure[open] .ds-sources .ds-source .ds-source-index", 2
+    assert_select "#design-chat details.ds-disclosure", 3
+    %w[preparing searching generating].each { |phase| assert_select "#design-chat .ds-phase[data-phase=#{phase}] .ds-phase-indicator", 1 }
+    assert_select "#design-chat .ds-message-body[data-chat-error=true] .ds-btn-primary", 1
+    assert_select "#design-chat [data-composer-state=rest] .ds-composer-send[aria-label]", 1
+    assert_select "#design-chat [data-composer-state=rest] .ds-composer-errors[role=alert]", 1
+    assert_select "#design-chat [data-composer-state=generating] .ds-composer-stop[aria-label]", 1
+    assert_select "#design-chat [data-composer-state=generating] textarea[disabled]", 1
+    assert_select "#design-chat .ds-composer-popover .ds-menu-check input.ds-checkbox", 3
+    assert_select "#design-chat .ds-listbox[role=listbox] .ds-option[aria-selected=true]", 1
+    assert_select "#design-chat [data-usage-specimen=filled] .ds-meter .ds-meter-segment", 2
+    assert_select "#design-chat [data-usage-specimen=empty] .ds-meter[data-empty=true]", 1
+    assert_select "#design-chat .ds-navlist .ds-navlist-item[aria-current=page]", 1
+    assert_select "#design-chat .ds-navlist time[datetime]", 3
   end
 
   test "dates and relative times come from the format helpers" do

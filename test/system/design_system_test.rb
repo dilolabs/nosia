@@ -64,6 +64,12 @@ class DesignSystemBrowserTest < ApplicationSystemTestCase
     within("#design-navigation") { click_on "Websites" }
     assert_selector "#design-navigation [role=tab][aria-selected=true]", text: "Websites"
 
+    within("#design-chat") do
+      assert_no_text "Compared the 2025"
+      find("summary", text: "Reasoning").click
+      assert_selector "details.ds-disclosure[open]", text: "Compared the 2025 and 2026 versions"
+    end
+
     within("#design-signature") { click_on "Ask" }
     assert_selector ".ds-thinking.is-thinking"
     assert_text "Answer ready · 3 notes cited", wait: 5

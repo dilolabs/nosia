@@ -7,10 +7,12 @@ Nosia is a self-hosted AI workspace for small teams, associations and freelancer
 | Colour and font tokens (Tailwind `@theme`) | `app/assets/tailwind/application.css` |
 | Motion, radius, depth tokens, base typography, Raleway `@font-face` | `app/assets/stylesheets/nosia/design_system.css` |
 | Shared component layer (surfaces, buttons, presses) | `app/assets/stylesheets/nosia/design_system_components.css` |
+| Component library (`ds-` buttons, forms, navigation, data, feedback, popups, editorial) | `app/assets/stylesheets/nosia/design_system_library.css` |
+| Conversation components (messages, answers, composer, usage, history) | `app/assets/stylesheets/nosia/design_system_chat.css` |
 | Orbite app frame (rail, canvas) | `app/assets/stylesheets/nosia/orbite_shell.css` |
 | Notes identity tokens (`--nx-*`) | `app/assets/stylesheets/nosia/notes_identity.css` |
 | Fonts (self-hosted, SIL OFL) | `app/assets/fonts/brand/` (Raleway), `app/assets/fonts/notes/` (Inter, Space Grotesk, JetBrains Mono) |
-| Icons | `app/assets/images/svg/*.svg` through `inline_svg` |
+| Icons | `app/assets/images/svg/*.svg` through `icon(name)` |
 | Living style guide (local only) | `/design` — `app/views/design_system/show.html.erb`, data in `DesignSystemHelper`, behaviour in `design_specimen_controller.js`, layout in `design_style_guide.css` |
 
 Before building a screen, open `/design` (signed in, `bin/dev`), reuse what is there and copy its markup. If a pattern is missing, add it to the stylesheet, to `/design` and to this file in the same change.
@@ -41,6 +43,7 @@ Tailwind's `neutral` and `green` palettes are remapped, so existing utilities (`
 | On action | `#ffffff` | `#052e16` | Text on primary buttons |
 | Signal (`--color-signal`) | `#1fcf5d` | `#1fcf5d` | Nosia thinking / live only |
 | Hairline (`--ds-hairline`) | ink 10 % | ink 10 % | Surface edges |
+| Component surfaces (`--ds-surface`, `--ds-surface-sunken`, `--ds-text`, `--ds-text-muted`, `--ds-line`, `--ds-control`, `--ds-accent`, `--ds-accent-alt`, `--ds-on-accent`) | Orbite values | Orbite values | What `ds-` components paint with, so they look the same inside and outside the app frame |
 
 Text contrast ≥ 4.5:1; control boundaries ≥ 3:1.
 
@@ -143,6 +146,22 @@ Words live in `statuses.<object>.<status>` (en and fr). An unknown status raises
 
 ### Editorial
 `.ds-prose` for chat answers, note previews and help pages (headings in Raleway, lists, quotes, code, tables); `.ds-citation` for numbered source links.
+
+### Conversation (`/design#design-chat`)
+The chat screens use only these. The `n-chat-*` / `n-composer-*` classes stay on the markup as hooks for Stimulus and tests; they carry layout only, never colour, radius or motion.
+
+| Component | Markup | Notes |
+| --- | --- | --- |
+| Message | `.ds-message` (+ `.ds-message-user`), `.ds-bubble` (user), `.ds-message-role` + `.ds-message-body` (assistant) | Error: `.ds-message-body[data-chat-error=true]` with `role="alert"` and a retry `.ds-btn-primary` in `.ds-message-actions` |
+| Answer text | `.ds-prose.ds-prose-fill` | Markdown answers: headings, lists, inline `code`, `pre` blocks, tables wrapped in `.table-wrapper` (sticky header, scroll inside the answer), `kbd`, `hr` |
+| Disclosure | `details.ds-disclosure > summary` | Sources, reasoning, response details, methodology; chevron turns, content rises in |
+| Sources | `ol.ds-sources > li > a.ds-source` with `.ds-source-index`, `.ds-source-title`, `.ds-source-meta` | Numbered like the inline `.ds-citation` markers |
+| Progress | `.ds-phase` (`.ds-phase-indicator`, `.ds-phase-copy`, `.ds-phase-title`, `.ds-phase-detail`) | Signal green, pulses; one step at a time from `nosia.chat.phases.*` |
+| Tool calls | `.ds-tool-calls > code.ds-tool-call > .ds-tool-call-name` | Monospace chips |
+| Usage | `dl.ds-values`, `.ds-meter` + `.ds-meter-segment(-alt)` with `style="--share: N"`, `.ds-meter-key(-alt)`, `.ds-inset` | Second series is dashed so it reads without colour; `data-empty="true"` for no usage |
+| History | `ul.ds-navlist > li > a.ds-navlist-item` (`aria-current="page"`), `.ds-navlist-title`, `.ds-navlist-meta` | Also for any list of recent items |
+| Composer | `.ds-composer` > `.ds-composer-surface` > editor or `.ds-composer-input`, `.ds-composer-errors`, `.ds-composer-actions` (`.ds-composer-control`, `.ds-composer-count`, `.ds-composer-send`, `.ds-composer-stop`); `.ds-composer-meta`, `.ds-composer-notice` | 44 px targets, press spring, focus ring on the whole surface |
+| Composer menus | Tools: `.ds-composer-popover` with `.ds-menu-heading` and `label.ds-menu-check` + `input.ds-checkbox`; skills: `.ds-listbox[role=listbox] > .ds-option[role=option][aria-selected]` with `.ds-option-name` / `.ds-option-detail` | |
 
 ### Density
 Add `.density-compact` on a container to tighten buttons, fields, tables, stats and badges — never a second component set.

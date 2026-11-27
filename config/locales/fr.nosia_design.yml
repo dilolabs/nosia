@@ -113,6 +113,7 @@ fr:
         components: Composants
         pages: Pages
       more_sections:
+        chat: Conversation
         icons: Icônes
         buttons: Boutons
         forms: Formulaires
@@ -264,6 +265,58 @@ fr:
         sheet_close: Fermer
         toast: Notification
         toast_when: Confirmer quelque chose qui a déjà eu lieu.
+      chat:
+        help: "Tout ce qui compose une conversation : messages, réponse de l’IA et ses sources, étapes pendant que Nosia travaille, zone de saisie et ses menus, consommation et historique. Les écrans de chat sont construits uniquement avec ces composants."
+        conversation: "Question et réponse"
+        question: "Qu’est-ce qui change dans le contrat 2026 ?"
+        assistant: "Nosia"
+        tool_name: "search_sources"
+        tool_arguments: "(query: \"contrat 2026\", limit: 5)"
+        answer_intro: "Le renouvellement garde le même périmètre et modifie deux clauses :"
+        answer_code_intro: "La clé d’API de l’archive garde son nom :"
+        inline_code: "ARCHIVE_TOKEN"
+        code_block: "curl https://example.com/api/contracts/2026 \\\n  -H \"Authorization: Bearer $ARCHIVE_TOKEN\""
+        table_clause: "Clause"
+        table_before: "2025"
+        table_after: "2026"
+        table_notice: "Préavis"
+        table_notice_before: "30 jours"
+        table_notice_after: "60 jours"
+        table_price: "Révision de prix"
+        table_price_before: "Libre"
+        table_price_after: "Plafonnée à 3 %"
+        sources: "2 sources"
+        source_document: "Document · page 4"
+        source_note_title: "Notes de l’appel de négociation"
+        source_note: "Note"
+        reasoning: "Raisonnement"
+        reasoning_text: "Comparaison des versions 2025 et 2026 clause par clause, puis seules les clauses dont la formulation change sont gardées."
+        details: "Détails de la réponse"
+        input: "Entrée"
+        output: "Sortie"
+        impact: "Estimations : 0,000412 kWh · 0,02 gCO₂e"
+        states: "Pendant que Nosia travaille, et en cas d’échec"
+        error: "Le modèle n’a pas répondu à temps. Votre question est conservée."
+        composer: "Zone de saisie"
+        composer_error: "Écrivez une question ou joignez un PDF."
+        composer_account: "Compte : Studio Martin"
+        composer_menus: "Menus de la zone de saisie : outils et skills"
+        tool_drive: "Drive partagé"
+        tool_calendar: "Agenda"
+        tool_crm: "CRM"
+        tool_offline: "Ancienne archive (hors ligne)"
+        skill_summary: "/resume"
+        skill_summary_detail: "Résumer le document joint en cinq points"
+        skill_compare: "/compare"
+        skill_compare_detail: "Comparer deux versions d’un contrat"
+        skill_translate: "/traduire"
+        skill_translate_detail: "Traduire la réponse en anglais"
+        usage: "Consommation"
+        history: "Historique"
+        history_contract: "Changements du contrat 2026"
+        history_onboarding: "Checklist d’arrivée"
+        history_pricing: "Questions tarifaires"
+        history_account: "Studio Martin"
       editorial:
         help: Les réponses du chat, les aperçus de notes et les pages d'aide utilisent .ds-prose ; les citations renvoient à leurs sources.
         heading: Ce qui change dans le contrat 2026

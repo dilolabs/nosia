@@ -21,6 +21,7 @@ fr:
       message_errors: "Erreurs du message"
       editor_actions: "Actions de l’éditeur"
       attach_pdf: "Joindre un PDF"
+      pdf: "PDF"
       formatting: "Mise en forme"
       formatting_help: "Les commandes de mise en forme s’affichent au-dessus du message."
       stop: "Arrêter la génération"

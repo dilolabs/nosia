@@ -1,5 +1,5 @@
 <%= tag.div id: dom_id(message, :content),
-            class: "prose prose-sm dark:prose-invert max-w-none ai-response-content",
+            class: "ds-prose ds-prose-fill ai-response-content",
             data: { controller: "table-wrapper" } do %>
   <%== sanitized_markdown(content_html) %>
 <% end %>

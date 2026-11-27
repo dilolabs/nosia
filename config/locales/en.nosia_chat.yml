@@ -21,6 +21,7 @@ en:
       message_errors: "Message errors"
       editor_actions: "Editor actions"
       attach_pdf: "Attach PDF"
+      pdf: "PDF"
       formatting: "Formatting"
       formatting_help: "Text formatting controls appear above the message."
       stop: "Stop generating"
