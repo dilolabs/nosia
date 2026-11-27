@@ -9,7 +9,7 @@
   <% end %>
 <% else %>
   <p class="n-composer-tools-heading ds-menu-heading"><%= t("nosia.chat.no_ready_servers") %></p>
-  <%= link_to t("nosia.chat.configure_server"), account_mcp_servers_path(chat.account), class: "n-composer-control ds-composer-control" %>
+  <%= link_to t("nosia.chat.configure_server"), account_mcp_servers_path(chat.account), class: "n-composer-control ds-composer-control", data: { turbo_frame: "_top" } %>
 <% end %>
 <% if unavailable.any? %>
   <div id="chat-mcp-unavailable">
