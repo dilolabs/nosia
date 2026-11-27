@@ -1,0 +1,48 @@
+require "application_system_test_case"
+require_relative "../support/chat_account_fixtures"
+require_relative "../support/orbite_browser_checks"
+
+class DesignSystemBrowserTest < ApplicationSystemTestCase
+  include ChatAccountFixtures
+  include OrbiteBrowserChecks
+
+  setup do
+    visit root_path
+    fill_in "email", with: users(:picker_owner).email
+    fill_in "password", with: PASSWORD
+    click_on "Sign in"
+    assert_selector "[data-dashboard]"
+  end
+
+  test "the style guide specimens respond like the real components" do
+    orbite_viewport(1440, 900)
+    visit design_path
+    assert_selector "h1", text: "Design system"
+
+    within("[data-motion='pop']") { click_on "Replay" }
+    assert_selector "[data-motion='pop'].is-playing"
+
+    field = find("#design-email")
+    field.fill_in(with: "not an address")
+    field.send_keys(:enter)
+    assert_selector "#design-email[aria-invalid='true']"
+    assert_text "Enter a valid e-mail address."
+
+    click_on "Open a dialog"
+    assert_selector "dialog#design-dialog[open]"
+    within("dialog#design-dialog") { click_on "Cancel" }
+    assert_no_selector "dialog#design-dialog[open]"
+
+    within("#design-signature") { click_on "Ask" }
+    assert_selector ".ds-thinking.is-thinking"
+    assert_text "Answer ready · 3 notes cited", wait: 5
+    assert_no_selector ".ds-thinking.is-thinking"
+  end
+
+  test "the style guide has no horizontal scroll on a phone" do
+    orbite_viewport(375, 812)
+    visit design_path
+    assert_selector "#design-signature"
+    assert page.evaluate_script("document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('main, .n-orbite-main')].every(el => el.scrollWidth <= el.clientWidth + 1)")
+  end
+end

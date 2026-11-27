@@ -59,3 +59,75 @@
   :is(a.n-card, .n-settings-card, .n-dashboard-shortcut, a.n-account-source):hover,
   :is(.n-workspace-button, .n-btn, .n-btn-primary, .n-btn-secondary, .n-notes-button, .n-orbite-control):active { transform: none; }
 }
+
+/* 4. Fields: a soft well that focuses with an action-green ring; errors shake once. */
+.ds-input {
+  min-block-size: 2.75rem;
+  inline-size: 100%;
+  padding: 0 .75rem;
+  border: 1px solid var(--color-neutral-400);
+  border-radius: var(--ds-radius-sm);
+  background: var(--color-white);
+  color: inherit;
+  transition: border-color var(--ds-duration-fast) var(--ds-ease-standard), box-shadow var(--ds-duration-fast) var(--ds-ease-out);
+}
+.dark .ds-input { border-color: var(--color-neutral-500); background: var(--color-neutral-800); }
+.ds-input:focus { outline: none; border-color: var(--color-green-700); box-shadow: 0 0 0 3px rgb(79 138 96 / .2); }
+.dark .ds-input:focus { border-color: var(--color-green-300); }
+.ds-input[aria-invalid="true"] { border-color: var(--color-red-700); box-shadow: 0 0 0 3px rgb(185 28 28 / .14); animation: ds-shake 300ms var(--ds-ease-out); }
+@keyframes ds-shake { 20% { transform: translateX(-4px); } 45% { transform: translateX(3px); } 70% { transform: translateX(-2px); } }
+
+/* 5. Dialog: spring in from slightly below, quicker exit, blurred sage scrim. */
+.ds-dialog {
+  inline-size: min(26rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--ds-radius-lg);
+  background: var(--orbite-paper, var(--color-neutral-50));
+  color: inherit;
+  box-shadow: var(--ds-shadow-3);
+  opacity: 0;
+  transform: translateY(8px) scale(.96);
+  transition: opacity var(--ds-duration-base) var(--ds-ease-in), transform var(--ds-duration-base) var(--ds-ease-in),
+    overlay var(--ds-duration-base) allow-discrete, display var(--ds-duration-base) allow-discrete;
+}
+.ds-dialog[open] { opacity: 1; transform: none; transition-duration: var(--ds-duration-spring-smooth); transition-timing-function: var(--ds-spring-smooth); }
+@starting-style { .ds-dialog[open] { opacity: 0; transform: translateY(8px) scale(.96); } }
+.ds-dialog::backdrop { background: rgb(19 24 21 / 0); transition: background-color var(--ds-duration-base) var(--ds-ease-out), overlay var(--ds-duration-base) allow-discrete, display var(--ds-duration-base) allow-discrete; }
+.ds-dialog[open]::backdrop { background: rgb(19 24 21 / .36); backdrop-filter: blur(3px); }
+@starting-style { .ds-dialog[open]::backdrop { background: rgb(19 24 21 / 0); } }
+
+/* 6. Toast: rises from the edge on a snappy spring; the check pops and draws itself. */
+.ds-toasts { position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 60; display: grid; gap: .5rem; }
+.ds-toast {
+  display: flex; align-items: center; gap: .625rem; padding: .75rem .875rem;
+  border-radius: var(--ds-radius-md); background: var(--color-neutral-900); color: var(--color-neutral-50);
+  box-shadow: var(--ds-shadow-3); font-size: .875rem;
+  animation: ds-toast-in var(--ds-duration-spring-snappy) var(--ds-spring-snappy) both;
+}
+.dark .ds-toast { background: var(--color-neutral-700); }
+.ds-toast.is-leaving { animation: ds-toast-out var(--ds-duration-fast) var(--ds-ease-in) forwards; }
+.ds-toast-check { display: grid; place-items: center; inline-size: 1.375rem; block-size: 1.375rem; border-radius: 999px; background: var(--color-signal); color: var(--color-green-950);
+  animation: ds-pop var(--ds-duration-spring-pop) var(--ds-spring-pop) both; }
+.ds-toast-check svg { inline-size: .75rem; block-size: .75rem; }
+.ds-toast-check path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ds-draw var(--ds-duration-slow) var(--ds-ease-out) 120ms forwards; }
+@keyframes ds-toast-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes ds-toast-out { to { opacity: 0; transform: scale(.96); } }
+@keyframes ds-pop { from { transform: scale(.6); } }
+@keyframes ds-draw { to { stroke-dashoffset: 0; } }
+
+/* 7. Signature — Nosia thinking: a slow signal-green orbit around the surface. */
+@property --ds-orbit-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.ds-thinking { position: relative; }
+.ds-thinking.is-thinking::before {
+  content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--ds-orbit-angle), transparent 0 68%, var(--color-signal) 86%, transparent 100%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: ds-orbit 1.6s linear infinite;
+}
+@keyframes ds-orbit { to { --ds-orbit-angle: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-thinking.is-thinking::before { animation: none; background: var(--color-signal); }
+  .ds-input[aria-invalid="true"] { animation: none; }
+}

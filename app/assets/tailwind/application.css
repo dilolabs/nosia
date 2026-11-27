@@ -61,6 +61,7 @@
 @import "../stylesheets/nosia/menu.css" layer(utilities);
 @import "../stylesheets/nosia/tag.css" layer(utilities);
 @import "../stylesheets/nosia/design_system_components.css";
+@import "../stylesheets/nosia/design_style_guide.css";
 
 @config '../../../config/tailwind.config.js';
 

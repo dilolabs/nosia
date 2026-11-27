@@ -1,0 +1,97 @@
+en:
+  nosia:
+    design:
+      title: Design system
+      eyebrow: Sauge Atelier · local style guide
+      intro: The building blocks of Nosia, aligned with nosia.ai. Reuse them as they are; when something is missing, add it here and in docs/design-system.md.
+      toc: On this page
+      sections:
+        colours: Colours
+        typography: Typography
+        shape: Shape and depth
+        motion: Motion
+        components: Components
+        signature: Signature moments
+      colours:
+        help: Tailwind's neutral and green palettes speak the sage charter. Dark mode follows nosia.ai.
+        light: Light
+        dark: Dark
+        groups:
+          neutrals: Sage neutrals
+          action: Action green
+          signal: Signal
+        uses:
+          frame: App frame, hover
+          paper: Paper, sunken fields
+          soft: Soft surfaces
+          muted: Secondary text (4.9:1)
+          surface_dark: Cards in dark mode
+          paper_dark: Canvas in dark mode
+          tint: Selected tint
+          soft_action: Pale action, dark links
+          action_dark: Primary action in dark mode
+          action: Primary action, links, focus
+          action_hover: Primary hover
+          signal: Nosia thinking — never a background
+      typography:
+        display: Raleway — titles
+        ui: Inter — interface and text
+        mono: JetBrains Mono — dates, shortcuts, tags
+        display_sample: Your AI. Your documents. You stay in control.
+        heading_sample: Find an answer in your sources
+        body_sample: Nosia searches your notes and documents, cites them and never sends your files further than the providers you chose.
+        small_sample: Saved 2 minutes ago · First team
+        mono_sample: "26 Nov · ⌘K · #research"
+      shape:
+        radii: Radii
+        depth: Depth
+        radius_sm: Controls
+        radius_md: Cards
+        radius_lg: Canvas, dialogs
+        elevation_1: Resting surface
+        elevation_2: Hover lift
+        shadow_3: Dialogs, popovers
+      motion:
+        help: Press, then watch each curve. Everything settles in under half a second and respects reduced motion.
+        replay: Replay
+        names:
+          press: Press — instant
+          snappy: Release — snappy spring
+          smooth: Dialog — smooth spring
+          pop: Success — pop spring
+          enter: Enter — ease out
+          reveal: Reveal — ease out expo
+      components:
+        buttons: Buttons
+        primary: New note
+        secondary: Import
+        disabled: Saving…
+        fields: Fields
+        field_label: Work e-mail
+        field_placeholder: name@company.com
+        field_hint: Press Enter to check the address.
+        field_error: Enter a valid e-mail address.
+        field_ok: Looks good.
+        cards: Cards
+        card_title: Sources
+        card_text: 12 documents indexed
+        card_title_2: Notes
+        card_text_2: 14 notes in 3 folders
+        panel: Panel
+        panel_title: Token usage
+        panel_text: Last 30 days across your accounts.
+        overlays: Dialog and toast
+        open_dialog: Open a dialog
+        show_toast: Save
+        dialog_title: Move this note to the trash?
+        dialog_text: It stays recoverable for 30 days in the team's trash.
+        dialog_cancel: Cancel
+        dialog_confirm: Move to trash
+        toast_saved: Note saved
+      signature:
+        thinking: Nosia thinking
+        thinking_help: While an answer is prepared, a slow signal-green orbit runs around the composer. A static green edge replaces it with reduced motion.
+        composer_placeholder: Ask about your sources…
+        ask: Ask
+        thinking_status: Nosia is reading 3 notes and 12 sources…
+        answer_ready: Answer ready · 3 notes cited

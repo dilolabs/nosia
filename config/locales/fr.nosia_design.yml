@@ -1,0 +1,97 @@
+fr:
+  nosia:
+    design:
+      title: Design system
+      eyebrow: Sauge Atelier · guide de style local
+      intro: Les briques de Nosia, alignées sur nosia.ai. Réutilisez-les telles quelles ; s'il manque quelque chose, ajoutez-le ici et dans docs/design-system.md.
+      toc: Sur cette page
+      sections:
+        colours: Couleurs
+        typography: Typographie
+        shape: Formes et profondeur
+        motion: Mouvement
+        components: Composants
+        signature: Moments signature
+      colours:
+        help: Les palettes neutral et green de Tailwind parlent la charte sauge. Le mode sombre suit nosia.ai.
+        light: Clair
+        dark: Sombre
+        groups:
+          neutrals: Neutres sauge
+          action: Vert d'action
+          signal: Signal
+        uses:
+          frame: Cadre de l'appli, survol
+          paper: Papier, champs en creux
+          soft: Surfaces douces
+          muted: Texte secondaire (4,9:1)
+          surface_dark: Cartes en mode sombre
+          paper_dark: Page en mode sombre
+          tint: Teinte de sélection
+          soft_action: Action pâle, liens en sombre
+          action_dark: Action principale en sombre
+          action: Action principale, liens, focus
+          action_hover: Survol de l'action
+          signal: Nosia réfléchit — jamais en fond
+      typography:
+        display: Raleway — titres
+        ui: Inter — interface et texte
+        mono: JetBrains Mono — dates, raccourcis, tags
+        display_sample: Votre IA. Vos documents. Vous gardez la main.
+        heading_sample: Trouvez une réponse dans vos sources
+        body_sample: Nosia cherche dans vos notes et vos documents, les cite et n'envoie jamais vos fichiers plus loin que les fournisseurs que vous avez choisis.
+        small_sample: Enregistré il y a 2 minutes · Première équipe
+        mono_sample: "26 nov. · ⌘K · #recherche"
+      shape:
+        radii: Rayons
+        depth: Profondeur
+        radius_sm: Contrôles
+        radius_md: Cartes
+        radius_lg: Page, dialogues
+        elevation_1: Surface au repos
+        elevation_2: Soulèvement au survol
+        shadow_3: Dialogues, menus
+      motion:
+        help: Appuyez, puis observez chaque courbe. Tout se pose en moins d'une demi-seconde et respecte la réduction des animations.
+        replay: Rejouer
+        names:
+          press: Appui — instantané
+          snappy: Relâchement — ressort vif
+          smooth: Dialogue — ressort doux
+          pop: Succès — ressort rebond
+          enter: Entrée — ease out
+          reveal: Révélation — ease out expo
+      components:
+        buttons: Boutons
+        primary: Nouvelle note
+        secondary: Importer
+        disabled: Enregistrement…
+        fields: Champs
+        field_label: E-mail professionnel
+        field_placeholder: nom@entreprise.fr
+        field_hint: Appuyez sur Entrée pour vérifier l'adresse.
+        field_error: Saisissez une adresse e-mail valide.
+        field_ok: Parfait.
+        cards: Cartes
+        card_title: Sources
+        card_text: 12 documents indexés
+        card_title_2: Notes
+        card_text_2: 14 notes dans 3 dossiers
+        panel: Panneau
+        panel_title: Consommation de tokens
+        panel_text: 30 derniers jours, tous vos comptes.
+        overlays: Dialogue et notification
+        open_dialog: Ouvrir un dialogue
+        show_toast: Enregistrer
+        dialog_title: Mettre cette note à la corbeille ?
+        dialog_text: Elle reste récupérable 30 jours dans la corbeille de l'équipe.
+        dialog_cancel: Annuler
+        dialog_confirm: Mettre à la corbeille
+        toast_saved: Note enregistrée
+      signature:
+        thinking: Nosia réfléchit
+        thinking_help: Pendant qu'une réponse se prépare, une orbite vert Signal tourne lentement autour du champ. Avec la réduction des animations, un bord vert fixe la remplace.
+        composer_placeholder: Posez une question sur vos sources…
+        ask: Demander
+        thinking_status: Nosia parcourt 3 notes et 12 sources…
+        answer_ready: Réponse prête · 3 notes citées

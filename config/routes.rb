@@ -163,6 +163,11 @@ Rails.application.routes.draw do
     root to: "dashboards#show", as: :user_root
   end
 
+  # Living style guide of the design system: local development and tests only.
+  if Rails.env.local?
+    resource :design, only: :show, controller: "design_system"
+  end
+
   root "static#index"
 
   # Admin routes

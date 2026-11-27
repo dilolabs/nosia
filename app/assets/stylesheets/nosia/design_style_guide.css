@@ -1,0 +1,75 @@
+/* Layout of the local /design style guide only (app/views/design_system). */
+.ds-guide { max-inline-size: 72rem; margin-inline: auto; padding-block-end: 4rem; }
+.ds-guide-head { padding-block: .5rem 1.5rem; border-block-end: 1px solid var(--ds-hairline); }
+.ds-eyebrow { margin: 0; font: 400 .6875rem/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-neutral-500); }
+.dark .ds-eyebrow { color: var(--color-neutral-400); }
+.ds-guide-title { margin: .5rem 0 .5rem; font-size: clamp(2rem, 1.5rem + 2vw, 3rem); line-height: 1.05; }
+.ds-lede, .ds-help { max-inline-size: 60ch; margin: 0; color: var(--color-neutral-600); }
+.dark :is(.ds-lede, .ds-help) { color: var(--color-neutral-300); }
+.ds-toc { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin-block-start: 1.25rem; }
+.ds-toc a { padding: .375rem .75rem; border-radius: 999px; background: var(--color-neutral-100); color: inherit; font-size: .8125rem; text-decoration: none;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard); }
+.ds-toc a:hover { background: var(--color-neutral-200); }
+.dark .ds-toc a { background: var(--color-neutral-700); }
+
+.ds-section { padding-block: 2.5rem 1rem; border-block-end: 1px solid var(--ds-hairline); scroll-margin-block-start: 1rem; }
+.ds-section > h2 { margin: 0 0 .5rem; font-size: 1.5rem; }
+.ds-subtitle { margin: 1.5rem 0 .75rem; font-size: .875rem; font-weight: 600; }
+.ds-grid-2 { display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.ds-inline { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+code { font-family: var(--font-mono); font-size: .75rem; }
+
+.ds-swatches { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); padding: 0; margin: 0; }
+.ds-swatch { display: grid; gap: .25rem; padding: .625rem; border: 1px solid var(--ds-hairline); border-radius: var(--ds-radius-md); background: var(--color-white); font-size: .8125rem; }
+.dark .ds-swatch { background: var(--color-neutral-800); }
+.ds-swatch-chip { block-size: 3.5rem; margin-block-end: .375rem; border-radius: var(--ds-radius-sm); background: var(--swatch); box-shadow: inset 0 0 0 1px var(--ds-hairline); }
+.ds-swatch-values { display: flex; flex-wrap: wrap; gap: .25rem .75rem; color: var(--color-neutral-500); }
+
+.ds-type { display: grid; gap: 1.5rem; margin-block-start: 1rem; }
+.ds-type-row { display: grid; gap: .5rem; padding-block-end: 1.5rem; border-block-end: 1px dashed var(--ds-hairline); }
+.ds-type-display { margin: 0; font: 700 clamp(2rem, 1.4rem + 2.4vw, 3.25rem)/1.05 var(--font-display); letter-spacing: -0.03em; text-wrap: balance; }
+.ds-type-heading { margin: 0; font: 700 1.375rem/1.2 var(--font-display); letter-spacing: -0.02em; }
+.ds-type-body { margin: 0; max-inline-size: 62ch; font-size: 1rem; line-height: 1.6; }
+.ds-type-small { margin: 0; font-size: .8125rem; color: var(--color-neutral-500); }
+.ds-type-mono { margin: 0; font: 400 .8125rem/1.4 var(--font-mono); }
+
+.ds-tiles { display: grid; gap: .75rem; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; margin: 0; }
+.ds-tile { display: grid; align-content: end; gap: .25rem; min-block-size: 7rem; padding: .75rem; background: var(--color-white); font-size: .8125rem; }
+.dark .ds-tile { background: var(--color-neutral-800); }
+.ds-tile-radius { border: 1px solid var(--color-neutral-300); border-radius: var(--tile-radius); }
+.ds-tile-depth { border-radius: var(--ds-radius-md); box-shadow: var(--tile-shadow); }
+
+.ds-motions { display: grid; gap: .75rem; padding: 0; margin: 1rem 0 0; }
+.ds-motion { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 14rem) auto; gap: 1rem; align-items: center; padding: .75rem; border: 1px solid var(--ds-hairline); border-radius: var(--ds-radius-md); }
+.ds-motion-track { position: relative; container-type: inline-size; block-size: 2rem; border-radius: 999px; background: var(--color-neutral-100); }
+.dark .ds-motion-track { background: var(--color-neutral-700); }
+.ds-motion-dot { position: absolute; inset-block-start: .25rem; inset-inline-start: .25rem; inline-size: 1.5rem; block-size: 1.5rem; border-radius: 999px; background: var(--color-green-700); }
+.dark .ds-motion-dot { background: var(--color-green-300); }
+.ds-motion.is-playing .ds-motion-dot { animation: ds-motion-run calc(var(--motion-duration) * 2) var(--motion-curve) both; }
+@keyframes ds-motion-run { from { transform: translateX(0) scale(.6); } to { transform: translateX(calc(100cqi - 2rem)) scale(1); } }
+.ds-motion-meta { display: grid; gap: .125rem; font-size: .8125rem; }
+@media (max-width: 40rem) { .ds-motion { grid-template-columns: 1fr auto; } .ds-motion-track { grid-column: 1 / -1; } .ds-tiles { grid-template-columns: 1fr; } }
+
+.ds-field { display: grid; gap: .375rem; max-inline-size: 24rem; }
+.ds-field label { font-size: .8125rem; font-weight: 500; }
+.ds-hint { margin: 0; font-size: .75rem; color: var(--color-neutral-500); }
+.ds-hint.is-error { color: var(--color-red-700); }
+.dark .ds-hint.is-error { color: var(--color-red-300); }
+
+.ds-cards { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ds-cards .n-settings-card { display: grid; gap: .25rem; }
+.ds-cards .n-settings-card span { font-size: .8125rem; color: var(--color-neutral-500); }
+.ds-card-icon { inline-size: 1.25rem; block-size: 1.25rem; margin-block-end: .5rem; color: var(--color-green-700); }
+.dark .ds-card-icon { color: var(--color-green-300); }
+
+.ds-dialog h2 { margin: 0; font-size: 1.25rem; }
+.ds-dialog p { margin: .5rem 0 1.25rem; color: var(--color-neutral-600); }
+.dark .ds-dialog p { color: var(--color-neutral-300); }
+.ds-dialog-actions { justify-content: flex-end; }
+
+.ds-composer { display: grid; gap: .5rem; max-inline-size: 44rem; padding: 1rem; border: 1px solid var(--ds-hairline); border-radius: var(--ds-radius-md); background: var(--color-white); box-shadow: var(--ds-elevation-1); }
+.dark .ds-composer { background: var(--color-neutral-800); }
+.ds-composer textarea { inline-size: 100%; border: 0; background: transparent; color: inherit; resize: none; font-size: 1rem; }
+.ds-composer textarea:focus { outline: none; }
+.ds-composer-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.ds-thinking-status { margin: 0; font: 400 .75rem/1.4 var(--font-mono); color: var(--color-neutral-500); }
