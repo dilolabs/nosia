@@ -29,6 +29,7 @@ export default class extends Clipboard {
 
     const generation = this.generation
     this.buttonTarget.setAttribute("aria-disabled", "true")
+    this.buttonTarget.dataset.copied = "false"
     this.buttonTarget.textContent = this.copyingValue
     this.statusTarget.textContent = ""
     let message
@@ -45,6 +46,8 @@ export default class extends Clipboard {
         this.statusTarget.textContent = message
         this.buttonTarget.innerHTML = this.originalContent
         this.buttonTarget.setAttribute("aria-disabled", "false")
+        // .ds-copy shows a drawn check while data-copied is "true".
+        this.buttonTarget.dataset.copied = String(message === this.successContentValue)
       }
     }
   }

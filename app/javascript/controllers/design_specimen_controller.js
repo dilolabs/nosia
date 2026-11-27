@@ -62,6 +62,20 @@ export default class extends Controller {
     }, 2400)
   }
 
+  // Restarts a chart's draw-in animation by replacing the SVG with a fresh copy.
+  redraw(event) {
+    const chart = event.currentTarget.parentElement.querySelector("svg")
+    chart.replaceWith(chart.cloneNode(true))
+  }
+
+  // Shows the copied state of a copy button for a moment (the real copy is token-reveal's job).
+  copy(event) {
+    const button = event.currentTarget
+    button.dataset.copied = "true"
+    clearTimeout(button.copiedTimer)
+    button.copiedTimer = setTimeout(() => { button.dataset.copied = "false" }, 1600)
+  }
+
   disconnect() {
     clearTimeout(this.thinkingTimer)
   }

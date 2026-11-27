@@ -4,7 +4,7 @@ require_relative "../support/chat_account_fixtures"
 class DesignSystemControllerTest < ActionDispatch::IntegrationTest
   include ChatAccountFixtures
 
-  SECTIONS = %w[colours typography shape icons motion layout frame buttons forms navigation badges data feedback popups editorial chat density signature errors emails].freeze
+  SECTIONS = %w[colours typography shape icons motion layout frame buttons forms navigation badges data charts files secrets trees feedback popups editorial chat density signature auth errors emails].freeze
 
   setup do
     sign_in_picker_user(users(:picker_owner))
@@ -75,6 +75,21 @@ class DesignSystemControllerTest < ActionDispatch::IntegrationTest
     assert_select "#design-frame .ds-frame .ds-rail-item[aria-current=page]", 1
     assert_select "#design-frame .ds-canvas", 1
     assert_select "#design-frame .ds-nav-panel .ds-navlist", 1
+  end
+
+  test "content sections show charts, file drop, secrets, trees and sign-in" do
+    assert_select "#design-charts svg.ds-sparkline[role=img] polyline[pathLength='1']", 1
+    assert_select "#design-charts .ds-bar .ds-bar-fill[style*='--value']", 3
+    assert_select "#design-files .ds-dropzone[data-dragging=false] input[type=file]", 1
+    assert_select "#design-files .ds-dropzone[data-dragging=true]", 1
+    assert_select "#design-files .ds-upload .ds-progress[role=progressbar]", 1
+    assert_select "#design-secrets .ds-secret input.ds-secret-value[readonly]", 1
+    assert_select "#design-secrets .ds-copy .ds-copy-done svg", 2
+    assert_select "#design-secrets .ds-code pre code", 1
+    assert_select "#design-trees .ds-tree[role=tree] .ds-tree-toggle[aria-expanded]", 2
+    assert_select "#design-trees .ds-tree-item[aria-current=page]", 1
+    assert_select "#design-trees .ds-icon-choice[aria-pressed=true]", 1
+    assert_select "#design-auth .ds-auth-card .ds-btn-primary", 1
   end
 
   test "the conversation section shows every chat component and state" do

@@ -113,6 +113,11 @@ fr:
         components: Composants
         pages: Pages
       more_sections:
+        charts: "Graphiques"
+        files: "Dépôt de fichiers"
+        secrets: "Secrets et code"
+        trees: "Arborescences et sélecteurs"
+        auth: "Connexion"
         layout: "Structure"
         frame: "Cadre de l’application"
         chat: Conversation
@@ -359,6 +364,40 @@ fr:
         canvas: "Canevas"
         canvas_help: "Chaque page repose sur cette surface papier."
         panel: "Historique"
+      charts:
+        help: "Les courbes de consommation se dessinent une fois ; les barres de répartition grandissent depuis la gauche. Chaque graphique a ses chiffres dans un tableau ou une liste à côté."
+        trend: "Tokens par jour"
+        trend_window: "30 derniers jours"
+        breakdown: "Tokens par modèle"
+      files:
+        help: "Une zone de dépôt en pointillés qui devient pleine quand un fichier la survole, et la liste des envois avec leur progression."
+        drop: "Déposez des PDF ici ou parcourez"
+        drop_now: "Relâchez pour ajouter les fichiers"
+        percent: "%{value} %"
+        done: "Indexé"
+      secrets:
+        help: "Un secret s’affiche une seule fois, en lecture seule, avec un bouton copier qui confirme par une coche qui se dessine. Le code et le JSON sont dans un bloc sombre avec le même bouton."
+        sample: "nosia_sk_live_7f3a…c91e"
+        code_label: "capabilities.json"
+        code: "{\n  \"tools\": [\"search_sources\", \"read_note\"],\n  \"resources\": 12\n}"
+      trees:
+        help: "Arborescences de dossiers (Notes) avec dépliage et compteurs, et la grille pour choisir l’icône d’une note."
+        folders: "Dossiers"
+        clients: "Clients"
+        archive: "Archives"
+        collapse: "Replier"
+        expand: "Déplier"
+        icons: "Icônes de note"
+        icon: "Icône %{number}"
+      auth:
+        help: "Connexion et premier lancement : une seule carte calme sur le fond sauge, la marque, une action principale."
+        brand: "Nosia"
+        title: "Se connecter à Nosia"
+        lede: "Vos sources, vos notes, votre assistant privé."
+        email: "Adresse e-mail"
+        password: "Mot de passe"
+        submit: "Se connecter"
+        footnote: "Mot de passe oublié ? Demandez à votre administrateur."
       editorial:
         help: Les réponses du chat, les aperçus de notes et les pages d'aide utilisent .ds-prose ; les citations renvoient à leurs sources.
         heading: Ce qui change dans le contrat 2026

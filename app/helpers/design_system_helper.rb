@@ -26,6 +26,8 @@ module DesignSystemHelper
   ].freeze
 
   RADII = %w[--ds-radius-sm --ds-radius-md --ds-radius-lg].freeze
+  # Note icons offered by the icon picker specimen (user content, not interface icons).
+  ICON_CHOICES = %w[📝 📁 💡 📌 ✅ 📊 🗂️ 🧭].freeze
   DEPTHS = %w[--ds-elevation-1 --ds-elevation-2 --ds-shadow-3].freeze
 
   def design_swatch_style(swatch)

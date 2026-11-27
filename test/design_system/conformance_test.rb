@@ -72,7 +72,7 @@ class DesignSystemConformanceTest < ActiveSupport::TestCase
   end
 
   test "the design system handles prefers-reduced-motion" do
-    %w[design_system.css design_system_components.css design_system_library.css design_system_chat.css design_system_layout.css].each do |file|
+    %w[design_system.css design_system_components.css design_system_library.css design_system_chat.css design_system_layout.css design_system_content.css].each do |file|
       assert_match(/prefers-reduced-motion:\s*reduce/, Rails.root.join("app/assets/stylesheets/nosia", file).read, "#{file} needs a reduced-motion block")
     end
   end

@@ -1,0 +1,120 @@
+/* Nosia design system — content components: charts, file drop, secrets and code, trees and pickers, sign-in.
+   Only tokens are used. Specimens: /design#design-charts, #design-files, #design-secrets, #design-trees, #design-auth. */
+
+/* 25. Charts ---------------------------------------------------------------------------------- */
+/* Sparkline: an <svg class="ds-sparkline"> with a polyline (pathLength="1") that draws itself once. */
+.ds-sparkline { display: block; inline-size: 100%; block-size: 7rem; overflow: visible; color: var(--ds-accent); }
+.ds-sparkline :is(polyline, path) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ds-draw var(--ds-duration-slower) var(--ds-ease-out-expo) forwards; }
+.ds-sparkline-compact { block-size: 3rem; }
+.ds-sparkline-area { fill: color-mix(in oklab, currentColor 12%, transparent); stroke: none; }
+.ds-sparkline .ds-sparkline-area { stroke-dasharray: none; stroke-dashoffset: 0; animation: ds-fade-in var(--ds-duration-slower) var(--ds-ease-out) both; }
+@keyframes ds-fade-in { from { opacity: 0; } }
+/* Bar: a track and a fill sized by --value (a percentage set from the server: style="--value: 42%"). */
+.ds-bar { block-size: .5rem; overflow: hidden; border-radius: 999px; background: var(--ds-surface-sunken); }
+.ds-bar-fill { inline-size: var(--value, 0%); block-size: 100%; border-radius: inherit; background: var(--ds-accent); transform-origin: left center; animation: ds-bar-grow var(--ds-duration-slow) var(--ds-ease-out-expo) both; }
+@keyframes ds-bar-grow { from { transform: scaleX(0); } }
+.ds-bar-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-block-end: .375rem; font-size: .875rem; }
+.ds-bar-row > :last-child { color: var(--ds-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 26. File drop -------------------------------------------------------------------------------- */
+.ds-dropzone {
+  display: grid; justify-items: center; gap: .5rem; padding: 2rem 1.5rem; border: 1.5px dashed var(--ds-control); border-radius: var(--ds-radius-md);
+  background: var(--ds-surface); color: var(--ds-text); text-align: center;
+  transition: border-color var(--ds-duration-fast) var(--ds-ease-standard), background-color var(--ds-duration-fast) var(--ds-ease-standard), transform var(--ds-duration-spring-snappy) var(--ds-spring-snappy);
+}
+.ds-dropzone-icon { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 999px; background: color-mix(in oklab, var(--ds-accent) 12%, transparent); color: var(--ds-accent); }
+.ds-dropzone-icon svg { inline-size: 1.25rem; block-size: 1.25rem; }
+.ds-dropzone-title { margin: 0; font-weight: 600; }
+.ds-dropzone-hint { margin: 0; color: var(--ds-text-muted); font-size: .8125rem; }
+.ds-dropzone:is(:hover, :focus-within) { border-color: var(--ds-accent); }
+/* data-dragging="true" while a file is over it (set by the drop controller). */
+.ds-dropzone[data-dragging="true"], .ds-dropzone[data-active="true"] { border-style: solid; border-color: var(--ds-accent); background: color-mix(in oklab, var(--ds-accent) 7%, var(--ds-surface)); transform: scale(1.01); }
+.ds-drop-overlay {
+  position: fixed; inset: .75rem; z-index: 70; display: grid; place-items: center; border: 2px dashed var(--ds-accent); border-radius: var(--ds-radius-lg);
+  background: color-mix(in oklab, var(--ds-surface) 88%, transparent); backdrop-filter: blur(2px); color: var(--ds-accent); font-weight: 600; pointer-events: none;
+  animation: ds-fade-in var(--ds-duration-base) var(--ds-ease-out);
+}
+.ds-uploads { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+/* The drop controller hides the list with Tailwind's .hidden; keep that working. */
+.ds-uploads:is(.hidden, :empty) { display: none; }
+.ds-upload { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; padding: .625rem .75rem; border-radius: var(--ds-radius-sm); background: var(--ds-surface-sunken); color: var(--ds-text); font-size: .875rem; }
+.ds-upload-plain { padding: .375rem .5rem; background: none; }
+.ds-upload-error { background: var(--color-red-50); color: var(--color-red-900); }
+.dark .ds-upload-error { background: var(--color-red-950); color: var(--color-red-100); }
+.ds-upload > svg { inline-size: 1.125rem; block-size: 1.125rem; flex: none; color: var(--ds-text-muted); }
+.ds-upload-name { flex: 1; min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ds-upload-state { color: var(--ds-text-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.ds-upload .ds-progress { flex-basis: 100%; }
+/* Status mark: pending ring, live spinner (Signal), drawn check, cross. */
+.ds-upload-mark { position: relative; flex: none; inline-size: 1rem; block-size: 1rem; border: 2px solid var(--ds-line); border-radius: 999px; }
+[data-upload-status="uploading"] > .ds-upload-mark { border-color: var(--color-signal); border-inline-end-color: transparent; animation: ds-spin var(--ds-duration-spin) var(--ds-ease-linear) infinite; }
+[data-upload-status="success"] > .ds-upload-mark { border-color: var(--ds-accent); background: var(--ds-accent); animation: ds-pop var(--ds-duration-spring-pop) var(--ds-spring-pop); }
+[data-upload-status="success"] > .ds-upload-mark::after { content: ""; position: absolute; inset-block-start: 1px; inset-inline-start: 3.5px; inline-size: 4px; block-size: 7px; border: solid var(--ds-on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+[data-upload-status="error"] > .ds-upload-mark { border-color: var(--color-red-700); background: var(--color-red-700); }
+[data-upload-status="error"] > .ds-upload-mark::before, [data-upload-status="error"] > .ds-upload-mark::after { content: ""; position: absolute; inset-block-start: 5px; inset-inline-start: 1px; inline-size: 10px; block-size: 2px; background: var(--color-white); transform: rotate(45deg); }
+[data-upload-status="error"] > .ds-upload-mark::after { transform: rotate(-45deg); }
+.ds-upload-remove { display: grid; place-items: center; flex: none; inline-size: 1.75rem; block-size: 1.75rem; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--ds-text-muted); cursor: pointer; transition: background-color var(--ds-duration-fast) var(--ds-ease-standard), color var(--ds-duration-fast) var(--ds-ease-standard); }
+.ds-upload-remove:hover { background: var(--ds-line); color: var(--ds-text); }
+.ds-upload-remove svg { inline-size: .75rem; block-size: .75rem; }
+
+/* 27. Secrets and code ------------------------------------------------------------------------- */
+.ds-secret { display: flex; align-items: stretch; gap: .5rem; min-inline-size: 0; }
+.ds-secret-value {
+  flex: 1; min-inline-size: 0; min-block-size: 2.75rem; padding: 0 .75rem; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface-sunken); color: var(--ds-text); font: .8125rem/1 var(--font-mono); text-overflow: ellipsis;
+}
+.ds-secret-value:focus { outline: 2px solid var(--ds-accent); outline-offset: 1px; }
+/* Copy button: shows a drawn check for a moment once data-copied="true". */
+.ds-copy .ds-copy-done { display: none; }
+.ds-copy[data-copied="true"] .ds-copy-idle { display: none; }
+.ds-copy[data-copied="true"] .ds-copy-done { display: inline-flex; color: var(--ds-accent); }
+.ds-copy[data-copied="true"] .ds-copy-done path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ds-draw var(--ds-duration-slow) var(--ds-ease-out) forwards; }
+.ds-code { min-inline-size: 0; overflow: hidden; border-radius: var(--ds-radius-md); background: var(--color-neutral-900); color: var(--color-neutral-50); }
+.dark .ds-code { border: 1px solid var(--ds-line); background: var(--color-neutral-950); }
+.ds-code-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .25rem .25rem .25rem 1rem; border-block-end: 1px solid color-mix(in oklab, var(--color-neutral-50) 12%, transparent); font: 500 .75rem/1.4 var(--font-mono); color: color-mix(in oklab, var(--color-neutral-50) 70%, transparent); }
+.ds-code-header .ds-btn { color: inherit; }
+.ds-code pre { margin: 0; max-block-size: 24rem; overflow: auto; padding: 1rem; font: .8125rem/1.6 var(--font-mono); white-space: pre; }
+
+/* 28. Trees and pickers ------------------------------------------------------------------------ */
+.ds-tree, .ds-tree ul { margin: 0; padding: 0; list-style: none; }
+.ds-tree ul { margin-inline-start: .875rem; padding-inline-start: .5rem; border-inline-start: 1px solid var(--ds-line); }
+.ds-tree-item {
+  display: flex; align-items: center; gap: .375rem; min-block-size: 2.25rem; padding: 0 .5rem; border-radius: 6px;
+  color: var(--ds-text); font-size: .875rem; text-decoration: none; transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+.ds-tree-item:hover { background: var(--ds-surface-sunken); }
+.ds-tree-item[aria-current="page"] { background: var(--ds-surface-sunken); color: var(--ds-accent); font-weight: 600; }
+.ds-tree-item svg { inline-size: 1rem; block-size: 1rem; flex: none; color: var(--ds-text-muted); }
+.ds-tree-toggle { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ds-text-muted); cursor: pointer; }
+.ds-tree-toggle svg { transition: transform var(--ds-duration-base) var(--ds-ease-out); }
+.ds-tree-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+.ds-tree-count { margin-inline-start: auto; color: var(--ds-text-muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.ds-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr)); gap: .25rem; margin: 0; padding: 0; list-style: none; }
+.ds-icon-choice {
+  display: grid; place-items: center; inline-size: 100%; aspect-ratio: 1; border: 0; border-radius: var(--ds-radius-sm); background: none; color: var(--ds-text);
+  font-size: 1.25rem; cursor: pointer; transition: background-color var(--ds-duration-fast) var(--ds-ease-standard), transform var(--ds-duration-spring-pop) var(--ds-spring-pop);
+}
+.ds-icon-choice:hover { background: var(--ds-surface-sunken); }
+.ds-icon-choice:active { transform: scale(.9); transition-duration: var(--ds-duration-instant); }
+.ds-icon-choice[aria-pressed="true"] { background: color-mix(in oklab, var(--ds-accent) 14%, transparent); box-shadow: inset 0 0 0 1.5px var(--ds-accent); }
+.ds-icon-choice:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 1px; }
+
+/* 29. Sign-in and first run: a calm centred page --------------------------------------------- */
+.ds-auth { display: grid; place-items: center; min-block-size: 100dvh; padding: 2rem 1rem; background: var(--ds-frame); color: var(--ds-text); }
+.ds-auth-card { inline-size: min(26rem, 100%); padding: 2rem; border: 1px solid var(--ds-hairline); border-radius: var(--ds-radius-lg); background: var(--ds-surface); box-shadow: var(--ds-shadow-2); animation: ds-auth-in var(--ds-duration-spring-smooth) var(--ds-spring-smooth) both; }
+@keyframes ds-auth-in { from { opacity: 0; transform: translateY(12px); } }
+.ds-auth-brand { display: flex; align-items: center; gap: .625rem; margin-block-end: 1.5rem; font: 700 1.125rem/1 var(--font-display); letter-spacing: -.02em; }
+.ds-auth-brand img { inline-size: 2rem; block-size: 2rem; }
+.ds-auth-title { margin: 0 0 .375rem; font: 700 1.625rem/1.2 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
+.ds-auth-lede { margin: 0 0 1.5rem; color: var(--ds-text-muted); font-size: .9375rem; line-height: 1.6; }
+.ds-auth-card form { display: grid; gap: 1rem; }
+.ds-auth-footnote { margin: 1.25rem 0 0; color: var(--ds-text-muted); font-size: .8125rem; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-sparkline :is(polyline, path) { animation: none; stroke-dashoffset: 0; }
+  :is(.ds-sparkline-area, .ds-bar-fill, .ds-drop-overlay, .ds-auth-card) { animation: none; }
+  .ds-copy[data-copied="true"] .ds-copy-done path { animation: none; stroke-dashoffset: 0; }
+  :is(.ds-dropzone, .ds-tree-item, .ds-tree-toggle svg, .ds-icon-choice, .ds-upload-remove) { transition: none; }
+  :is([data-upload-status="uploading"], [data-upload-status="success"]) > .ds-upload-mark { animation: none; }
+  :is(.ds-dropzone[data-dragging="true"], .ds-icon-choice:active) { transform: none; }
+}

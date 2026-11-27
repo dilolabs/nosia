@@ -1,13 +1,12 @@
-<section class="mx-auto max-w-screen-2xl p-4 isolate">
-  <div class="flex flex-col space-y-8 mx-auto max-w-2xl">
-    <p class="text-center text-neutral-500 font-medium tracking-wide uppercase">BETA</p>
-    <p class="mt-2 text-center text-4xl md:text-6xl font-bold tracking-tight">
-    Nosia
-    </p>
+<section class="ds-auth">
+  <div class="ds-auth-card">
+    <p class="ds-auth-brand"><%= image_tag "nosia-logo.png", alt: "" %><%= t("nosia.auth.brand") %> <span class="ds-badge"><%= t("nosia.auth.beta") %></span></p>
+    <h1 class="ds-auth-title"><%= t("nosia.auth.sign_in_title") %></h1>
+    <p class="ds-auth-lede"><%= t("nosia.auth.sign_in_lede") %></p>
     <% unless Current.user %>
       <%= render "sessions/form", user: User.new %>
       <% if registrations_allowed? %>
-        <p class="text-center text-neutral-500 font-medium tracking-wide uppercase"><%= t("nosia.auth.or_sign_up") %></p>
+        <p class="ds-auth-footnote"><%= t("nosia.auth.or_sign_up") %></p>
         <%= render "users/form", user: User.new %>
       <% end %>
     <% end %>

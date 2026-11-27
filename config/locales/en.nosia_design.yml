@@ -113,6 +113,11 @@ en:
         components: Components
         pages: Pages
       more_sections:
+        charts: "Charts"
+        files: "File drop"
+        secrets: "Secrets and code"
+        trees: "Trees and pickers"
+        auth: "Sign-in"
         layout: "Structure"
         frame: "App frame"
         chat: Conversation
@@ -359,6 +364,40 @@ en:
         canvas: "Canvas"
         canvas_help: "Every page sits on this paper surface."
         panel: "History"
+      charts:
+        help: "Usage curves draw themselves once; breakdown bars grow from the left. Every chart has its numbers in a table or a list next to it."
+        trend: "Tokens per day"
+        trend_window: "Last 30 days"
+        breakdown: "Tokens by model"
+      files:
+        help: "A dashed drop zone that turns solid when a file is over it, and the list of uploads with their progress."
+        drop: "Drop PDFs here or browse"
+        drop_now: "Release to add the files"
+        percent: "%{value} %"
+        done: "Indexed"
+      secrets:
+        help: "A secret is shown once, read-only, with a copy button that confirms with a drawn check. Code and JSON sit in a dark block with the same copy button."
+        sample: "nosia_sk_live_7f3a…c91e"
+        code_label: "capabilities.json"
+        code: "{\n  \"tools\": [\"search_sources\", \"read_note\"],\n  \"resources\": 12\n}"
+      trees:
+        help: "Folder trees (Notes) with toggles and counts, and the grid used to pick a note icon."
+        folders: "Folders"
+        clients: "Clients"
+        archive: "Archive"
+        collapse: "Collapse"
+        expand: "Expand"
+        icons: "Note icons"
+        icon: "Icon %{number}"
+      auth:
+        help: "Sign-in and first run: one calm card on the sage frame, the brand, one primary action."
+        brand: "Nosia"
+        title: "Sign in to Nosia"
+        lede: "Your sources, your notes, your private assistant."
+        email: "E-mail address"
+        password: "Password"
+        submit: "Sign in"
+        footnote: "Forgot your password? Ask your administrator."
       editorial:
         help: Chat answers, note previews and help pages use .ds-prose; citations link to their sources.
         heading: What changed in the 2026 contract

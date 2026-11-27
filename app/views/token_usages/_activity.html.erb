@@ -12,10 +12,10 @@
   <% if daily_totals.values.all?(&:zero?) %>
     <p class="n-workspace-help" data-usage-no-recent><%= t("nosia.usage_workspace.no_recent") %></p>
   <% end %>
-  <svg viewBox="0 0 300 40" class="n-usage-chart" preserveAspectRatio="none" role="img" aria-labelledby="usage-trend-title usage-trend-description">
+  <svg viewBox="0 0 300 40" class="n-usage-chart ds-sparkline" preserveAspectRatio="none" role="img" aria-labelledby="usage-trend-title usage-trend-description">
     <title id="usage-trend-title"><%= t("nosia.usage_workspace.trend_title") %></title>
     <desc id="usage-trend-description"><%= t("nosia.dashboard.trend_description") %></desc>
-    <polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="<%= usage_trend_points(daily_totals) %>"></polyline>
+    <polyline pathLength="1" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="<%= usage_trend_points(daily_totals) %>"></polyline>
     <% if daily_totals.one? %>
       <circle cx="0" cy="<%= usage_trend_points(daily_totals).split(',').last %>" r="2" fill="currentColor"></circle>
     <% end %>

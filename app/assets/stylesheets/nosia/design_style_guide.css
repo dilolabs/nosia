@@ -131,3 +131,9 @@ code { font-family: var(--font-mono); font-size: .75rem; }
 .ds-frame-canvas { min-block-size: 12rem; padding: 1.25rem; }
 .ds-frame-panel { align-self: start; padding: .75rem; }
 @media (max-width: 47.99rem) { .ds-frame-specimen { grid-template-columns: auto minmax(0, 1fr); } .ds-frame-panel { grid-column: 1 / -1; } }
+
+/* Content specimens (charts, files, secrets, sign-in). */
+.ds-chart-bars > li { padding-block: .5rem; }
+.ds-guide-uploads { max-inline-size: 32rem; margin-block-start: 1rem; }
+.ds-guide-code { margin-block-start: 1rem; }
+.ds-guide-auth { min-block-size: auto; border-radius: var(--ds-radius-lg); }
