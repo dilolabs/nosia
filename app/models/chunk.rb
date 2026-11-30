@@ -21,18 +21,26 @@ class Chunk < ApplicationRecord
     content
   end
 
+  # Positions are integers stored in JSON; compare them as numbers so 10 follows 9.
+  POSITION = Arel.sql("(chunks.metadata ->> 'position')::int")
+
   def next_chunks(limit = 2)
-    return [] unless metadata.dig("position").is_a?(Integer)
-    chunkable.chunks.where("metadata ->> 'position' > ?", metadata["position"].to_s)
-      .order(Arel.sql("(metadata ->> 'position')::int ASC"))
-      .limit(limit)
+    return [] unless position
+    siblings.where("#{POSITION} > ?", position).order(POSITION).limit(limit).to_a
   end
 
+  # The closest passages before this one, in reading order.
   def previous_chunks(limit = 2)
-    return [] unless metadata.dig("position").is_a?(Integer)
-    chunkable.chunks.where("metadata ->> 'position' < ?", metadata["position"].to_s)
-      .order(Arel.sql("(metadata ->> 'position')::int ASC"))
-      .limit(limit)
+    return [] unless position
+    siblings.where("#{POSITION} < ?", position).order(POSITION.desc).limit(limit).to_a.reverse
+  end
+
+  def position
+    metadata["position"] if metadata["position"].is_a?(Integer)
+  end
+
+  def passages_count
+    siblings.count
   end
 
   def source
@@ -43,16 +51,13 @@ class Chunk < ApplicationRecord
     chunkable_type == "Note"
   end
 
+  # Citations name their source; untitled sources fall back to the start of the passage.
   def title
-    case chunkable_type
-    when "Document"
-      chunkable.title
-    when "Website"
-      chunkable.title
-    when "Note"
-      chunkable&.display_title
-    else
-      context.first(42)
-    end
+    chunkable.try(:display_title).presence || context.to_s.first(42)
   end
+
+  private
+    def siblings
+      chunkable.chunks.where(account_id: account_id)
+    end
 end

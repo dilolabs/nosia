@@ -1,0 +1,22 @@
+en:
+  nosia:
+    chunks:
+      title: Cited excerpt
+      description: The passage Nosia used to answer, shown in its source.
+      conversation: Conversation
+      cited: Cited by Nosia
+      before: Just before
+      after: Just after
+      position: Passage %{position} of %{total}
+      position_short: "%{position} of %{total}"
+      passage_label: Passage
+      map: Located %{percent}% into the source
+      words:
+        one: "%{count} word"
+        other: "%{count} words"
+      copy: Copy excerpt
+      copied: Copied
+      source_title: Source
+      open_source: Open source
+      open_page: View original page
+      download: Download file

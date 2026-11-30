@@ -6,7 +6,7 @@ class ChatAccountCitationsTest < ActionDispatch::IntegrationTest
 
   setup { sign_in_picker_user }
 
-  test "document citations render the source PDF preview" do
+  test "document citations show the excerpt with its source and file links" do
     document = @second.documents.new(title: "Cited PDF")
     document.file.attach(io: StringIO.new("%PDF-1.4\n%%EOF"), filename: "cited.pdf", content_type: "application/pdf")
     document.save!
@@ -16,11 +16,43 @@ class ChatAccountCitationsTest < ActionDispatch::IntegrationTest
     get chunk_url(chunk), params: { chat_id: chats(:picker_second_chat).id }
 
     assert_response :success
-    assert_select "blockquote", text: /Document evidence/
-    assert_select "##{dom_id(document)} h2", text: "Cited PDF"
-    assert_select "##{dom_id(document)} iframe[src=?]", account_sources_document_file_path(@second, document)
-    assert_select "##{dom_id(document)} object", count: 0
-    assert_includes response.headers["Content-Security-Policy"], "object-src 'none'"
+    assert_select "[data-chunk-quote] blockquote", text: /Document evidence/
+    assert_select "#chunk-source-title", text: "Cited PDF"
+    assert_select "a[data-chunk-source-link][href=?]", account_sources_document_path(@second, document)
+    assert_select "a[download='cited.pdf'][href=?]", account_sources_document_file_path(@second, document)
+    assert_select "a[href=?]", chat_path(chats(:picker_second_chat))
+    assert_select "object, iframe", count: 0
+  end
+
+  test "an excerpt is shown between its nearest passages, ordered by number" do
+    document = @second.documents.new(title: "Long manual")
+    document.file.attach(io: StringIO.new("%PDF-1.4\n%%EOF"), filename: "manual.pdf", content_type: "application/pdf")
+    document.save!
+    width = Chunk.columns_hash.fetch("embedding").limit
+    rows = [ 1, 2, 9, 10, 11 ].map do |position|
+      { account_id: @second.id, chunkable_id: document.id, chunkable_type: "Document", content: "Passage #{position}",
+        embedding: [ 1.0 ] + Array.new(width - 1, 0.0), metadata: { position: position, relative_position: position * 9 },
+        created_at: Time.current, updated_at: Time.current }
+    end
+    Chunk.insert_all!(rows)
+    cited = @second.chunks.find_by!(content: "Passage 10")
+
+    get chunk_url(cited), params: { chat_id: chats(:picker_second_chat).id }
+
+    assert_response :success
+    assert_select "[data-chunk-context=before]", text: /Passage 9\b/
+    assert_select "[data-chunk-context=after]", text: /Passage 11/
+    assert_select "[data-chunk-position]", text: /10/
+    assert_select ".n-chunk-map[style*='--chunk-at: 90%']"
+  end
+
+  test "citations of a text source are named after the source, not its first words" do
+    width = Chunk.columns_hash.fetch("embedding").limit
+    text = texts(:picker_first_text)
+    chunk = insert_picker_chunk(@first, text, "Some long passage that starts the text body", [ 1.0 ] + Array.new(width - 1, 0.0))
+
+    assert_equal text.display_title, chunk.title
+    assert_not_equal "Some long passage that starts the text body".first(42), chunk.title
   end
 
   test "citation lookup uses an owned chat account and preserves the old default" do
