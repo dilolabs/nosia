@@ -33,7 +33,7 @@ module Sources
 
       respond_to do |format|
         if @document.persisted?
-          format.html { redirect_to source_response_path(@document), notice: t("nosia.sources.documents.created") }
+          format.html { redirect_to source_created_path(@document), notice: t("nosia.sources.documents.created") }
           format.json { render :show, status: :created, location: source_response_path(@document) }
         else
           format.html { render :new, status: :unprocessable_entity }

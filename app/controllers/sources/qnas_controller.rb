@@ -31,7 +31,7 @@ module Sources
       respond_to do |format|
         if @qna.save
           AddQnaJob.perform_later(@qna.id)
-          format.html { redirect_to source_response_path(@qna), notice: t("nosia.sources.qnas.created") }
+          format.html { redirect_to source_created_path(@qna), notice: t("nosia.sources.qnas.created") }
           format.json { render :show, status: :created, location: source_response_path(@qna) }
         else
           format.html { render :new, status: :unprocessable_entity }

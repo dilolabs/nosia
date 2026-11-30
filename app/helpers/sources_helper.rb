@@ -25,6 +25,14 @@ module SourcesHelper
     @scoped_source_account ? source_show_path(record) : polymorphic_path([ :sources, record ])
   end
 
+  # Where a new source lands: the list of the account it was filed under,
+  # where its indexing progress is visible alongside the other sources.
+  # @param record [Document, Text, Qna, Website] The created source
+  # @return [String]
+  def source_created_path(record)
+    account_sources_path(record.account_id)
+  end
+
   def source_edit_path(record)
     public_send("edit_account_sources_#{record.model_name.element}_path", record.account_id, record)
   end

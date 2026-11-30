@@ -19,14 +19,17 @@
     <time datetime="<%= row.created_at.iso8601 %>"><%= t("nosia.sources_workspace.added", time: t("nosia.time.ago", duration: time_ago_in_words(row.created_at))) %></time>
   </div>
   <div class="n-source-row-actions ds-row-actions">
-    <%= link_to t("nosia.actions.edit"), source_edit_path(record), class: "n-workspace-button ds-btn ds-btn-secondary", data: { source_edit: true } %>
+    <%= link_to source_edit_path(record), class: "ds-btn ds-btn-ghost ds-btn-icon", title: t("nosia.actions.edit"),
+          aria: { label: t("nosia.actions.edit") }, data: { source_edit: true } do %>
+      <%= icon("edit") %><span class="sr-only"><%= t("nosia.actions.edit") %></span>
+    <% end %>
     <% if record.failed? %>
       <%= button_to source_retry_path(record), method: :post, aria: { label: t("nosia.actions.retry") }, class: "n-workspace-button ds-btn ds-btn-secondary n-main-focus-tertiary", form: { data: { source_retry: true } } do %>
         <%= icon("refresh") %><%= t("nosia.actions.retry") %>
       <% end %>
     <% end %>
-    <%= link_to source_show_path(record), aria: { label: t("nosia.actions.delete") }, class: "n-workspace-button n-workspace-danger ds-btn ds-btn-ghost ds-btn-danger-text n-main-focus-danger", data: { turbo_method: :delete, turbo_confirm: source_delete_confirmation(record, account_name: account_name) } do %>
-      <%= icon("trash-bin") %><%= t("nosia.actions.delete") %>
+    <%= link_to source_show_path(record), title: t("nosia.actions.delete"), aria: { label: t("nosia.actions.delete"), haspopup: "dialog" }, class: "n-workspace-danger ds-btn ds-btn-ghost ds-btn-icon n-main-focus-danger", data: { turbo_method: :delete, turbo_confirm: source_delete_confirmation(record, account_name: account_name) } do %>
+      <%= icon("trash-bin") %><span class="sr-only"><%= t("nosia.actions.delete") %></span>
     <% end %>
   </div>
 </div>

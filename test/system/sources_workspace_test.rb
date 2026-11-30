@@ -73,7 +73,7 @@ class SourcesWorkspaceTest < ApplicationSystemTestCase
     assert_selector "#status option[value='all'][selected]"
 
     visit sources_path
-    assert_selector "[data-workspace-scope]", text: "Default account: #{@first.name}"
+    assert_selector "[data-workspace-scope]", text: "Account: #{@first.name}"
     assert_equal @first, @user.reload.first_account
   end
 
@@ -142,12 +142,12 @@ class SourcesWorkspaceTest < ApplicationSystemTestCase
     before_delete = source.attributes
     confirmation = /#{Regexp.escape(source.title)}.*#{Regexp.escape(@second.name)}/
     clear_enqueued_jobs
-    dismiss_confirm(confirmation) { within(row) { click_on "Delete" } }
+    source_confirmation(confirmation, confirm: false) { within(row) { click_on "Delete" } }
     assert_equal before_delete, source.reload.attributes
     assert_empty page.evaluate_script("window.sourceDeleteRequests")
     assert_no_enqueued_jobs
     assert_no_enqueued_jobs do
-      accept_confirm(confirmation) { within(row) { click_on "Delete" } }
+      source_confirmation(confirmation, confirm: true) { within(row) { click_on "Delete" } }
       assert_current_path account_sources_path(@second, type: "text")
       assert_no_selector row
       assert_selector "[data-source-results][data-total='0']"
@@ -168,12 +168,12 @@ class SourcesWorkspaceTest < ApplicationSystemTestCase
     observe_source_delete_requests(account_sources_text_path(@second, source))
     confirmation = /#{Regexp.escape(source.title)}.*#{Regexp.escape(@second.name)}/
 
-    dismiss_confirm(confirmation) { within(".n-workspace-actions") { click_on "Delete text" } }
+    source_confirmation(confirmation, confirm: false) { within(".n-workspace-actions") { click_on "Delete text" } }
     assert_equal before_delete, source.reload.attributes
     assert_empty page.evaluate_script("window.sourceDeleteRequests")
     assert_no_enqueued_jobs
     assert_no_enqueued_jobs do
-      accept_confirm(confirmation) { within(".n-workspace-actions") { click_on "Delete text" } }
+      source_confirmation(confirmation, confirm: true) { within(".n-workspace-actions") { click_on "Delete text" } }
       assert_current_path account_sources_path(@second, type: "text")
       assert_no_selector "[data-source-detail], [data-source-id='#{source.id}']"
       assert_selector "[data-source-results][data-total='0']"
@@ -623,12 +623,14 @@ class SourcesWorkspaceTest < ApplicationSystemTestCase
                 assert_operator find(".lexxy-editor__content").rect.height, :>=, 200
               end
               columns = page.evaluate_script("getComputedStyle(document.querySelector('.n-source-form-layout')).gridTemplateColumns").split.length
-              assert_equal width >= 1280 ? 2 : 1, columns
+              assert_equal 1, columns
+              assert_selector "[data-source-form-help] h2"
+              assert_selector "[data-source-form-help] p", count: 2
               find(".n-source-form input[type='submit']").send_keys(:null)
               page.execute_script("document.querySelector('.n-source-form input[type=submit]').focus()")
               assert_focused_source_visible
               measure_source_contrast([
-                [ ".n-workspace-help", "color", 4.5 ], [ ".n-workspace-primary", "color", 4.5 ],
+                [ ".n-workspace-help", "color", 4.5 ], [ ".n-source-form .ds-btn-primary", "color", 4.5 ],
                 [ ".n-source-form :focus", "outlineColor", 3 ]
               ])
             end
@@ -749,6 +751,16 @@ class SourcesWorkspaceTest < ApplicationSystemTestCase
       assert_no_selector "[data-header-details], .n-header-details", visible: :all
       assert_no_text(/translation missing|missing translation/i)
       assert page.evaluate_script("document.querySelector('main').scrollWidth <= document.querySelector('main').clientWidth + 1"), "Source workspace overflows horizontally"
+    end
+
+    def source_confirmation(message, confirm:)
+      yield
+      within("#source-delete-confirmation:modal") do
+        assert_text message
+        assert_selector "button[value=cancel]:focus"
+        find("button[value=#{confirm ? 'confirm' : 'cancel'}]").click
+      end
+      assert_no_selector "#source-delete-confirmation:modal"
     end
 
     def verify_row_keyboard(source)

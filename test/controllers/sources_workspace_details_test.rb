@@ -48,14 +48,15 @@ class SourcesWorkspaceDetailsTest < ActionDispatch::IntegrationTest
         assert_no_enqueued_jobs { get path }
         assert_response :success
         assert_select "[data-source-detail] h1", text: source.display_title
-        assert_select "[data-workspace-scope]", text: "Account: #{@second.name}"
+        # The member belongs to one account only, so the page does not name it.
+        assert_select "[data-workspace-scope]", count: 0
         assert_select "[data-source-detail] [data-source-type-label]", text: source.source_type_label
         status_key = source.pending? ? (type == "website" ? "crawling" : "processing") : source.index_status
         assert_select "[data-source-detail] [data-source-index-status='#{source.index_status}']",
           text: I18n.t("nosia.sources.status.#{status_key}")
         chunks_count = source.chunks.count
         chunks_value = source.pending? && chunks_count.zero? ? "—" : ActiveSupport::NumberHelper.number_to_delimited(chunks_count)
-        assert_select "[data-source-detail] [data-source-chunks]", text: I18n.t("nosia.sources_workspace.chunk_value", value: chunks_value)
+        assert_select "[data-source-detail] [data-source-chunks]", text: chunks_value
         assert_select "[data-source-detail] time[datetime='#{source.created_at.iso8601}']"
         assert_select "[data-source-detail] a[data-source-edit][href='#{edit_path}']", text: I18n.t("nosia.sources.#{type.pluralize}.edit_action")
         assert_select "[data-source-detail] a[data-turbo-method='delete'][href='#{scoped}']" do |links|
@@ -71,8 +72,8 @@ class SourcesWorkspaceDetailsTest < ActionDispatch::IntegrationTest
   end
 
   {
-    en: { indexed: "Indexed", failed: "Failed", crawling: "Crawling…", processing: "Processing…", chunks: "Chunks: " },
-    fr: { indexed: "Indexé", failed: "En échec", crawling: "Exploration…", processing: "Traitement…", chunks: "Extraits : " }
+    en: { indexed: "Indexed", failed: "Failed", crawling: "Crawling…", processing: "Processing…", chunks: "Chunks" },
+    fr: { indexed: "Indexé", failed: "En échec", crawling: "Exploration…", processing: "Traitement…", chunks: "Extraits" }
   }.each do |locale, labels|
     test "#{locale} detail requests show localized statuses and distinguish pending chunks from real zero counts" do
       SourceRow::TYPES.each do |type|
@@ -88,7 +89,8 @@ class SourcesWorkspaceDetailsTest < ActionDispatch::IntegrationTest
           assert_no_enqueued_jobs { get path, headers: { "Accept-Language" => locale.to_s } }
           assert_response :success
           assert_select "[data-source-detail] [data-source-index-status='#{source.index_status}']", text: labels.fetch(status_key)
-          assert_select "[data-source-detail] [data-source-chunks]", text: "#{labels.fetch(:chunks)}#{chunks_value}"
+          assert_select "[data-source-detail] dt", text: labels.fetch(:chunks)
+          assert_select "[data-source-detail] [data-source-chunks]", text: chunks_value
           assert_select "[data-source-detail] time[datetime='#{source.created_at.iso8601}']"
           assert_equal before, source.reload.attributes
         end
@@ -103,7 +105,7 @@ class SourcesWorkspaceDetailsTest < ActionDispatch::IntegrationTest
         assert_no_enqueued_jobs { get path, headers: { "Accept-Language" => locale.to_s } }
         assert_response :success
         assert_select "[data-source-detail] [data-source-index-status='pending']", text: labels.fetch(:processing)
-        assert_select "[data-source-detail] [data-source-chunks]", text: "#{labels.fetch(:chunks)}—"
+        assert_select "[data-source-detail] [data-source-chunks]", text: "—"
         assert_select "[data-source-detail] time[datetime='#{source.created_at.iso8601}']"
         assert_equal before, source.reload.attributes
       end
@@ -123,7 +125,7 @@ class SourcesWorkspaceDetailsTest < ActionDispatch::IntegrationTest
       source.update_columns(index_status: status)
       before = source.reload.attributes
 
-      { en: "Chunks: 2", fr: "Extraits : 2" }.each do |locale, label|
+      { en: "2", fr: "2" }.each do |locale, label|
         [ sources_text_path(source), account_sources_text_path(@second, source) ].each do |path|
           assert_no_enqueued_jobs { get path, headers: { "Accept-Language" => locale.to_s } }
           assert_response :success
@@ -158,7 +160,7 @@ class SourcesWorkspaceDetailsTest < ActionDispatch::IntegrationTest
           assert_no_enqueued_jobs { get path, headers: { "Accept-Language" => locale.to_s } }
         end
         assert_response :success
-        assert_select "[data-source-document-preview] .n-workspace-help", text: label
+        assert_select "[data-source-document-preview] .ds-page-description", text: label
         assert_select "[data-source-document-preview] iframe, [data-source-document-preview] img, [data-source-file-link]", count: 0
         assert_equal before, [ source.reload.attributes, other_attachment.reload.attributes, blob.reload.attributes ]
         assert other.reload.file.attached?
@@ -234,5 +236,26 @@ class SourcesWorkspaceDetailsTest < ActionDispatch::IntegrationTest
     source.file.blob.update_columns(content_type: "image/png")
     get account_sources_document_path(@second, source)
     assert_select "[data-source-document-preview] img[alt='#{source.display_title}']"
+  end
+
+  test "detail explains failed and pending indexing next to the action that fixes it" do
+    source = experience(:texts, :overview_second_text)
+    path = account_sources_text_path(@second, source)
+
+    source.update_columns(index_status: :failed)
+    get path
+    assert_select "[data-source-detail] .ds-alert-danger[role=alert]" do
+      assert_select ".ds-alert-title", text: I18n.t("nosia.sources_workspace.failed_title")
+      assert_select "form[action=?]", account_sources_text_retry_path(@second, source)
+    end
+
+    source.update_columns(index_status: :pending)
+    get path
+    assert_select "[data-source-detail] .ds-alert-info[role=status] .ds-alert-title", text: I18n.t("nosia.sources_workspace.pending_title")
+    assert_select "[data-source-detail] form[action=?]", account_sources_text_retry_path(@second, source), count: 0
+
+    source.update_columns(index_status: :indexed)
+    get path
+    assert_select "[data-source-detail] .ds-alert", count: 0
   end
 end

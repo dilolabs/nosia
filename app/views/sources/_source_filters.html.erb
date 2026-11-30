@@ -1,21 +1,20 @@
 <%# locals: (type:, status:, counts:) %>
 <nav class="n-source-filters" aria-label="<%= t('nosia.sources.filters') %>">
-  <p class="n-workspace-help"><%= t("nosia.sources_workspace.counts_scope") %></p>
   <div class="n-source-filter-types">
-    <%= link_to source_filter_path(type: "all"), class: "ds-btn ds-btn-secondary n-source-filter", aria: { current: type == "all" ? "true" : nil }, data: { source_filter_type: "all" } do %>
+    <%= link_to source_filter_path(type: "all"), class: "ds-btn ds-btn-ghost n-source-filter", aria: { current: type == "all" ? "true" : nil }, data: { source_filter_type: "all" } do %>
       <span><%= t("nosia.sources.all") %></span><%= render "sources/counts", key: "all", value: counts[:total] %>
     <% end %>
     <% SourceRow::TYPES.each do |key| %>
-      <%= link_to source_filter_path(type: key), class: "ds-btn ds-btn-secondary n-source-filter", aria: { current: type == key ? "true" : nil }, data: { source_filter_type: key } do %>
+      <%= link_to source_filter_path(type: key), class: "ds-btn ds-btn-ghost n-source-filter", aria: { current: type == key ? "true" : nil }, data: { source_filter_type: key } do %>
         <span><%= source_type_icon(key) %><%= t("nosia.sources.types.#{key}", count: 2) %></span>
         <%= render "sources/counts", key: "type-#{key}", value: counts[:by_type].fetch(key, 0) %>
       <% end %>
     <% end %>
   </div>
   <div class="n-source-filter-attention">
-    <p class="n-workspace-help"><%= t("nosia.sources.needs_attention") %></p>
+    <span class="sr-only"><%= t("nosia.sources.needs_attention") %></span>
     <% { "failed" => :error, "pending" => :pending }.each do |key, variant| %>
-      <%= link_to source_filter_path(status: key), class: "ds-btn ds-btn-secondary n-source-filter", aria: { current: status == key ? "true" : nil }, data: { source_filter_status: key } do %>
+      <%= link_to source_filter_path(status: key), class: "ds-btn ds-btn-ghost n-source-filter", aria: { current: status == key ? "true" : nil }, data: { source_filter_status: key } do %>
         <span><%= t("nosia.sources.#{key}_filter") %></span>
         <%= render "sources/counts", key: "status-#{key}", value: counts[:by_status].fetch(key, 0), variant: variant %>
       <% end %>

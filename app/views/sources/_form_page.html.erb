@@ -4,7 +4,7 @@
 <% title = record.persisted? ? t("nosia.sources.#{type.pluralize}.edit_action") : t("nosia.sources.add_type.#{type}") %>
 <% account = @scoped_source_account || (record.account if record.persisted?) %>
 
-<div class="n-workspace n-source-workspace" data-source-workspace>
+<div class="n-workspace n-source-workspace n-source-form-page" data-source-workspace>
   <%= render "workspaces/header",
         title: title,
         description: t("nosia.sources_workspace.form_description"),
@@ -14,9 +14,9 @@
         show_new_chat: !@scoped_source_account %>
 
   <div class="n-source-form-layout">
-    <section class="n-workspace-panel ds-panel">
+    <%= render "sources/form_help", record: record %>
+    <section class="ds-panel">
       <%= render partial: "sources/#{type.pluralize}/form", locals: { type.to_sym => record } %>
     </section>
-    <%= render "sources/form_help", record: record %>
   </div>
 </div>

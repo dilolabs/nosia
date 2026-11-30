@@ -17,15 +17,23 @@ class SourcesWorkspaceUploadTest < ApplicationSystemTestCase
     assert_selector "[data-source-upload]"
   end
 
-  test "the add source menu and every destination stay inside a 375px viewport" do
+  test "the library and its add menu fit on desktop and phone" do
     browser = page.driver.browser
+    orbite_viewport(1680, 1000)
+    orbite_theme(false)
+    assert_selector ".n-source-library [data-source-filter-type]", count: 5
+    assert_selector ".n-source-library button[data-action='source-upload#browse']", count: 1
+    orbite_record("sources-desktop", {}, screenshot: true)
+
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 375, height: 812, deviceScaleFactor: 1, mobile: false)
     assert_equal [ 375, 812 ], page.evaluate_script("[window.innerWidth, window.innerHeight]")
     @second.update!(name: "Research team with a deliberately long account name")
     visit account_sources_path(@second)
 
-    find(".n-source-add-menu summary").click
-    assert_selector ".n-source-add-menu[open] .n-source-add-options a", count: 4
+    trigger = find("[popovertarget=source-add-options]", text: "Add source", exact_text: true)
+    assert_selector "[popovertarget=source-add-options] svg", count: 1
+    trigger.click
+    assert_selector "#source-add-options:popover-open a", count: 4
     bounds = page.evaluate_script(<<~JS)
       (() => {
         const menu = document.querySelector('.n-source-add-options');

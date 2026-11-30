@@ -1,31 +1,65 @@
-<%# locals: (record:, content:) %>
+<%# locals: (record:, content:, content_title: t("nosia.sources_workspace.content_title"), details: nil) %>
 <% content_for :account_tool_title, t("nosia.account_experience.sources") if @scoped_source_account %>
 <% type = record.model_name.element %>
 <% row = SourceRow.new(record, chunks_count: record.chunks.count) %>
 <% account = @scoped_source_account || record.account %>
 <% title = source_workspace_title(record) %>
 <% actions = capture do %>
-  <%= link_to t("nosia.sources.#{type.pluralize}.edit_action"), source_edit_path(record), class: "n-workspace-button n-workspace-primary", data: { source_edit: true } %>
-  <% if record.failed? %>
-    <%= button_to t("nosia.actions.retry"), source_retry_path(record), method: :post, class: "n-workspace-button", form: { data: { source_retry: true } } %>
+  <%= link_to source_edit_path(record), class: "ds-btn ds-btn-secondary", data: { source_edit: true } do %>
+    <%= icon("edit") %><%= t("nosia.sources.#{type.pluralize}.edit_action") %>
   <% end %>
-  <%= link_to t("nosia.sources.#{type.pluralize}.delete_action"), source_show_path(record), class: "n-workspace-button n-workspace-danger", data: { turbo_method: :delete, turbo_confirm: source_delete_confirmation(record, account_name: account.name) } %>
+  <%= link_to source_show_path(record), class: "ds-btn ds-btn-ghost ds-btn-danger-text", aria: { haspopup: "dialog" }, data: { turbo_method: :delete, turbo_confirm: source_delete_confirmation(record, account_name: account.name) } do %>
+    <%= icon("trash-bin") %><%= t("nosia.sources.#{type.pluralize}.delete_action") %>
+  <% end %>
 <% end %>
 
 <div class="n-workspace n-source-workspace" data-source-workspace data-source-detail
      data-controller="source-navigation" data-action="turbo:before-fetch-request@document->source-navigation#requestHTML">
   <%= render "workspaces/header", title: title, scope_label: source_workspace_scope(account), trail: source_workspace_trail(title: title), back_path: source_index_path(type: type), show_new_chat: !@scoped_source_account, actions: actions %>
-  <section class="n-workspace-panel ds-panel n-source-detail-panel">
-    <div class="n-source-metadata">
-      <span data-source-type-label><%= record.source_type_label %></span>
-      <%= render "sources/status", row: row %>
-      <% value = record.pending? && row.chunks_count.zero? ? "—" : number_with_delimiter(row.chunks_count) %>
-      <span data-source-chunks><%= t("nosia.sources_workspace.chunk_value", value: value) %></span>
-      <time datetime="<%= record.created_at.iso8601 %>"><%= t("nosia.sources_workspace.added", time: t("nosia.time.ago", duration: time_ago_in_words(record.created_at))) %></time>
+
+  <% if record.failed? %>
+    <div class="ds-alert ds-alert-danger n-source-detail-alert" role="alert">
+      <%= icon("circle-alert") %>
+      <p class="ds-alert-title"><%= t("nosia.sources_workspace.failed_title") %></p>
+      <p><%= record.failure_reason.presence || t("nosia.sources_workspace.failed_help") %></p>
+      <%= button_to source_retry_path(record), method: :post, class: "ds-btn ds-btn-secondary ds-btn-sm", form_class: "n-source-detail-alert-action", form: { data: { source_retry: true } } do %>
+        <%= icon("refresh") %><%= t("nosia.actions.retry") %>
+      <% end %>
     </div>
-    <% if record.failed? %>
-      <p class="n-workspace-help"><%= record.failure_reason.presence || t("nosia.sources_workspace.failed_help") %></p>
-    <% end %>
-    <div class="n-source-detail-content" data-source-detail-content><%= content %></div>
-  </section>
+  <% elsif record.pending? %>
+    <div class="ds-alert ds-alert-info n-source-detail-alert" role="status">
+      <%= icon("info") %>
+      <p class="ds-alert-title"><%= t("nosia.sources_workspace.pending_title") %></p>
+      <p><%= t("nosia.sources_workspace.pending_help") %></p>
+    </div>
+  <% end %>
+
+  <div class="n-source-detail-layout">
+    <section class="ds-panel n-source-detail-panel" aria-labelledby="source-content-title">
+      <% if content_title %>
+        <div class="ds-panel-header">
+          <h2 id="source-content-title" class="ds-panel-title"><%= content_title %></h2>
+        </div>
+      <% end %>
+      <div class="n-source-detail-content" data-source-detail-content><%= content %></div>
+    </section>
+
+    <aside class="ds-panel ds-panel-sunken n-source-detail-aside" aria-labelledby="source-details-title">
+      <h2 id="source-details-title" class="ds-panel-title"><%= t("nosia.sources_workspace.details_title") %></h2>
+      <dl class="ds-kv n-source-detail-facts">
+        <dt><%= t("nosia.sources_workspace.type_label") %></dt>
+        <dd data-source-type-label><%= record.source_type_label %></dd>
+        <dt><%= t("nosia.sources_workspace.status_label") %></dt>
+        <dd><%= render "sources/status", row: row %></dd>
+        <dt><%= t("nosia.sources_workspace.chunks_label") %></dt>
+        <dd data-source-chunks><%= record.pending? && row.chunks_count.zero? ? "—" : number_with_delimiter(row.chunks_count) %></dd>
+        <dt><%= t("nosia.sources_workspace.added_label") %></dt>
+        <dd><%= format_relative_time(record.created_at, title: l(record.created_at, format: :long)) %></dd>
+        <dt><%= t("nosia.sources_workspace.account_label") %></dt>
+        <dd><%= account.name %></dd>
+        <%= details %>
+      </dl>
+    </aside>
+  </div>
+  <%= render "sources/delete_confirmation" %>
 </div>

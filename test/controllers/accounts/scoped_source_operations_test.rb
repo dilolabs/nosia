@@ -78,7 +78,7 @@ class Accounts::ScopedSourceOperationsTest < ActionDispatch::IntegrationTest
         post path, params: { type => attributes_for_source(type) }
         assert_response :redirect
       end
-      assert_match %r{/accounts/#{@second.id}/sources/}, response.location
+      assert_redirected_to account_sources_path(@second)
     end
 
     test "#{type} cannot be read, updated, deleted, or retried through a different account" do
@@ -150,8 +150,7 @@ class Accounts::ScopedSourceOperationsTest < ActionDispatch::IntegrationTest
           params: { type => created_attributes }
         assert_response :redirect
       end
-      created = model.where(account: @second).order(:id).last
-      assert_redirected_to public_send("account_sources_#{type}_path", @second, created)
+      assert_redirected_to account_sources_path(@second)
 
       clear_enqueued_jobs
       assert_enqueued_jobs 1, only: INGESTION_JOBS do
@@ -292,7 +291,8 @@ class Accounts::ScopedSourceOperationsTest < ActionDispatch::IntegrationTest
             end
           end
           source = operation == :create ? model.where(account: @second).order(:id).last : source.reload
-          assert_redirected_to public_send("account_sources_#{type}_path", @second, source)
+          expected = operation == :create ? account_sources_path(@second) : public_send("account_sources_#{type}_path", @second, source)
+          assert_redirected_to expected
           assert_equal "text/html", response.media_type
           assert_equal attributes.stringify_keys, source.attributes.slice(*attributes.keys.map(&:to_s))
           assert_enqueued_with job: ingestion_job(type), args: [ source.id ]

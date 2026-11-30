@@ -1,6 +1,9 @@
 <%# locals: (record:) %>
-<aside class="n-workspace-panel ds-panel" data-source-form-help aria-labelledby="source-form-help-title">
-  <h2 id="source-form-help-title" class="n-workspace-section-title"><%= t("nosia.sources_workspace.form_help_title") %></h2>
-  <p class="n-workspace-help"><%= t("nosia.sources_workspace.form_help.#{record.model_name.element}") %></p>
-  <p class="n-workspace-help"><%= t("nosia.sources_workspace.processing_help") %></p>
+<aside class="n-source-form-help ds-inset" data-source-form-help aria-labelledby="source-form-help-title">
+  <span class="n-source-form-help-icon"><%= icon("info") %></span>
+  <div>
+    <h2 id="source-form-help-title" class="ds-panel-title"><%= t("nosia.sources_workspace.form_help_title") %></h2>
+    <p class="ds-panel-description"><%= t("nosia.sources_workspace.form_help.#{record.model_name.element}") %></p>
+    <p class="ds-panel-description"><%= t("nosia.sources_workspace.processing_help") %></p>
+  </div>
 </aside>

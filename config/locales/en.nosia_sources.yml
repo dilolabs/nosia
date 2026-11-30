@@ -22,7 +22,7 @@ en:
       ago: "%{duration} ago"
     sources:
       title: "Sources"
-      add: "+ Add source"
+      add: "Add source"
       upload_documents: "Upload documents"
       add_website: "Add website"
       paste_text: "Paste text"
@@ -44,7 +44,7 @@ en:
       empty_pending: "Nothing is processing right now."
       first: "Add your first source"
       first_help: 'Drop files above, or use "Add source" for websites, text, and Q&As.'
-      drop_hint: "Drop files anywhere to add documents"
+      drop_hint: "Drop files onto the list"
       load_more: "Load more"
       title_label: "Title"
       file_label: "File"

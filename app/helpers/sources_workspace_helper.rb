@@ -5,13 +5,9 @@ module SourcesWorkspaceHelper
   end
 
   # @param account [Account, nil] The displayed, authorized account
-  # @param default [Boolean] Whether this is the legacy default-account list
   # @return [String, nil] Escaped by the caller's ordinary ERB rendering
-  def source_workspace_scope(account, default: false)
-    if account
-      key = default ? "default_account" : "account"
-      t("nosia.workspace.#{key}", name: account.name)
-    end
+  def source_workspace_scope(account)
+    account_scope_label(account) if account
   end
 
   # @param title [String, nil] Current form/detail title, absent on the list

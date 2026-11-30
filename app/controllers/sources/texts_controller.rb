@@ -31,7 +31,7 @@ module Sources
       respond_to do |format|
         if @text.save
           AddTextJob.perform_later(@text.id)
-          format.html { redirect_to source_response_path(@text), notice: t("nosia.sources.texts.created") }
+          format.html { redirect_to source_created_path(@text), notice: t("nosia.sources.texts.created") }
           format.json { render :show, status: :created, location: source_response_path(@text) }
         else
           format.html { render :new, status: :unprocessable_entity }
