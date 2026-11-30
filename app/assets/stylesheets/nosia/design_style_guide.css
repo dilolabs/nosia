@@ -110,6 +110,7 @@ code { font-family: var(--font-mono); font-size: .75rem; }
 .ds-vocabulary dt { font-size: .8125rem; font-weight: 600; }
 .ds-vocabulary dd { margin: 0; }
 @media (max-width: 40rem) { .ds-vocabulary { grid-template-columns: minmax(0, 1fr); gap: .375rem; } .ds-vocabulary dd { margin-block-end: .75rem; } }
+.ds-select-specimens { display: grid; gap: .25rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); align-items: end; }
 .ds-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; }
 .ds-section .ds-table-wrap + .ds-grid-2 { margin-block-start: .5rem; }
 .ds-timeline div { display: grid; gap: .125rem; }
@@ -136,3 +137,4 @@ code { font-family: var(--font-mono); font-size: .75rem; }
 .ds-guide-uploads { max-inline-size: 32rem; margin-block-start: 1rem; }
 .ds-guide-code { margin-block-start: 1rem; }
 .ds-guide-auth { min-block-size: auto; border-radius: var(--ds-radius-lg); }
+.ds-guide-auth .ds-auth-statement { font-size: clamp(2rem, 4vw, 3.75rem); }

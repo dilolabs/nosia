@@ -24,11 +24,11 @@ class DesignSystemFormBuilder < ActionView::Helpers::FormBuilder
   end
 
   def select(method, choices = nil, options = {}, html_options = {}, &block)
-    super(method, choices, options, control_options(method, "ds-select", html_options), &block)
+    super(method, choices, options, control_options(method, "ds-select", with_added_class(html_options, "ds-select")), &block)
   end
 
   def collection_select(method, collection, value_method, text_method, options = {}, html_options = {})
-    super(method, collection, value_method, text_method, options, control_options(method, "ds-select", html_options))
+    super(method, collection, value_method, text_method, options, control_options(method, "ds-select", with_added_class(html_options, "ds-select")))
   end
 
   def check_box(method, options = {}, checked_value = "1", unchecked_value = "0")
@@ -126,6 +126,13 @@ class DesignSystemFormBuilder < ActionView::Helpers::FormBuilder
 
       describedby = [ error_id(method), aria[:describedby] ].compact.join(" ")
       options.merge(aria: aria.merge(invalid: true, describedby: describedby))
+    end
+
+    # Selects always carry .ds-select and its controller, so screen hooks never lose the component look.
+    def with_added_class(options, css_class)
+      data = (options[:data] || {}).to_h.symbolize_keys
+      controllers = [ *data[:controller].to_s.split, "ds-select" ].uniq.join(" ")
+      options.merge(class: [ css_class, *options[:class].to_s.split ].uniq.join(" "), data: data.merge(controller: controllers))
     end
 
     def with_default_class(options, css_class)

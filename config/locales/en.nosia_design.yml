@@ -67,6 +67,7 @@ en:
       motion:
         help: Press, then watch each curve. Everything settles in under half a second and respects reduced motion.
         replay: Replay
+        progress: "Navigation: the page cross-fades while the frame stays put. The progress bar appears when a page takes longer than 250 ms."
         names:
           press: Press — instant
           snappy: Release — snappy spring
@@ -74,6 +75,7 @@ en:
           pop: Success — pop spring
           enter: Enter — ease out
           reveal: Reveal — ease out expo
+          page: Page — quick exit, ease out expo entry
       components:
         buttons: Buttons
         primary: New note
@@ -158,6 +160,15 @@ en:
         more: See all sources
       forms:
         states: Field states
+        selects: Selects
+        selects_help: "Every select is a .ds-select with the ds-select controller (the form builder adds both). The open list is always Nosia's: styled in CSS where the browser allows it, drawn by the controller elsewhere."
+        select_label: Default model
+        select_invalid: With an error
+        select_quiet: Compact and quiet (.ds-select-sm.ds-select-quiet)
+        select_options:
+          first: Mistral Small
+          second: Llama 3.1 8B
+          third: Qwen 2.5 14B
         builder: Form builder (real validation error)
         builder_help: Built with f.field — the error comes from the model.
         name_label: Full name

@@ -98,6 +98,19 @@
 .ds-dialog[open]::backdrop { background: color-mix(in oklab, var(--color-neutral-950) 36%, transparent); backdrop-filter: blur(3px); }
 @starting-style { .ds-dialog[open]::backdrop { background: color-mix(in oklab, var(--color-neutral-950) 0%, transparent); } }
 
+.ds-confirmation { inline-size: min(29rem, calc(100vw - 2rem)); }
+.ds-confirmation-icon {
+  display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem;
+  margin-block-end: 1rem; border-radius: var(--ds-radius-md);
+  background: var(--color-red-50); color: var(--color-red-800);
+}
+.dark .ds-confirmation-icon { background: var(--color-red-950); color: var(--color-red-200); }
+.ds-confirmation-icon svg { inline-size: 1.25rem; block-size: 1.25rem; }
+.ds-confirmation h2 { margin: 0; font: 750 1.375rem/1.2 var(--font-display); letter-spacing: -.03em; }
+.ds-confirmation p { margin-block: .625rem 0; color: var(--ds-text-muted); font-size: .9375rem; line-height: 1.6; overflow-wrap: anywhere; }
+.ds-confirmation-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-block-start: 1.5rem; }
+.ds-confirmation-actions :focus-visible { outline-offset: 2px; }
+
 /* 6. Toast: rises from the edge on a snappy spring; the check pops and draws itself. */
 .ds-toasts { position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 60; display: grid; gap: .5rem; max-inline-size: min(24rem, calc(100% - 2.5rem)); }
 .ds-toast {
@@ -125,7 +138,7 @@
 /* 7. Signature — Nosia thinking: a slow signal-green orbit around the surface. */
 @property --ds-orbit-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .ds-thinking { position: relative; }
-.ds-thinking.is-thinking::before {
+:is(.ds-thinking.is-thinking, form[data-generation-busy="true"] .ds-thinking, form[aria-busy="true"] .ds-thinking)::before {
   content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none;
   background: conic-gradient(from var(--ds-orbit-angle), transparent 0 68%, var(--color-signal) 86%, transparent 100%);
   mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
@@ -134,7 +147,7 @@
 @keyframes ds-orbit { to { --ds-orbit-angle: 360deg; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-thinking.is-thinking::before { animation: none; background: var(--color-signal); }
+  :is(.ds-thinking.is-thinking, form[data-generation-busy="true"] .ds-thinking, form[aria-busy="true"] .ds-thinking)::before { animation: none; background: var(--color-signal); }
   .ds-input[aria-invalid="true"] { animation: none; }
   :is(.ds-toast, .ds-toast.is-leaving, .ds-toast-check, .ds-toast-check path) { animation: none; }
   .ds-toast-check path { stroke-dashoffset: 0; }

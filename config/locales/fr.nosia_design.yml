@@ -67,6 +67,7 @@ fr:
       motion:
         help: Appuyez, puis observez chaque courbe. Tout se pose en moins d'une demi-seconde et respecte la réduction des animations.
         replay: Rejouer
+        progress: "Navigation : la page change en fondu, le cadre reste en place. La barre de progression apparaît si une page tarde plus de 250 ms."
         names:
           press: Appui — instantané
           snappy: Relâchement — ressort vif
@@ -74,6 +75,7 @@ fr:
           pop: Succès — ressort rebond
           enter: Entrée — ease out
           reveal: Révélation — ease out expo
+          page: Page — sortie rapide, entrée ease out expo
       components:
         buttons: Boutons
         primary: Nouvelle note
@@ -158,6 +160,15 @@ fr:
         more: Voir toutes les sources
       forms:
         states: États des champs
+        selects: Listes de choix
+        selects_help: "Chaque liste est un .ds-select avec le contrôleur ds-select (le form builder ajoute les deux). La liste ouverte est toujours celle de Nosia : stylée en CSS quand le navigateur le permet, dessinée par le contrôleur ailleurs."
+        select_label: Modèle par défaut
+        select_invalid: Avec une erreur
+        select_quiet: Compacte et discrète (.ds-select-sm.ds-select-quiet)
+        select_options:
+          first: Mistral Small
+          second: Llama 3.1 8B
+          third: Qwen 2.5 14B
         builder: Form builder (vraie erreur de validation)
         builder_help: Construit avec f.field — l'erreur vient du modèle.
         name_label: Nom complet

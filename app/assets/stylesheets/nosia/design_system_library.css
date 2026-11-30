@@ -73,6 +73,121 @@
 :is(.ds-textarea, .ds-select):focus { outline: none; border-color: var(--color-green-700); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-green-500) 20%, transparent); }
 :is(.ds-input, .ds-textarea, .ds-select):disabled { opacity: .55; cursor: not-allowed; }
 :is(.ds-textarea, .ds-select)[aria-invalid="true"] { border-color: var(--color-red-700); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-red-700) 14%, transparent); }
+
+/* Select: a soft field with its own chevron; where the browser supports customizable selects
+   (appearance: base-select) the open list is a raised popover with hover, check and a spring. */
+.ds-select {
+  appearance: none; cursor: pointer;
+  padding-inline: .75rem 2.5rem;
+  background-image: var(--ds-select-arrow); background-repeat: no-repeat; background-position: right .75rem center; background-size: 1rem;
+  font-weight: 500; text-overflow: ellipsis;
+}
+.ds-select:hover:not(:disabled, :focus) { border-color: color-mix(in oklab, var(--ds-accent) 45%, var(--ds-control)); }
+.ds-select-sm { min-block-size: 2rem; padding-inline: .5rem 1.75rem; background-position: right .5rem center; background-size: .875rem; font-size: .8125rem; }
+.ds-select-quiet { border-color: transparent; background-color: transparent; box-shadow: none; }
+.dark .ds-select-quiet { background-color: transparent; }
+.ds-select-quiet:hover:not(:disabled) { border-color: transparent; background-color: var(--ds-surface-hover); }
+.density-compact .ds-select { padding-inline-end: 2rem; }
+
+@supports (appearance: base-select) {
+  .ds-select, .ds-select::picker(select) { appearance: base-select; }
+  .ds-select {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding-inline: .75rem .625rem; background-image: none;
+    transition: border-color var(--ds-duration-fast) var(--ds-ease-standard), background-color var(--ds-duration-fast) var(--ds-ease-standard),
+      box-shadow var(--ds-duration-fast) var(--ds-ease-out);
+  }
+  .ds-select-sm { padding-inline: .5rem .375rem; }
+  .ds-select-quiet { background-color: transparent; }
+  .ds-select > button { display: contents; }
+  .ds-select selectedcontent { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-select::picker-icon {
+    content: ""; flex: none; inline-size: 1rem; block-size: 1rem; margin-inline-start: auto;
+    background-color: var(--ds-text-muted); mask: var(--ds-icon-chevron-down) center / contain no-repeat;
+    transition: rotate var(--ds-duration-base) var(--ds-ease-out), background-color var(--ds-duration-fast) var(--ds-ease-standard);
+  }
+  .ds-select-sm::picker-icon { inline-size: .875rem; block-size: .875rem; }
+  .ds-select:hover::picker-icon, .ds-select:open::picker-icon { background-color: var(--ds-accent); }
+  .ds-select:open::picker-icon { rotate: 180deg; }
+  .ds-select:open { border-color: var(--color-green-700); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-green-500) 20%, transparent); }
+  .ds-select-quiet:open { border-color: transparent; background-color: var(--ds-surface-hover); box-shadow: none; }
+
+  .ds-select::picker(select) {
+    min-inline-size: anchor-size(width); max-block-size: min(22rem, 60vh); margin-block: .375rem; padding: .3125rem;
+    border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md);
+    background: var(--ds-surface-raised); color: var(--ds-text); box-shadow: var(--ds-shadow-2);
+    opacity: 0; transform: translateY(-4px) scale(.98); transform-origin: top center;
+    transition: opacity var(--ds-duration-fast) var(--ds-ease-out), transform var(--ds-duration-spring-snappy) var(--ds-spring-snappy),
+      overlay var(--ds-duration-fast) allow-discrete, display var(--ds-duration-fast) allow-discrete;
+  }
+  .ds-select:open::picker(select) { opacity: 1; transform: none; }
+  @starting-style { .ds-select:open::picker(select) { opacity: 0; transform: translateY(-4px) scale(.98); } }
+
+  .ds-select option {
+    display: flex; align-items: center; gap: .625rem;
+    min-block-size: 2.5rem; padding: .5rem .625rem; border-radius: var(--ds-radius-sm);
+    color: var(--ds-text); font-size: .875rem; font-weight: 450; cursor: pointer;
+    transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+  }
+  .ds-select option:hover, .ds-select option:focus-visible { outline: none; background: var(--ds-surface-hover); }
+  .ds-select option:checked { color: var(--ds-accent); font-weight: 600; }
+  .ds-select option:disabled { color: var(--ds-text-muted); cursor: not-allowed; opacity: .6; }
+  .ds-select option::checkmark {
+    content: ""; order: 1; flex: none; inline-size: 1rem; block-size: 1rem; margin-inline-start: auto;
+    background-color: var(--ds-accent); mask: var(--ds-icon-check) center / contain no-repeat;
+  }
+  .ds-select option:not(:checked)::checkmark { visibility: hidden; }
+  .ds-select optgroup { padding-block-start: .375rem; color: var(--ds-text-muted); font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .ds-select hr { margin: .25rem .375rem; border: 0; border-block-start: 1px solid var(--ds-line); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-select, .ds-select::picker-icon, .ds-select::picker(select), .ds-select option { transition: none; }
+    .ds-select:open::picker-icon { rotate: none; }
+    .ds-select::picker(select) { transform: none; }
+  }
+}
+
+/* Browsers without customizable selects: ds_select_controller.js hides the native <select>
+   (.ds-select-native) and shows a .ds-select-trigger button with a .ds-select-list popover. */
+.ds-select-native { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+.ds-select-trigger { display: inline-flex; align-items: center; text-align: start; }
+.ds-select-trigger .ds-select-value { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-select-trigger:focus-visible { outline: none; border-color: var(--color-green-700); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-green-500) 20%, transparent); }
+.ds-select-trigger[aria-expanded="true"] { border-color: var(--color-green-700); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-green-500) 20%, transparent); }
+.ds-select-quiet.ds-select-trigger[aria-expanded="true"] { border-color: transparent; background-color: var(--ds-surface-hover); box-shadow: none; }
+.ds-select-list {
+  position: fixed; inset: auto; margin: 0; box-sizing: border-box;
+  max-inline-size: min(28rem, calc(100vw - 1rem)); max-block-size: min(22rem, 60vh); overflow-y: auto; padding: .3125rem;
+  border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md);
+  background: var(--ds-surface-raised); color: var(--ds-text); box-shadow: var(--ds-shadow-2);
+  opacity: 0; transform: translateY(-4px) scale(.98); transform-origin: top center;
+  transition: opacity var(--ds-duration-fast) var(--ds-ease-out), transform var(--ds-duration-spring-snappy) var(--ds-spring-snappy),
+    overlay var(--ds-duration-fast) allow-discrete, display var(--ds-duration-fast) allow-discrete;
+}
+.ds-select-list:popover-open { opacity: 1; transform: none; }
+@starting-style { .ds-select-list:popover-open { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.ds-select-list:focus { outline: none; }
+.ds-select-option {
+  display: flex; align-items: center; gap: .625rem; min-block-size: 2.5rem; padding: .5rem .625rem; border-radius: var(--ds-radius-sm);
+  font-size: .875rem; font-weight: 450; cursor: pointer;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+.ds-select-option > span { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
+.ds-select-option::after {
+  content: ""; flex: none; inline-size: 1rem; block-size: 1rem; visibility: hidden;
+  background-color: var(--ds-accent); mask: var(--ds-icon-check) center / contain no-repeat;
+}
+.ds-select-option.is-active { background: var(--ds-surface-hover); }
+.ds-select-list:focus-visible .ds-select-option.is-active { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ds-accent) 45%, transparent); }
+.ds-select-option[aria-selected="true"] { color: var(--ds-accent); font-weight: 600; }
+.ds-select-option[aria-selected="true"]::after { visibility: visible; }
+.ds-select-option[aria-disabled="true"] { color: var(--ds-text-muted); cursor: not-allowed; opacity: .6; }
+.ds-select-group + .ds-select-group, .ds-select-option + .ds-select-group { margin-block-start: .25rem; padding-block-start: .25rem; border-block-start: 1px solid var(--ds-line); }
+.ds-select-group-label { padding: .375rem .625rem .25rem; color: var(--ds-text-muted); font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.ds-select-list, .ds-select-option) { transition: none; }
+  .ds-select-list { transform: none; }
+}
 .ds-search { position: relative; display: flex; align-items: center; }
 .ds-search svg { position: absolute; inset-inline-start: .75rem; inline-size: 1rem; block-size: 1rem; color: var(--color-neutral-500); pointer-events: none; }
 .ds-search .ds-input { padding-inline: 2.25rem 3rem; }

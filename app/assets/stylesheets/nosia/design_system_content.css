@@ -99,20 +99,75 @@
 .ds-icon-choice[aria-pressed="true"] { background: color-mix(in oklab, var(--ds-accent) 14%, transparent); box-shadow: inset 0 0 0 1.5px var(--ds-accent); }
 .ds-icon-choice:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 1px; }
 
-/* 29. Sign-in and first run: a calm centred page --------------------------------------------- */
-.ds-auth { display: grid; place-items: center; min-block-size: 100dvh; padding: 2rem 1rem; background: var(--ds-frame); color: var(--ds-text); }
-.ds-auth-card { inline-size: min(26rem, 100%); padding: 2rem; border: 1px solid var(--ds-hairline); border-radius: var(--ds-radius-lg); background: var(--ds-surface); box-shadow: var(--ds-shadow-2); animation: ds-auth-in var(--ds-duration-spring-smooth) var(--ds-spring-smooth) both; }
+/* 29. Authentication ----------------------------------------------------------------------- */
+.ds-auth {
+  display: flex; flex-direction: column; gap: 1.25rem; flex: 1; min-block-size: 100dvh;
+  padding: clamp(1rem, 2.6vw, 2.5rem); background: var(--ds-frame); color: var(--ds-text);
+}
+.ds-auth-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.ds-auth-brand { display: inline-flex; align-items: center; gap: .625rem; font: 750 1.375rem/1 var(--font-display); letter-spacing: -.045em; }
+.ds-auth-brand img { inline-size: 1.75rem; block-size: 1.75rem; }
+.ds-auth-utilities { display: flex; align-items: center; gap: .375rem; }
+.ds-auth-utilities button { display: grid; place-items: center; min-block-size: 2.75rem; min-inline-size: 2.75rem; border-radius: var(--ds-radius-sm); }
+.ds-auth-layout {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  flex: 1; min-inline-size: 0; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface); box-shadow: var(--ds-elevation-1);
+}
+.ds-auth-stage {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; min-inline-size: 0;
+  overflow: hidden; isolation: isolate; padding: clamp(1.75rem, 5vw, 5rem);
+  border-radius: var(--ds-radius-lg) 0 0 var(--ds-radius-lg);
+  background: radial-gradient(ellipse at 80% 95%, var(--color-green-800), transparent 68%), var(--color-green-950);
+  color: var(--color-neutral-50);
+}
+.ds-auth-statement {
+  position: relative; z-index: 1; max-inline-size: 13ch; margin: 0;
+  font: 650 clamp(2.5rem, 5.3vw, 5.75rem)/.99 var(--font-display);
+  letter-spacing: -.065em; text-wrap: balance;
+  animation: ds-auth-in var(--ds-duration-spring-smooth) var(--ds-spring-smooth) both;
+}
+.ds-auth-art { position: relative; min-block-size: 15rem; margin-block-start: clamp(1rem, 5vh, 5rem); }
+.ds-auth-art::before {
+  content: ""; position: absolute; inset: -14% -28% -35% -28%; z-index: -1;
+  background: repeating-radial-gradient(ellipse at 61% 87%, transparent 0 14px, color-mix(in oklab, var(--color-neutral-50) 9%, transparent) 15px, transparent 16px 28px);
+  mask-image: linear-gradient(transparent, var(--color-neutral-950) 85%);
+}
+.ds-auth-art span {
+  position: absolute; inset-inline-start: 50%; inset-block-end: 0; display: grid; place-items: center;
+  inline-size: min(62%, 15rem); aspect-ratio: 1.35;
+  border: 1px solid color-mix(in oklab, var(--color-neutral-50) 24%, transparent);
+  border-radius: var(--ds-radius-lg);
+  background: linear-gradient(145deg, color-mix(in oklab, var(--color-green-200) 30%, transparent), color-mix(in oklab, var(--color-green-950) 76%, transparent));
+  box-shadow: var(--ds-shadow-3); transform: translateX(-70%) rotate(-19deg);
+}
+.ds-auth-art span:nth-child(2) { transform: translate(-20%, -8%) rotate(14deg); }
+.ds-auth-art span:last-child {
+  transform: translate(-52%, -12%) rotate(-7deg);
+  background: linear-gradient(145deg, var(--color-green-100), var(--color-green-200));
+}
+.ds-auth-art img { inline-size: clamp(2rem, 4vw, 4rem); block-size: auto; }
+.ds-auth-card {
+  align-self: center; justify-self: center; inline-size: min(100%, 30rem); padding: clamp(1.5rem, 4vw, 3.5rem);
+  animation: ds-auth-in var(--ds-duration-spring-smooth) var(--ds-spring-smooth) both;
+}
 @keyframes ds-auth-in { from { opacity: 0; transform: translateY(12px); } }
-.ds-auth-brand { display: flex; align-items: center; gap: .625rem; margin-block-end: 1.5rem; font: 700 1.125rem/1 var(--font-display); letter-spacing: -.02em; }
-.ds-auth-brand img { inline-size: 2rem; block-size: 2rem; }
-.ds-auth-title { margin: 0 0 .375rem; font: 700 1.625rem/1.2 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
-.ds-auth-lede { margin: 0 0 1.5rem; color: var(--ds-text-muted); font-size: .9375rem; line-height: 1.6; }
+.ds-auth-title { margin: 0 0 .625rem; font: 750 clamp(1.75rem, 3vw, 2.625rem)/1.1 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
+.ds-auth-lede { margin: 0 0 1.625rem; color: var(--ds-text-muted); font-size: .9375rem; line-height: 1.6; }
 .ds-auth-card form { display: grid; gap: 1rem; }
-.ds-auth-footnote { margin: 1.25rem 0 0; color: var(--ds-text-muted); font-size: .8125rem; text-align: center; }
+.ds-auth-card .ds-alert { margin-block-end: 1rem; }
+.ds-auth-card .ds-btn { margin-block-start: .375rem; min-block-size: 3rem; }
+.ds-auth-registration { margin-block-start: 1.25rem; border-block-start: 1px solid var(--ds-line); }
+.ds-auth-registration form { margin-block-start: .5rem; }
+
+@media (width < 48rem) {
+  .ds-auth-layout { grid-template-columns: minmax(0, 1fr); }
+  .ds-auth-stage { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ds-sparkline :is(polyline, path) { animation: none; stroke-dashoffset: 0; }
-  :is(.ds-sparkline-area, .ds-bar-fill, .ds-drop-overlay, .ds-auth-card) { animation: none; }
+  :is(.ds-sparkline-area, .ds-bar-fill, .ds-drop-overlay, .ds-auth-card, .ds-auth-statement) { animation: none; }
   .ds-copy[data-copied="true"] .ds-copy-done path { animation: none; stroke-dashoffset: 0; }
   :is(.ds-dropzone, .ds-tree-item, .ds-tree-toggle svg, .ds-icon-choice, .ds-upload-remove) { transition: none; }
   :is([data-upload-status="uploading"], [data-upload-status="success"]) > .ds-upload-mark { animation: none; }

@@ -13,7 +13,7 @@
     <% if secret %>
       <%= password_field_tag input_name, "", options.merge(autocomplete: "off", data: { mcp_secret: true }) %>
     <% elsif field[:type].to_s == "select" %>
-      <%= select_tag input_name, options_for_select(field[:options] || [], values[key]), options %>
+      <%= select_tag input_name, options_for_select(field[:options] || [], values[key]), options.merge(data: { controller: "ds-select" }) %>
     <% elsif field[:type].to_s == "textarea" %>
       <%= text_area_tag input_name, values[key], options.merge(rows: 3) %>
     <% else %>

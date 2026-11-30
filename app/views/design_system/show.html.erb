@@ -122,6 +122,8 @@
           </li>
         <% end %>
       </ul>
+      <p class="ds-help mt-4"><%= t("nosia.design.motion.progress") %></p>
+      <div class="ds-route-progress" aria-hidden="true"><span class="turbo-progress-bar"></span></div>
     </section>
 
     <%# ── Components ──────────────────────────────────────────────────────────── %>
@@ -191,7 +193,7 @@
 
       <h3 class="ds-subtitle"><%= t("nosia.design.layout.rows") %></h3>
       <div class="ds-panel ds-panel-flush">
-        <ul class="ds-rows">
+        <ul class="ds-rows ds-stagger">
           <% [ [ "file-lines", "row_contract", :indexed, 128 ], [ "window", "row_site", :pending, 0 ], [ "file-lines", "row_scan", :failed, 0 ] ].each do |icon_name, key, status, chunks| %>
             <li class="ds-row" data-row-status="<%= status %>">
               <div class="ds-row-identity">
@@ -221,7 +223,7 @@
       <div class="ds-frame ds-frame-specimen">
         <nav class="ds-frame-rail" aria-label="<%= t("nosia.design.frame.rail") %>">
           <a class="ds-rail-item" href="#design-frame" aria-current="page" aria-label="<%= t("nosia.design.frame.chat") %>"><%= icon("chats") %></a>
-          <a class="ds-rail-item" href="#design-frame" aria-label="<%= t("nosia.design.frame.notes") %>"><%= icon("note") %></a>
+          <a class="ds-rail-item" href="#design-frame" aria-label="<%= t("nosia.design.frame.notes") %>"><%= icon("note-pen") %></a>
           <a class="ds-rail-item" href="#design-frame" aria-label="<%= t("nosia.design.frame.sources") %>"><%= icon("files") %></a>
           <button type="button" class="ds-rail-item ds-frame-rail-end" aria-label="<%= t("nosia.design.frame.account") %>"><%= icon("user-circle") %></button>
         </nav>
@@ -305,6 +307,27 @@
           <div class="ds-field">
             <label for="design-disabled" class="ds-label"><%= t("nosia.design.forms.disabled_label") %></label>
             <input id="design-disabled" type="text" class="ds-input" value="<%= t("nosia.design.forms.disabled_value") %>" disabled>
+          </div>
+          <h3 class="ds-subtitle"><%= t("nosia.design.forms.selects") %></h3>
+          <p class="ds-help"><%= t("nosia.design.forms.selects_help") %></p>
+          <div class="ds-select-specimens" data-select-specimen>
+            <% options = %w[first second third].map { |key| [ t("nosia.design.forms.select_options.#{key}"), key ] } %>
+            <div class="ds-field">
+              <label for="design-select" class="ds-label"><%= t("nosia.design.forms.select_label") %></label>
+              <select id="design-select" class="ds-select" data-controller="ds-select"><%= options_for_select(options, "second") %></select>
+            </div>
+            <div class="ds-field">
+              <label for="design-select-invalid" class="ds-label"><%= t("nosia.design.forms.select_invalid") %></label>
+              <select id="design-select-invalid" class="ds-select" data-controller="ds-select" aria-invalid="true"><%= options_for_select(options) %></select>
+            </div>
+            <div class="ds-field">
+              <label for="design-select-disabled" class="ds-label"><%= t("nosia.design.forms.disabled_label") %></label>
+              <select id="design-select-disabled" class="ds-select" data-controller="ds-select" disabled><%= options_for_select(options) %></select>
+            </div>
+            <div class="ds-field">
+              <label for="design-select-quiet" class="ds-label"><%= t("nosia.design.forms.select_quiet") %></label>
+              <select id="design-select-quiet" class="ds-select ds-select-sm ds-select-quiet" data-controller="ds-select"><%= options_for_select(options) %></select>
+            </div>
           </div>
           <h3 class="ds-subtitle"><%= t("nosia.design.forms.search") %></h3>
           <div class="ds-search">
@@ -726,7 +749,7 @@
                 <% end %>
               </div>
             </div>
-            <div class="ds-composer-meta"><span><%= t("nosia.design.chat.composer_account") %></span><span><%= t("nosia.chat.keyboard_with_skills") %></span></div>
+            <div class="ds-composer-meta"><span><%= t("nosia.design.chat.composer_account") %></span><span class="ds-composer-hints"><%= t("nosia.chat.keyboard_with_skills_html") %></span></div>
           </div>
         <% end %>
         <p class="ds-composer-notice"><%= t("nosia.chat.disclaimer") %></p>
@@ -821,19 +844,13 @@
     <section id="design-auth" class="ds-section" aria-labelledby="design-auth-title">
       <h2 id="design-auth-title"><%= section_title.("auth") %></h2>
       <p class="ds-help"><%= t("nosia.design.auth.help") %></p>
-      <div class="ds-auth ds-guide-auth">
-        <div class="ds-auth-card">
-          <p class="ds-auth-brand"><%= image_tag "nosia-logo.png", alt: "" %><%= t("nosia.design.auth.brand") %></p>
-          <p class="ds-auth-title" role="heading" aria-level="3"><%= t("nosia.design.auth.title") %></p>
-          <p class="ds-auth-lede"><%= t("nosia.design.auth.lede") %></p>
-          <form action="#design-auth" data-turbo="false">
-            <div class="ds-field"><label class="ds-label" for="design-auth-email"><%= t("nosia.design.auth.email") %></label><input id="design-auth-email" class="ds-input" type="email" autocomplete="off"></div>
-            <div class="ds-field"><label class="ds-label" for="design-auth-password"><%= t("nosia.design.auth.password") %></label><input id="design-auth-password" class="ds-input" type="password" autocomplete="off"></div>
-            <button type="button" class="ds-btn ds-btn-primary ds-btn-block"><%= t("nosia.design.auth.submit") %></button>
-          </form>
-          <p class="ds-auth-footnote"><%= t("nosia.design.auth.footnote") %></p>
-        </div>
-      </div>
+      <%= render layout: "application/auth", locals: { title: t("nosia.design.auth.title"), description: t("nosia.design.auth.lede"), specimen: true } do %>
+        <form action="#design-auth" data-turbo="false">
+          <div class="ds-field"><label class="ds-label" for="design-auth-email"><%= t("nosia.design.auth.email") %></label><input id="design-auth-email" class="ds-input" type="email" autocomplete="off"></div>
+          <div class="ds-field"><label class="ds-label" for="design-auth-password"><%= t("nosia.design.auth.password") %></label><input id="design-auth-password" class="ds-input" type="password" autocomplete="off"></div>
+          <button type="button" class="ds-btn ds-btn-primary ds-btn-block"><%= t("nosia.design.auth.submit") %></button>
+        </form>
+      <% end %>
     </section>
 
     <section id="design-errors" class="ds-section" aria-labelledby="design-errors-title">
@@ -853,15 +870,9 @@
     </section>
   </div>
 
-  <dialog id="design-dialog" class="ds-dialog" aria-labelledby="design-dialog-title" data-design-specimen-target="dialog"
-          data-action="click->design-specimen#dialogClick">
-    <h2 id="design-dialog-title"><%= t("nosia.design.components.dialog_title") %></h2>
-    <p><%= t("nosia.design.components.dialog_text") %></p>
-    <div class="ds-inline ds-dialog-actions">
-      <button type="button" class="ds-btn ds-btn-secondary" data-design-close><%= t("nosia.design.components.dialog_cancel") %></button>
-      <button type="button" class="ds-btn ds-btn-danger" data-design-close><%= t("nosia.design.components.dialog_confirm") %></button>
-    </div>
-  </dialog>
+  <%= render "application/confirmation_dialog", id: "design-dialog", specimen: true,
+        title: t("nosia.design.components.dialog_title"), message: t("nosia.design.components.dialog_text"),
+        cancel_label: t("nosia.design.components.dialog_cancel"), confirm_label: t("nosia.design.components.dialog_confirm") %>
   <dialog id="design-sheet" class="ds-sheet" aria-labelledby="design-sheet-title" data-design-specimen-target="sheet"
           data-action="click->design-specimen#dialogClick">
     <div class="ds-sheet-head">

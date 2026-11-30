@@ -41,8 +41,15 @@
   --ds-duration-spin: 700ms;
   --ds-duration-pulse: 1.2s;
   --ds-duration-loop: 1.6s;
+  --ds-stagger-step: 35ms;
   --ds-delay-draw: 120ms;
   --ds-delay-tooltip: 300ms;
+
+  /* Icon masks: painted with currentColor through mask-image, so they follow the theme. */
+  --ds-icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ds-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Closed-select arrow for browsers without customizable selects (background images cannot use currentColor). */
+  --ds-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%2367756c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   /* Concentric radii: inner = outer - padding. */
   --ds-radius-sm: 8px;
@@ -72,6 +79,7 @@
   --ds-on-accent: #fff;
 }
 .dark {
+  --ds-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%23a3b1a8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   /* Dark mode follows nosia.ai: deep green-tinted surfaces and a mint action green. */
   --color-neutral-700: #2b332b;
   --color-neutral-800: #222923;

@@ -59,6 +59,19 @@ class DesignSystemFormBuilderTest < ActionView::TestCase
     assert_select "label.ds-choice input.ds-radio[type=radio][value=account]"
   end
 
+  test "selects keep the design-system class next to a screen class" do
+    render html: form { |f| safe_join([ f.select(:kind, %w[Document Website], {}, class: "n-screen-hook"), f.collection_select(:scope, %w[a b], :to_s, :upcase, {}, class: "n-other") ]) }
+
+    assert_select "select.ds-select.n-screen-hook#request_kind[data-controller=ds-select]"
+    assert_select "select.ds-select.n-other#request_scope[data-controller=ds-select]"
+  end
+
+  test "a select keeps the screen's own controllers next to ds-select" do
+    render html: form { |f| f.select(:kind, %w[Document Website], {}, data: { controller: "auto-submit", action: "change->auto-submit#submit" }) }
+
+    assert_select "select#request_kind[data-controller='auto-submit ds-select'][data-action='change->auto-submit#submit']"
+  end
+
   test "submit is a primary design-system button" do
     render html: form { |f| f.submit "Save" }
 

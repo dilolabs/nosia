@@ -22,7 +22,8 @@ module DesignSystemHelper
     { key: "smooth", duration: "--ds-duration-spring-smooth", curve: "--ds-spring-smooth" },
     { key: "pop", duration: "--ds-duration-spring-pop", curve: "--ds-spring-pop" },
     { key: "enter", duration: "--ds-duration-base", curve: "--ds-ease-out" },
-    { key: "reveal", duration: "--ds-duration-slower", curve: "--ds-ease-out-expo" }
+    { key: "reveal", duration: "--ds-duration-slower", curve: "--ds-ease-out-expo" },
+    { key: "page", duration: "--ds-duration-slow", curve: "--ds-ease-out-expo" }
   ].freeze
 
   RADII = %w[--ds-radius-sm --ds-radius-md --ds-radius-lg].freeze

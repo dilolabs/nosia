@@ -81,19 +81,23 @@ Physical and quick: things respond on the same frame, settle with a spring, neve
 | Release | spring-snappy | spring-snappy | back to 1 |
 | Hover colour / shadow | fast | ease-standard | — |
 | Card hover lift | base | ease-out | `translateY(-2px)` + elevation-2 |
-| Page change (Notes) | slower | ease-out-expo | View Transition; sidebar and header stay |
+| Page change (every visit) | fast out / slow in | ease-in / ease-out-expo | View Transition: the page fades out, the next one rises 6 px; rail, mobile top bar and tab bar stay. Back = plain fade, refresh/morph = none |
+| Route progress | shown after 250 ms | Turbo | `.turbo-progress-bar`, 2 px, action green (`--ds-accent`) |
+| Pending submit | shown after 150 ms | spin | `.ds-btn[aria-busy]` spinner on the submitter (set by `application.js`); `data-turbo-submits-with` keeps its own label |
+| Frame loading | base, after fast | ease-standard | `turbo-frame[busy]` dims to .55 |
+| List entrance | slow, +35 ms per item (`--ds-stagger-step`, max 12 steps) | ease-out | `.ds-stagger` on a list: items rise 6 px one after another, only while the page arrives (`html:not([data-settled])`); live updates and morphs appear in place |
 
-Rules: transform and opacity only; `prefers-reduced-motion` collapses durations to 1 ms and removes lifts and presses.
+Rules: transform and opacity only; `prefers-reduced-motion` collapses durations to 1 ms, removes lifts and presses and turns page transitions off. Navigation motion lives in `nosia/motion.css`; `/design#design-motion` shows the page curve and the progress bar.
 
 ### Micro-interactions
 
 - Buttons (`.n-workspace-button`, `.n-btn*`, `.n-notes-button`, `.n-orbite-control`): press → `scale(.97)` instantly → spring back.
 - Interactive cards (`.n-settings-card`, `.n-dashboard-shortcut`, `a.n-card`, `a.n-account-source`): hover lift 2 px; press settles to `.985`.
-- Notes rail entry: active page marked by a Signal dot.
+- Rail entries: the active section is marked by `aria-current` (whole section, e.g. any Notes or Sources page), never by Signal green.
 
 ### Signature moments
 
-1. **Nosia thinking** — `.ds-thinking.is-thinking`: a slow Signal-green orbit runs around the composer while an answer is prepared; a static green edge with reduced motion. Specimen ready in `/design`; wiring it to the real chat composer is the next step.
+1. **Nosia thinking** — `.ds-thinking` adds a Signal-green orbit to the composer during live generation. Reduced motion keeps a static green edge. `/design` uses `.is-thinking` to replay the same feedback.
 2. **Saved** — `.ds-toast`: rises on a snappy spring; the check pops (`spring-pop`) and draws itself (300 ms).
 
 ## 3. Components
@@ -117,7 +121,7 @@ The component library lives in `design_system_library.css` (prefixed `ds-` so it
   <%= f.submit t(".save") %>
 <% end %>
 ```
-Renders `.ds-field` > `.ds-label` (+ `.ds-label-optional`) + `.ds-input` / `.ds-textarea` / `.ds-select` + `.ds-hint` + `.ds-field-error` (icon + message). Errors set `aria-invalid` and `aria-describedby`; Rails' `field_with_errors` wrapper is off (`config/initializers/field_error_proc.rb`). Choices: `.ds-choice` with `.ds-checkbox`, `.ds-radio`, `.ds-switch` (`role="switch"`). Search: `.ds-search` + `icon("search")` + `.ds-kbd`. `ApplicationController` uses the builder by default. Existing controls can supply their layout classes, and an explicitly styled submit keeps Rails’ submit-input markup.
+Renders `.ds-field` > `.ds-label` (+ `.ds-label-optional`) + `.ds-input` / `.ds-textarea` / `.ds-select` + `.ds-hint` + `.ds-field-error` (icon + message). Errors set `aria-invalid` and `aria-describedby`; Rails' `field_with_errors` wrapper is off (`config/initializers/field_error_proc.rb`). Select: `.ds-select` (always added by the builder, even next to a screen class), `.ds-select-sm` (32 px) and `.ds-select-quiet` (no border until hover) for toolbars and the composer; a custom chevron, and where `appearance: base-select` is supported a raised list (`::picker(select)`) with hover rows, an accent check (`option::checkmark`), a rotating `::picker-icon` and a spring opening, all off under reduced motion. Where the browser cannot style the list, `ds_select_controller.js` (`data-controller="ds-select"`, added by the builder; add it by hand on `select_tag`) hides the native select and draws the same list: `.ds-select-trigger` button, `.ds-select-list` popover, `.ds-select-option` rows, with arrows, Home/End, type-ahead, Enter, Escape, and a `change` event on the real select. Never style a select by hand, add a second chevron or let the browser's list show. Choices: `.ds-choice` with `.ds-checkbox`, `.ds-radio`, `.ds-switch` (`role="switch"`). Search: `.ds-search` + `icon("search")` + `.ds-kbd`. `ApplicationController` uses the builder by default. Existing controls can supply their layout classes, and an explicitly styled submit keeps Rails’ submit-input markup.
 
 ### Navigation
 `.ds-breadcrumb` (`aria-current="page"` on the last item), `.ds-tabs` > `.ds-tab[role=tab][aria-selected]` (underline slides on a spring), `.ds-segmented` > `button[aria-pressed]`, `.ds-pagination` (`aria-current` on the page).
@@ -176,7 +180,7 @@ Buttons are 44 px tall (`.ds-btn`, `.ds-btn-icon`) to keep touch targets; `.ds-b
 | Code | `.ds-code` (+ `.ds-code-header` with a `.ds-copy` button) `> pre` | Dark block in both themes; scrolls inside |
 | Tree | `ul.ds-tree[role=tree]`, `.ds-tree-item` (`aria-current`), `button.ds-tree-toggle[aria-expanded]`, `.ds-tree-count` | Children indent on a hairline guide. Notes uses a native details disclosure for its branches. |
 | Icon picker | `ul.ds-icon-grid > li > button.ds-icon-choice[aria-pressed]` | Pops on press |
-| Sign-in | `section.ds-auth > .ds-auth-card` (`.ds-auth-brand`, `h1.ds-auth-title`, `.ds-auth-lede`, form of `.ds-field`, `.ds-auth-footnote`) | Visible labels, one primary action |
+| Sign-in | `application/_auth` renders `.ds-auth-layout` with a brand panel and a form of `.ds-field` controls | The public entry, first-run screen and catalogue share the layout. Mobile shows the form and the language and theme controls. |
 
 ### Conversation (`/design#design-chat`)
 The chat screens use only these. The `n-chat-*` / `n-composer-*` classes stay on the markup as hooks for Stimulus and tests; they carry layout only, never colour, radius or motion.
@@ -190,9 +194,19 @@ The chat screens use only these. The `n-chat-*` / `n-composer-*` classes stay on
 | Progress | `.ds-phase` (`.ds-phase-indicator`, `.ds-phase-copy`, `.ds-phase-title`, `.ds-phase-detail`) | Signal green, pulses; one step at a time from `nosia.chat.phases.*` |
 | Tool calls | `.ds-tool-calls > code.ds-tool-call > .ds-tool-call-name` | Monospace chips |
 | Usage | `dl.ds-values`, `.ds-meter` + `.ds-meter-segment(-alt)` with `style="--share: N"`, `.ds-meter-key(-alt)`, `.ds-inset` | Second series is dashed so it reads without colour; `data-empty="true"` for no usage |
-| History | `.ds-palette-search` followed by `.ds-palette-results` with dated groups of `ul.ds-navlist > li > a.ds-navlist-item` | The rail and Cmd+K / Ctrl+K open the modal on chat pages. The existing navigation sheet carries history on phones. Search matches title and account. Arrow keys move through matches, Enter opens one, and Escape closes the dialog. |
+| History | `.ds-palette-search` followed by `.ds-palette-results` with dated groups of `ul.ds-navlist > li > a.ds-navlist-item` | On large screens, the same arrow in the rail collapses and reopens the conversation column. Cmd+K / Ctrl+K focuses the column’s search or opens the palette when the column is closed. The navigation sheet carries history on phones. Search matches title and account. Arrow keys move through matches, Enter opens one, and Escape closes the dialog. |
 | Composer | `.ds-composer` > `.ds-composer-surface` > editor or `.ds-composer-input`, `.ds-composer-errors`, `.ds-composer-actions` (`.ds-composer-control`, `.ds-composer-count`, `.ds-composer-send`, `.ds-composer-stop`); `.ds-composer-meta`, `.ds-composer-notice` | 44 px targets, press spring, focus ring on the whole surface |
 | Composer menus | Tools: `.ds-composer-popover` with `.ds-menu-heading` and `label.ds-menu-check` + `input.ds-checkbox`; skills: `.ds-listbox[role=listbox] > .ds-option[role=option][aria-selected]` with `.ds-option-name` / `.ds-option-detail` | |
+
+### Home dashboard (`dashboards/show`)
+A command centre built from existing components; its screen classes live in `dashboard_home.css` (unlayered, like `composer.css`).
+
+| Part | Markup | Notes |
+| --- | --- | --- |
+| Hero | `.n-dashboard-hero` > `.ds-page-scope`, `h1.n-dashboard-greeting`, `.n-dashboard-lede`, the chat composer (`chats/_form`), `ul.n-dashboard-suggestions > button.n-dashboard-suggestion` | Suggestions fill the composer through `prompt_suggestions_controller.js`; the send button stays the only primary action |
+| Resume | `.n-dashboard-feature` (latest conversation), `.n-dashboard-rows > .n-dashboard-row`, notes as `.ds-navcard.ds-navcard-stacked` | Hover tints and nudges the arrow; cards never move |
+| Pulse | `.ds-panel.n-dashboard-pulse` with `.ds-stat-label`, `.ds-stat-value`, `.ds-bar` per source status, `.ds-sparkline-compact` | Pending bars use sky, failed bars red, ready bars the accent |
+| Entrance | `.n-dashboard-reveal` | Short rise in sequence; none under reduced motion |
 
 ### Density
 Add `.density-compact` on a container to tighten buttons, fields, tables, stats and badges — never a second component set.
