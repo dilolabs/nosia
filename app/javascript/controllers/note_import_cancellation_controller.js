@@ -1,6 +1,7 @@
 // Attach to import cancellation with button and error targets, the receipt, and translated copy.
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
+import { confirmWithDialog } from "controllers/confirmation_dialog"
 import { post, UploadRejection } from "controllers/note_import_upload"
 
 export default class extends Controller {
@@ -19,7 +20,7 @@ export default class extends Controller {
   }
 
   async discard() {
-    if (this.request || !window.confirm(this.confirmValue)) return
+    if (this.request || !await confirmWithDialog(this.confirmValue) || !this.element.isConnected) return
 
     const request = this.request = new AbortController()
     this.timeout = setTimeout(() => request.abort(), 15_000)

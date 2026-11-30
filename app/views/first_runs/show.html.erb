@@ -1,18 +1,14 @@
-<section class="ds-auth">
-  <div class="ds-auth-card">
-    <p class="ds-auth-brand"><%= image_tag "nosia-logo.png", alt: "" %><%= t("nosia.auth.brand") %> <span class="ds-badge"><%= t("nosia.auth.beta") %></span></p>
-    <h1 class="ds-auth-title"><%= t("nosia.auth.first_run_title") %></h1>
-    <p class="ds-auth-lede"><%= t("nosia.auth.first_run_lede") %></p>
-    <%= form_with model: @user, url: first_run_path do |form| %>
-      <div class="ds-field">
-        <%= form.label :email, t("nosia.auth.email_label"), class: "ds-label" %>
-        <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", placeholder: t("nosia.auth.email_placeholder"), value: params[:email], class: "ds-input" %>
-      </div>
-      <div class="ds-field">
-        <%= form.label :password, t("nosia.auth.password_label"), class: "ds-label" %>
-        <%= form.password_field :password, required: true, autocomplete: "new-password", placeholder: t("nosia.auth.password_placeholder"), maxlength: 72, class: "ds-input" %>
-      </div>
-      <%= form.submit t("nosia.auth.sign_up"), class: "ds-btn ds-btn-primary ds-btn-block" %>
-    <% end %>
-  </div>
-</section>
+<% content_for :standalone_auth, true %>
+<%= render layout: "application/auth", locals: { title: t("nosia.auth.first_run_title"), description: t("nosia.auth.first_run_lede") } do %>
+  <%= form_with model: @user, url: first_run_path do |form| %>
+    <div class="ds-field">
+      <%= form.label :email, t("nosia.auth.email_label"), class: "ds-label" %>
+      <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", placeholder: t("nosia.auth.email_placeholder"), value: params[:email], class: "ds-input" %>
+    </div>
+    <div class="ds-field">
+      <%= form.label :password, t("nosia.auth.password_label"), class: "ds-label" %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password", placeholder: t("nosia.auth.password_placeholder"), maxlength: 72, class: "ds-input" %>
+    </div>
+    <%= form.submit t("nosia.auth.sign_up"), class: "ds-btn ds-btn-primary ds-btn-block" %>
+  <% end %>
+<% end %>

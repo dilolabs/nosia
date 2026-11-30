@@ -18,8 +18,7 @@
       <button type="button" class="n-notes-button" autofocus
               command="close" commandfor="<%= id %>" popovertarget="<%= id %>" popovertargetaction="hide"
               data-action="notes-action-dialog#dismiss"><%= t("nosia.actions.cancel") %></button>
-      <%= button_to submit_label, path, method:, class: "n-notes-button n-notes-menu-danger",
-                    form: { data: { turbo_confirm: confirmation } } %>
+      <%= button_to submit_label, path, method:, class: "n-notes-button n-notes-menu-danger" %>
     </div>
   </dialog>
 </div>

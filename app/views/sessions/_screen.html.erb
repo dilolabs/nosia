@@ -1,0 +1,10 @@
+<% content_for :standalone_auth, true %>
+<%= render layout: "application/auth", locals: { title: t("nosia.auth.sign_in_title"), description: t("nosia.auth.sign_in_lede") } do %>
+  <%= render "sessions/form", user: User.new %>
+  <% if registrations_allowed? %>
+    <details class="ds-auth-registration ds-disclosure">
+      <summary><%= t("nosia.auth.sign_up") %></summary>
+      <%= render "users/form", user: User.new %>
+    </details>
+  <% end %>
+<% end %>

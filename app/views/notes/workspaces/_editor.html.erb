@@ -37,13 +37,14 @@
   </div>
   <%# Lexxy uses a form-associated element. Its HTML value is escaped in the attribute
       and comes only from Note's allowlist (also on a validation rerender). %>
-  <%= form.lexxy_rich_text_area :body_html, id: "notes-body", attachments: "false",
-                                value: form_body_html || note.body_html.to_s,
-                                data: { note_autosave_target: "editor", controller: "note-checklist",
-                                        note_checklist_html_value: form_body_html || note.body_html.to_s,
-                                        action: "lexxy:initialize->note-checklist#restore click->note-checklist#toggle mousemove->note-editor#trackBlock" } do %>
-    <%= render "notes/workspaces/slash_menu" %>
-  <% end %>
+  <%= render "application/rich_text_editor", form: form, field: :body_html,
+        content: render("notes/workspaces/slash_menu"),
+        options: {
+          id: "notes-body", value: form_body_html || note.body_html.to_s,
+          data: { note_autosave_target: "editor", controller: "note-checklist",
+                  note_checklist_html_value: form_body_html || note.body_html.to_s,
+                  action: "lexxy:initialize->note-checklist#restore click->note-checklist#toggle mousemove->note-editor#trackBlock" }
+        } %>
   <button type="button" class="n-notes-block-plus" hidden data-note-editor-target="plus" data-action="note-editor#openBlockMenu"
           aria-label="<%= t("nosia.notes.slash.open") %>" title="<%= t("nosia.notes.slash.open") %>">+</button>
   <div class="n-notes-actions n-notes-save-row">

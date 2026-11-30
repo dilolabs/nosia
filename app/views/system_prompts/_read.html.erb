@@ -1,7 +1,7 @@
 <%# locals: (prompt:) %>
 <div class="n-workspace n-settings-tool" data-settings-tool data-settings-screen="<%= settings_tool_account_route? ? 'account-prompt' : 'prompt' %>">
   <% actions = link_to(t("nosia.settings_tools.prompt_edit_action"), prompt_workspace_edit_path(prompt), class: "n-workspace-button n-workspace-primary") if prompt_workspace_editable?(prompt) %>
-  <%= render "settings_tools/header", title: t("nosia.settings_tools.prompt_title"), trail: prompt_workspace_trail(prompt), scope_label: t("nosia.workspace.account", name: prompt.account.name), actions: actions %>
+  <%= render "settings_tools/header", title: t("nosia.settings_tools.prompt_title"), trail: prompt_workspace_trail(prompt), scope_label: account_scope_label(prompt.account), actions: actions %>
   <%= render "settings_tools/feedback" %>
   <% if settings_tool_account_route? %>
     <p class="ds-badge" data-prompt-state><%= t(prompt.persisted? ? "nosia.settings_tools.prompt_saved" : "nosia.settings_tools.prompt_builtin") %></p>

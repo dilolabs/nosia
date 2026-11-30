@@ -1,14 +1,1 @@
-<section class="ds-auth">
-  <div class="ds-auth-card">
-    <p class="ds-auth-brand"><%= image_tag "nosia-logo.png", alt: "" %><%= t("nosia.auth.brand") %> <span class="ds-badge"><%= t("nosia.auth.beta") %></span></p>
-    <h1 class="ds-auth-title"><%= t("nosia.auth.sign_in_title") %></h1>
-    <p class="ds-auth-lede"><%= t("nosia.auth.sign_in_lede") %></p>
-    <% unless Current.user %>
-      <%= render "sessions/form", user: User.new %>
-      <% if registrations_allowed? %>
-        <p class="ds-auth-footnote"><%= t("nosia.auth.or_sign_up") %></p>
-        <%= render "users/form", user: User.new %>
-      <% end %>
-    <% end %>
-  </div>
-</section>
+<%= render "sessions/screen" %>

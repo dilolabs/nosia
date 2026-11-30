@@ -1,0 +1,11 @@
+<%# locals: (id:, title:, confirm_label:, cancel_label:, message: nil, specimen: false) %>
+<dialog id="<%= id %>" class="ds-dialog ds-confirmation" aria-labelledby="<%= id %>-title" aria-describedby="<%= id %>-message"
+        <%= tag.attributes(data: { design_specimen_target: "dialog", action: "click->design-specimen#dialogClick" }) if specimen %>>
+  <div class="ds-confirmation-icon"><%= icon("trash-bin") %></div>
+  <h2 id="<%= id %>-title"><%= title %></h2>
+  <p id="<%= id %>-message" data-confirmation-message><%= message %></p>
+  <form method="dialog" class="ds-confirmation-actions">
+    <button type="submit" value="cancel" class="ds-btn ds-btn-secondary" autofocus><%= cancel_label %></button>
+    <button type="submit" value="confirm" class="ds-btn ds-btn-danger"><%= confirm_label %></button>
+  </form>
+</dialog>
