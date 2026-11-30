@@ -1,7 +1,9 @@
-<div class="n-title-container">
-  <h2 class="n-main-title mt-0.5 mb-2"><%= title %></h2>
-</div>
-
-<div class="n-form-container">
+<section class="n-account-form-page">
+  <header class="ds-page-header">
+    <h1 class="ds-page-title"><%= title %></h1>
+    <% unless account.persisted? %>
+      <p class="ds-page-description"><%= t("nosia.accounts.create_help") %></p>
+    <% end %>
+  </header>
   <%= render "form", account: account %>
-</div>
+</section>

@@ -10,6 +10,7 @@ fr:
       prompt_title: Instructions système
       prompt_edit: Modifier les instructions système
       prompt_open: Ouvrir les instructions
+      prompt_open_named: "Ouvrir %{kind} de %{account}"
       prompt_edit_action: Modifier les instructions
       account_default: Instructions par défaut du compte
       user_specific: Instructions propres à un utilisateur
@@ -44,6 +45,7 @@ fr:
       create_token: Créer un jeton
       token_name: Nom du jeton
       default_account: Compte par défaut
+      token_meta_html: "Compte par défaut : %{account} · créé %{time}"
       account_help: Choisissez le compte par défaut des requêtes utilisant ce jeton.
       generate: Générer
       generating: Génération…

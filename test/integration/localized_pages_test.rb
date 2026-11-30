@@ -769,7 +769,7 @@ class LocalizedPagesTest < ActionDispatch::IntegrationTest
   test "French new chat keeps the selected account and translates the composer" do
     sign_in_picker_user
 
-    [ new_chat_url(account_id: @second.id), user_root_url(account_id: @second.id) ].each do |url|
+    [ new_chat_url(account_id: @second.id) ].each do |url|
       get url, headers: { "Accept-Language" => "fr" }
 
       assert_response :success

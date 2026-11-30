@@ -100,16 +100,17 @@ class SettingsToolsWorkflowsTest < ApplicationSystemTestCase
     assert_equal [ before.first, before.last + 1 ], [ User.count, AccountUser.count ]
     tools_record("member-workflow", { stage: "added", membership_delta: 1, user_delta: 0, correct_context: true })
 
-    dismiss_confirm confirmation do
-      find("form[action='#{path}']").click_button "Remove member"
-    end
+    find("form[action='#{path}']").click_button "Remove member"
+    assert_selector "#app-confirmation:modal p", text: confirmation
+    within("#app-confirmation") { click_button "Cancel" }
     assert AccountUser.exists?(membership.id)
     assert_selector "form[action='#{path}']"
     tools_record("member-workflow", { stage: "dismissed", membership_present: true })
 
     tools_tab_to("form[action='#{path}'] button")
     assert_selector "form[action='#{path}'] button:focus"
-    accept_confirm(confirmation) { page.send_keys(:enter) }
+    page.send_keys(:enter)
+    within("#app-confirmation:modal") { click_button "Confirm" }
     assert_no_selector "form[action='#{path}']", visible: :all
     tools_status("nosia.accounts.user_removed")
     refute AccountUser.exists?(membership.id)
@@ -189,17 +190,16 @@ class SettingsToolsWorkflowsTest < ApplicationSystemTestCase
 
       path = index_path == api_tokens_path ? api_token_path(token) : account_api_token_path(@second, token)
       confirmation = I18n.t("nosia.settings_tools.revoke_confirm", locale: :en, name: token.name, account: @second.name)
-      dismiss_confirm confirmation do
-        find("form[action='#{path}']").click_button "Revoke token"
-      end
+      find("form[action='#{path}']").click_button "Revoke token"
+      assert_selector "#app-confirmation:modal p", text: confirmation
+      within("#app-confirmation") { click_button "Cancel" }
       assert ApiToken.exists?(token.id)
       assert_selector "form[action='#{path}']"
       assert ApiToken.authenticate_token(plain) == token, "Dismissing confirmation must leave the exact token usable"
       tools_record("token-workflow", { stage: "dismissed", token_present: true, authentication_preserved: true })
 
-      accept_confirm confirmation do
-        find("form[action='#{path}']").click_button "Revoke token"
-      end
+      find("form[action='#{path}']").click_button "Revoke token"
+      within("#app-confirmation:modal") { click_button "Confirm" }
       assert_current_path index_path
       tools_status("nosia.settings_tools.token_removed")
       assert_no_selector "form[action='#{path}']", visible: :all
@@ -550,7 +550,9 @@ class SettingsToolsWorkflowsTest < ApplicationSystemTestCase
 
     def tools_busy_removal(path, label, busy, confirmation, status)
       tools_hold_request(path, "delete")
-      accept_confirm(confirmation) { find("form[action='#{path}']").click_button(label) }
+      find("form[action='#{path}']").click_button(label)
+      assert_selector "#app-confirmation:modal p", text: confirmation
+      within("#app-confirmation") { click_button "Confirm" }
       selector = "form[action='#{path}'] button[disabled]"
       assert_selector selector, exact_text: busy
       tools_assert_busy(selector, label)

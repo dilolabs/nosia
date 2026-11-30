@@ -223,7 +223,8 @@ class McpWorkspaceSystemTest < ApplicationSystemTestCase
         assert_equal "Public note", server.reload.notes
         mcp_tab_to("[data-mcp-danger] button")
         mcp_assert_focus
-        accept_confirm { page.send_keys(:enter) }
+        page.send_keys(:enter)
+        within("#app-confirmation:modal") { click_button "Confirm" }
         assert_current_path account_mcp_servers_path(@second)
         assert_not McpServer.exists?(server.id)
 

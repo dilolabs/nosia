@@ -143,10 +143,13 @@ class AgentSkillsWorkspaceSystemTest < ApplicationSystemTestCase
       JS
       confirmation = /#{Regexp.escape(skill.name)}.*#{Regexp.escape(account.name)}/
       before = skill.attributes
-      dismiss_confirm(confirmation) { find("button[data-skill-delete]").click }
+      find("button[data-skill-delete]").click
+      assert_selector "#app-confirmation:modal p", text: confirmation
+      within("#app-confirmation") { click_button "Cancel" }
       assert_equal before, skill.reload.attributes
       assert_empty page.evaluate_script("window.skillsDeleteRequests")
-      accept_confirm(confirmation) { find("button[data-skill-delete]").click }
+      find("button[data-skill-delete]").click
+      within("#app-confirmation:modal") { click_button "Confirm" }
       assert_current_path index
       assert_equal 1, page.evaluate_script("window.skillsDeleteRequests.length")
       assert_not AgentSkill.exists?(skill.id)

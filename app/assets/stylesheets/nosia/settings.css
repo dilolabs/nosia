@@ -1,3 +1,20 @@
 .n-settings-grid { @apply grid min-w-0 grid-cols-1 items-stretch gap-4 md:grid-cols-2; }
 /* Settings cards are .ds-navcard (design_system_layout.css). */
 main:has([data-settings-workspace]) { min-width: 0; scroll-padding-block-end: 6rem; }
+
+/* Hub: two groups of navigation cards, each card with a live count. */
+.n-settings-workspace { display: grid; gap: clamp(1.5rem, 3vw, 2.25rem); }
+.n-settings-group { display: grid; gap: .875rem; min-inline-size: 0; }
+.n-settings-group-heading { display: grid; gap: .25rem; }
+.n-settings-group-heading h2 { margin: 0; font: 650 1.125rem/1.3 var(--font-display); letter-spacing: -.01em; }
+.n-settings-group-heading p { margin: 0; color: var(--ds-text-muted); font-size: .875rem; }
+.n-settings-card { block-size: 100%; align-content: start; padding: 1.25rem; }
+.n-settings-card-stat {
+  grid-column: 2 / -1; justify-self: start; margin-block-start: .5rem; padding: .125rem .5rem;
+  border-radius: 999px; background: var(--ds-surface-sunken); color: var(--ds-text-muted);
+  font-size: .75rem; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+.n-settings-empty { padding-block: clamp(2rem, 6vw, 3.5rem); }
+.n-settings-empty p { max-inline-size: 46ch; margin: 0; color: var(--ds-text-muted); font-size: .875rem; }
+.n-settings-empty .ds-btn { margin-block-start: .5rem; }
+.n-settings-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }

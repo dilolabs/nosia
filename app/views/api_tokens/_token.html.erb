@@ -1,5 +1,16 @@
 <%# locals: (token:) %>
-<li class="ds-row" data-token-row>
-  <div class="ds-row-main"><h3 class="n-workspace-section-title" data-token-title><%= token.name %></h3><p class="n-workspace-help"><%= t("nosia.settings_tools.default_account") %>: <%= token.account.name %></p><p class="n-workspace-help" data-token-security><%= t("nosia.settings_tools.token_security") %></p></div>
-  <%= button_to t("nosia.settings_tools.revoke"), @account ? account_api_token_path(@account, token) : api_token_path(token), method: :delete, class: "n-workspace-button n-workspace-danger", data: { turbo_confirm: t("nosia.settings_tools.revoke_confirm", name: token.name, account: token.account.name), turbo_submits_with: t("nosia.settings_tools.revoking") } %>
+<li class="ds-row n-token-row" data-token-row>
+  <div class="ds-row-identity">
+    <span class="ds-row-icon"><%= icon("key") %></span>
+    <div class="ds-row-main">
+      <h3 class="ds-row-title" data-token-title><%= token.name %></h3>
+      <p class="ds-row-detail"><%= t("nosia.settings_tools.token_meta_html", account: token.account.name, time: format_relative_time(token.created_at)) %></p>
+    </div>
+  </div>
+  <div class="ds-row-actions">
+    <%= button_to @account ? account_api_token_path(@account, token) : api_token_path(token), method: :delete, class: "ds-btn ds-btn-ghost ds-btn-danger-text",
+          data: { turbo_confirm: t("nosia.settings_tools.revoke_confirm", name: token.name, account: token.account.name), turbo_submits_with: t("nosia.settings_tools.revoking") } do %>
+      <%= icon("trash-bin") %><%= t("nosia.settings_tools.revoke") %>
+    <% end %>
+  </div>
 </li>

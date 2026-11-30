@@ -1,6 +1,28 @@
 fr:
   nosia:
     settings:
+      groups:
+        assistant: "Assistant"
+        assistant_help: "Comment Nosia répond : compétences réutilisables et instructions qu’il suit."
+        connections: "Connexions"
+        connections_help: "Ce que Nosia peut atteindre : outils externes via MCP et accès par l’API."
+      stats:
+        skills_none: "Aucune compétence"
+        prompts_none: "Aucune instruction"
+        mcp_none: "Aucun serveur"
+        tokens_none: "Aucun jeton"
+        skills:
+          one: "1 compétence · %{enabled} active"
+          other: "%{count} compétences · %{enabled} actives"
+        prompts:
+          one: "1 jeu d’instructions"
+          other: "%{count} jeux d’instructions"
+        mcp:
+          one: "1 serveur · %{ready} connecté"
+          other: "%{count} serveurs · %{ready} connectés"
+        tokens:
+          one: "1 jeton actif"
+          other: "%{count} jetons actifs"
       description: "Configurez le comportement des assistants et les intégrations."
       skills_description: "Gérez les instructions réutilisables et leur déclenchement."
       tokens_description: "Créez et révoquez vos jetons personnels d’accès à l’API."

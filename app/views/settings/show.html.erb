@@ -1,11 +1,31 @@
 <section class="n-workspace n-settings-workspace" data-settings-workspace>
-  <%= render "workspaces/header", title: t("nosia.nav.settings"),
+  <%= render "workspaces/header", title: t("nosia.nav.settings"), description: t("nosia.settings.description"),
       show_new_chat: true,
       trail: [ { label: t("nosia.nav.home"), path: user_root_path }, { label: t("nosia.nav.settings"), path: nil } ] %>
-  <ul class="n-settings-grid !list-none" role="list">
-    <%= render "card", path: agent_skills_path, title: t("nosia.skills.title"), description: t("nosia.settings.skills_description"), icon: "svg/code-bracket.svg" %>
-    <%= render "card", path: api_tokens_path, title: t("nosia.tokens.title"), description: t("nosia.settings.tokens_description"), icon: "svg/key.svg" %>
-    <%= render "card", path: mcp_servers_path, title: t("nosia.mcp.title"), description: t("nosia.settings.mcp_description"), icon: "svg/server.svg" %>
-    <%= render "card", path: system_prompts_path, title: t("nosia.prompts.title"), description: t("nosia.settings.prompts_description"), icon: "svg/chats.svg" %>
-  </ul>
+
+  <section class="n-settings-group" aria-labelledby="settings-assistant-title">
+    <div class="n-settings-group-heading">
+      <h2 id="settings-assistant-title"><%= t("nosia.settings.groups.assistant") %></h2>
+      <p><%= t("nosia.settings.groups.assistant_help") %></p>
+    </div>
+    <ul class="n-settings-grid ds-stagger !list-none" role="list">
+      <%= render "card", path: agent_skills_path, title: t("nosia.skills.title"), description: t("nosia.settings.skills_description"), icon: "code-bracket",
+            stat: (settings_stat(:skills, @summary.skills_count, enabled: @summary.enabled_skills_count) if @summary) %>
+      <%= render "card", path: system_prompts_path, title: t("nosia.prompts.title"), description: t("nosia.settings.prompts_description"), icon: "chats",
+            stat: (settings_stat(:prompts, @summary.prompts_count) if @summary) %>
+    </ul>
+  </section>
+
+  <section class="n-settings-group" aria-labelledby="settings-connections-title">
+    <div class="n-settings-group-heading">
+      <h2 id="settings-connections-title"><%= t("nosia.settings.groups.connections") %></h2>
+      <p><%= t("nosia.settings.groups.connections_help") %></p>
+    </div>
+    <ul class="n-settings-grid ds-stagger !list-none" role="list">
+      <%= render "card", path: mcp_servers_path, title: t("nosia.mcp.title"), description: t("nosia.settings.mcp_description"), icon: "server",
+            stat: (settings_stat(:mcp, @summary.mcp_servers_count, ready: @summary.ready_mcp_servers_count) if @summary) %>
+      <%= render "card", path: api_tokens_path, title: t("nosia.tokens.title"), description: t("nosia.settings.tokens_description"), icon: "key",
+            stat: (settings_stat(:tokens, @summary.api_tokens_count) if @summary) %>
+    </ul>
+  </section>
 </section>

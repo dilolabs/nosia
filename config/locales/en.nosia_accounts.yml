@@ -17,6 +17,10 @@ en:
   nosia:
     accounts:
       add: "Add account"
+      switch: "Switch account"
+      create: "Create account"
+      create_help: "Give this account a name. It will have its own notes, conversations, and sources."
+      name_example: "e.g. Studio or Personal"
       new: "New Account"
       edit: "Edit Account %{name}"
       name: "Account name"

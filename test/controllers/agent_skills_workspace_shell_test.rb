@@ -8,7 +8,7 @@ class AgentSkillsWorkspaceShellTest < ActionDispatch::IntegrationTest
   setup { sign_in_overview }
 
   test "list and details have one heading breadcrumb scope and no conversation drawer" do
-    [ [ agent_skills_path, "Default account: #{@first.name}" ],
+    [ [ agent_skills_path, "Account: #{@first.name}" ],
       [ account_agent_skills_path(@second), "Account: #{@second.name}" ],
       [ account_agent_skill_path(@second, workspace_skill(:skills_second)), "Account: #{@second.name}" ] ].each do |path, scope|
       assert_no_enqueued_jobs { get path }

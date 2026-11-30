@@ -58,6 +58,9 @@ en:
       missing_registration: This integration’s configuration definition is unavailable. Existing settings are preserved.
       stdio_unavailable: Local process connections are disabled on this deployment.
       stdio_admin_required: Only instance administrators can configure local process connections.
+      stdio_admin_required_short: "Admins only"
+      capabilities_label: "Capabilities"
+      stdio_unavailable_short: "Unavailable here"
       legacy_sse_migration: Switch to Streamable HTTP and enter the new endpoint provided by your MCP server. Legacy SSE connections are no longer supported.
       legacy_sse_unavailable: Legacy SSE unavailable
       remote_failure: Could not connect to the MCP server

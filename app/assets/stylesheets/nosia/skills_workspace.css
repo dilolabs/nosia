@@ -55,3 +55,6 @@ main:has([data-skills-workspace]) { min-width: 0; scroll-padding-block-end: 7rem
 @media (min-width: 1280px) {
   .n-skills-workspace .n-skills-form-layout { grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr); }
 }
+/* Keep the legend inside the panel instead of sitting on its border. */
+.n-skills-behavior > legend { float: inline-start; inline-size: 100%; margin-block-end: 1rem; padding: 0; }
+.n-skills-behavior > legend + * { clear: both; }

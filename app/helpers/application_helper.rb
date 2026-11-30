@@ -14,6 +14,20 @@ module ApplicationHelper
     sanitize html, tags: SANITIZED_MARKDOWN_TAGS, attributes: SANITIZED_MARKDOWN_ATTRIBUTES
   end
 
+  # Which account a page uses only matters when there is more than one to choose from.
+  # @return [Boolean] Whether the signed-in user belongs to two accounts or more
+  def multiple_accounts?
+    return @multiple_accounts if defined?(@multiple_accounts)
+
+    @multiple_accounts = Current.user.present? && Current.user.accounts.limit(2).count > 1
+  end
+
+  # @param account [Account, nil] The account a page works in
+  # @return [String, nil] "Account: name", only when the user could be in another account
+  def account_scope_label(account)
+    t("nosia.workspace.account", name: account.name) if account && multiple_accounts?
+  end
+
   def registrations_allowed?
     ActiveModel::Type::Boolean.new.cast(ENV["REGISTRATIONS_ALLOWED"])
   end

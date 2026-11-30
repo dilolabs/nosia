@@ -1,5 +1,5 @@
 <div class="n-workspace n-settings-tool" data-settings-tool data-settings-screen="members">
-  <%= render "settings_tools/header", title: t("nosia.settings_tools.members_title"), description: t("nosia.settings_tools.members_description"), scope_label: t("nosia.workspace.account", name: @account.name), trail: settings_tool_trail(resource: t("nosia.settings_tools.members_title"), path: account_account_users_path(@account)) %>
+  <%= render "settings_tools/header", title: t("nosia.settings_tools.members_title"), description: t("nosia.settings_tools.members_description"), scope_label: account_scope_label(@account), trail: settings_tool_trail(resource: t("nosia.settings_tools.members_title"), path: account_account_users_path(@account)) %>
   <%= render "settings_tools/feedback" %>
   <%= render "form" %>
 

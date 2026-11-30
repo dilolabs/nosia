@@ -17,6 +17,10 @@ fr:
   nosia:
     accounts:
       add: "Ajouter un compte"
+      switch: "Changer de compte"
+      create: "Créer le compte"
+      create_help: "Donnez un nom à ce compte. Il aura ses propres notes, conversations et sources."
+      name_example: "Ex. Studio ou Personnel"
       new: "Nouveau compte"
       edit: "Modifier le compte %{name}"
       name: "Nom du compte"
