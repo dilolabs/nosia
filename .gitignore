@@ -43,3 +43,6 @@
 
 # Isolated development worktrees
 /.worktrees/
+
+# Marketing screenshots (regenerate with test/system/marketing_screenshots_test.rb)
+/marketing/screenshots/
