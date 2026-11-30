@@ -8,7 +8,7 @@
      data-composer-sources-account-id-value="<%= chat.account_id %>"
      data-composer-sources-chat-id-value="<%= chat.id if chat.persisted? %>"
      data-action="chat-account:reset@window->composer-sources#reset chat-account:reset@window->composer-chrome#reset keydown.esc->composer-chrome#escape keydown->composer-chrome#linkShortcut:capture click@document->composer-chrome#outside resize@window->composer-chrome#positionTools">
-  <div class="n-composer-surface ds-composer-surface">
+  <div class="n-composer-surface ds-composer-surface ds-thinking">
     <%= form.label field, t("nosia.chat.message"), class: "sr-only" %>
     <%= form.lexxy_rich_text_area field, id: editor_id,
       permitted_attachment_types: "application/pdf", toolbar: '{"upload":"file"}',
@@ -65,8 +65,8 @@
     </div>
   </div>
   <div class="n-composer-meta ds-composer-meta">
-    <span id="chat-account-help"><%= t("nosia.chat.account_help") %></span>
-    <span class="n-composer-hints"><%= t(skills.any? ? "nosia.chat.keyboard_with_skills" : "nosia.chat.keyboard") %></span>
+    <span id="chat-account-help" class="sr-only"><%= t("nosia.chat.account_help") %></span>
+    <span class="n-composer-hints ds-composer-hints"><%= t(skills.any? ? "nosia.chat.keyboard_with_skills_html" : "nosia.chat.keyboard_html") %></span>
+    <p class="n-composer-notice ds-composer-notice"><%= icon("info") %><%= t("nosia.chat.disclaimer") %></p>
   </div>
-  <p class="n-composer-notice ds-composer-notice"><%= t("nosia.chat.disclaimer") %></p>
 </div>

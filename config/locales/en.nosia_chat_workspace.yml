@@ -34,6 +34,8 @@ en:
       setup_account: Set up an account
       retry: Retry
       delete_title: Delete this conversation?
+      history_delete_label: "Delete conversation: %{title}"
+      history_delete_description: "“%{title}” and all its messages will be permanently deleted."
       delete_description: This conversation and all its messages will be permanently deleted. This action cannot be undone.
       cancel: Cancel
       deleting: Deleting…

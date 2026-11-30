@@ -47,7 +47,7 @@ class ChatMessageRenderingTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(@chat, :messages)}", count: 1
     assert_select "##{dom_id(workspace(:messages, :workspace_answer), :content)}", count: 1
     assert_select "turbo-frame[id='#{dom_id(@chat)}_message_form']", count: 1
-    assert_select "section#chat-usage-details > h2#chat-usage-summary", text: I18n.t("nosia.chat_workspace.usage_details"), count: 1
+    assert_select "details#chat-usage-details > summary#chat-usage-summary", text: I18n.t("nosia.chat_workspace.usage_details"), count: 1
     assert_select "#chat-usage-details > ##{dom_id(@chat, :token_totals)}", count: 1
     assert_select "##{dom_id(@chat, :token_totals)} summary", count: 0
   end
@@ -329,7 +329,7 @@ class ChatMessageRenderingTest < ActionDispatch::IntegrationTest
       assert_select payload, "[data-chat-total-output]", text: "27"
       current.at_css("##{dom_id(@chat, :token_totals)}").replace(replacement.at_css("template").inner_html)
 
-      assert_select current, "section#chat-usage-details > h2#chat-usage-summary", count: 1, text: I18n.t("nosia.chat_workspace.usage_details", locale: locale)
+      assert_select current, "details#chat-usage-details > summary#chat-usage-summary", count: 1, text: I18n.t("nosia.chat_workspace.usage_details", locale: locale)
       assert_select current, "#chat-usage-details > ##{dom_id(@chat, :token_totals)}", count: 1
       assert_select current, "#chat-usage-details [data-chat-total-input]", text: "127"
       assert_select current, "#chat-usage-details [data-chat-total-output]", text: "27"

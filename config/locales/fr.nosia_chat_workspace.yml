@@ -34,6 +34,8 @@ fr:
       setup_account: Configurer un compte
       retry: Réessayer
       delete_title: Supprimer cette conversation ?
+      history_delete_label: "Supprimer la conversation « %{title} »"
+      history_delete_description: "« %{title} » et tous ses messages seront définitivement supprimés."
       delete_description: Cette conversation et tous ses messages seront définitivement supprimés. Cette action est irréversible.
       cancel: Annuler
       deleting: Suppression…

@@ -37,8 +37,9 @@ class PremiumChatHeaderSystemTest < ApplicationSystemTestCase
     end
   end
 
-  test "single distribution replaces the table without hiding values" do
+  test "expanded usage reads exact values and a single distribution" do
     premium_contexts do |locale, width, height, dark|
+      orbite_open_chat_usage
       assert_selector "#chat-usage-details [data-chat-token-bar][aria-hidden=true]", count: 1
       assert_no_selector "#chat-usage-details table, #chat-usage-details details, #chat-usage-details [role=progressbar], .n-chat-toolbar [data-chat-account-label]", visible: :all
       assert_selector ".n-chat-header [data-chat-account-label]", text: @second.name, exact_text: true, count: 1
@@ -97,6 +98,7 @@ class PremiumChatHeaderSystemTest < ApplicationSystemTestCase
         assert_selector "lexxy-editor[connected]"
         orbite_theme(dark)
         premium_top
+        orbite_open_chat_usage
         assert_selector ".n-chat-header [data-chat-account-label]", text: @first.name, exact_text: true, count: 1
         { input: input, output: output, tokens: input + output }.each do |name, value|
           expected = I18n.with_locale(locale) { ApplicationController.helpers.number_with_delimiter(value) }

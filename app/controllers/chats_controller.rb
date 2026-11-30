@@ -47,7 +47,13 @@ class ChatsController < ApplicationController
 
   def destroy
     @chat.destroy
-    redirect_to root_path, status: :see_other
+    # Deleting another conversation from the history only removes its row; deleting the open one
+    # starts a new conversation in the same account.
+    if params[:history_origin].present? && params[:history_origin] != @chat.id.to_s && request.format.turbo_stream?
+      render turbo_stream: turbo_stream.remove("history-chat-#{@chat.id}")
+    else
+      redirect_to new_chat_path(account_id: @chat.account_id), status: :see_other
+    end
   end
 
   private
