@@ -1,4 +1,4 @@
-<%# locals: (chat:, navigation: false) %>
+<%# locals: (chat:, navigation: false, account_field: false) %>
 <% if chat.account.present? %>
   <% generating = chat.persisted? && chat.generating? %>
   <% skills = JSON.parse(agent_skill_autocomplete_data(chat.account)) %>
@@ -7,6 +7,7 @@
         data: { controller: "mcp-fields-sync", chat_account_target: "form", generation_busy: generating,
           action: "submit->chat-account#guard submit->mcp-fields-sync#copy" } do |form| %>
     <%= form.hidden_field :model, value: @selected_model if @selected_model.present? %>
+    <%= form.hidden_field :account_id, value: chat.account_id if account_field %>
     <div id="mcp-server-hidden-fields" data-mcp-fields-sync-target="hiddenFields"></div>
     <%= render "chats/composer", form: form, chat: chat, field: :prompt,
       skills: skills, generating: generating, stop_form_id: stop_form_id, navigation: navigation %>

@@ -1,12 +1,24 @@
 <% content_for :title, t("nosia.dashboard.title") %>
+<% turbo_exempts_page_from_cache %>
 <div class="n-dashboard" data-dashboard>
-  <header class="n-dashboard-heading n-workspace-heading-row">
-    <h1><%= t("nosia.dashboard.welcome") %></h1>
-  </header>
-  <div class="n-dashboard-top">
-    <%= render "composer", chat: @chat %>
-    <%= render "token_usages/overview", report: @report, title_id: "dashboard-usage-title" %>
-  </div>
-  <%= render "shortcuts", shortcuts: dashboard_shortcuts(account: @default_account) %>
-  <%= render "recent", conversations: @conversations, titles: @titles %>
+  <% if @account %>
+    <%= render "hero", account: @account, chat: @chat %>
+    <div class="n-dashboard-grid">
+      <div class="n-dashboard-main">
+        <%= render "resume_chats", chats: @dashboard.recent_chats, titles: @dashboard.chat_titles, account: @account %>
+        <%= render "resume_notes", notes: @dashboard.recent_notes, account: @account %>
+      </div>
+      <aside class="n-dashboard-aside" aria-label="<%= t("nosia.dashboard.workspace_title") %>">
+        <%= render "sources_pulse", counts: @dashboard.source_counts, account: @account %>
+        <%= render "usage_pulse", trend: @dashboard.usage_trend, total: @dashboard.usage_total, account: @account %>
+        <%= render "shortcuts", account: @account %>
+      </aside>
+    </div>
+  <% else %>
+    <header class="ds-page-header n-dashboard-setup">
+      <h1 class="ds-page-title"><%= t("nosia.dashboard.title") %></h1>
+      <p class="ds-page-description"><%= t("nosia.notes.no_account") %></p>
+      <%= link_to t("nosia.dashboard.setup_account"), accounts_path, class: "ds-btn ds-btn-primary" %>
+    </header>
+  <% end %>
 </div>

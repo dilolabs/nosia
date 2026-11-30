@@ -1,0 +1,12 @@
+<%# locals: (trend:, total:, account:) %>
+<section class="ds-panel n-dashboard-pulse n-dashboard-reveal" data-dashboard-usage aria-labelledby="dashboard-usage-title">
+  <div class="n-dashboard-pulse-heading">
+    <h2 id="dashboard-usage-title" class="ds-stat-label"><%= t("nosia.dashboard.week_usage") %></h2>
+    <%= link_to t("nosia.dashboard.details"), account_token_usage_path(account), class: "ds-link" %>
+  </div>
+  <p class="n-dashboard-figure-row">
+    <span class="ds-stat-value n-dashboard-figure"><%= number_to_human(total, format: "%n%u", units: { thousand: "k", million: "M", billion: "G" }) %></span>
+    <span class="n-dashboard-unit"><%= t("nosia.usage.token_unit", count: total) %></span>
+  </p>
+  <%= usage_sparkline(trend, css_class: "ds-sparkline-compact n-dashboard-sparkline", title: t("nosia.dashboard.week_trend"), area: true) %>
+</section>

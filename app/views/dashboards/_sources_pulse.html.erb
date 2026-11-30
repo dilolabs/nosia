@@ -1,0 +1,22 @@
+<%# locals: (counts:, account:) %>
+<section class="ds-panel n-dashboard-pulse n-dashboard-reveal" data-dashboard-sources aria-labelledby="dashboard-sources-title">
+  <div class="n-dashboard-pulse-heading">
+    <h2 id="dashboard-sources-title" class="ds-stat-label"><%= t("nosia.dashboard.sources_title") %></h2>
+    <%= link_to t("nosia.dashboard.manage"), account_sources_path(account), class: "ds-link" %>
+  </div>
+  <p class="ds-stat-value n-dashboard-figure" data-source-total><%= number_with_delimiter(counts[:total]) %></p>
+  <ul class="n-dashboard-statuses">
+    <% SourceRow::STATUSES.each do |status| %>
+      <% count = counts[:by_status][status] %>
+      <li>
+        <%= link_to account_sources_path(account, status: status), class: "n-dashboard-status n-dashboard-status-#{status}" do %>
+          <div class="ds-bar-row">
+            <span><%= t("nosia.dashboard.source_status.#{status}") %></span>
+            <span data-source-status-count><%= number_with_delimiter(count) %></span>
+          </div>
+          <div class="ds-bar" aria-hidden="true"><div class="ds-bar-fill" style="--value: <%= dashboard_share(count, counts[:total]) %>%"></div></div>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>
