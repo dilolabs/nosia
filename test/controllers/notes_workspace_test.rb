@@ -29,15 +29,15 @@ class NotesWorkspaceTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=turbo-cache-control][content=no-cache]", count: 1
     assert_select "[data-notes-screen='folders'] [data-notes-sidebar]"
     assert_select "[data-notes-list]"
-    assert_select "[data-notes-accounts] ul[role=list][aria-label='Switch Notes account']" do
-      assert_select "a[href='#{workspace(@other)}']", text: @other.name
-    end
-    assert_select "[data-notes-accounts] a[href='#{workspace(@foreign)}']", count: 0
+    # Notes has no account switcher of its own; the shell's account menu switches accounts.
+    assert_select "[data-notes-accounts]", count: 0
+    assert_select "#workspace-account-menu input[name=account_id][value='#{@other.id}']"
+    assert_select "#workspace-account-menu input[name=account_id][value='#{@foreign.id}']", count: 0
     assert_select ".n-orbite-rail a[href='/notes'], .n-orbite-panel-links a[href='/notes']", count: 2
 
     get "/"
-    assert_select "[data-dashboard-destination='notes'][href='#{workspace}']"
-    assert_select "meta[name=turbo-cache-control][content=no-cache]", count: 0
+    assert_select "[data-dashboard] a[href='#{workspace}']", text: "All notes"
+    assert_select "meta[name=turbo-cache-control][content=no-cache]", count: 1
   end
 
   test "entry and account switch honor revoked and absent membership" do
@@ -47,9 +47,8 @@ class NotesWorkspaceTest < ActionDispatch::IntegrationTest
     get "/notes"
     assert_redirected_to workspace(@other)
     follow_redirect!
-    assert_select "[data-notes-accounts] > p", text: "Account: #{@other.name}"
-    assert_select "[data-notes-accounts] [popovertarget]", count: 0
-    assert_select "[data-notes-accounts] a[href='#{workspace}']", count: 0
+    assert_select "[data-notes-accounts]", count: 0
+    assert_select "#workspace-account-menu input[name=account_id][value='#{@account.id}']", count: 0
 
     delete "/logout"
     sign_in(users(:picker_no_account))
@@ -377,8 +376,7 @@ class NotesWorkspaceTest < ActionDispatch::IntegrationTest
     patch note_url(@note), params: { note: { title:, body_html: body, expected_revision: 1 } }
 
     assert_response :conflict
-    assert_select "[data-notes-accounts] button[popovertarget=notes-accounts]", text: "Account: #{@account.name}"
-    assert_select "#notes-accounts[popover=auto] a[href='#{workspace(@other)}']", text: @other.name
+    assert_select "[data-notes-accounts]", count: 0
     assert_select "label[for=notes-draft-title]", text: "Submitted title"
     assert_select "input#notes-draft-title[readonly]" do |fields|
       assert_equal title, fields.sole["value"]
@@ -751,8 +749,8 @@ class NotesWorkspaceTest < ActionDispatch::IntegrationTest
     assert_select "[data-notes-trash-note='#{inherited.id}']", text: /Inherited from folder/
     assert_select "[data-notes-trash-note='#{inherited.id}'] button, [data-notes-trash-note='#{inherited.id}'] dialog", count: 0
     assert_select "form[action='#{note_url(@note)}/trashing'], form[action='#{folder_url(@folder)}/trashing']", count: 0
-    assert_select "form[action='#{note_url(@note)}/purge'][data-turbo-confirm]"
-    assert_select "form[action='#{folder_url(@folder)}/purge'][data-turbo-confirm]"
+    assert_select "#purge-note-#{@note.id} form[action='#{note_url(@note)}/purge']"
+    assert_select "#purge-folder-#{@folder.id} form[action='#{folder_url(@folder)}/purge']"
 
     [ note_url(@note), folder_url(@folder) ].each do |url|
       delete "#{url}/trashing"

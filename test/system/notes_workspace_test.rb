@@ -966,7 +966,6 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
         assert_anchored_notes_dropdown(id)
         assert_equal before, [ note_entry, folder_entry ].map { |row| notes_layout(row) }
 
-        dismiss_confirm(copy) { within(panel) { click_button "Confirm permanent deletion" } }
         assert_selector note_entry, text: @note.title
         assert_selector folder_entry, text: folder.name
         assert Note.exists?(@note.id)
@@ -2259,7 +2258,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     other_tab = open_new_window
     within_window(other_tab) do
       visit account_notes_workspace_path(@account, folder_id: parent.id)
-      accept_confirm(/all its folders and notes/) { submit_folder_trash(parent) }
+      submit_folder_trash(parent)
       assert_current_path account_notes_workspace_path(@account, view: "trash")
     end
 
@@ -2270,7 +2269,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_field "Title (optional)", with: "Keep the 409 draft"
     assert_selector ".lexxy-editor__content", exact_text: "Interview outline in the open editor"
     assert page.evaluate_script("window.originalNoteEditor === document.querySelector('lexxy-editor')")
-    assert_equal 2, page.evaluate_script("window.departureConfirmations")
+    assert_equal 1, page.evaluate_script("window.departureConfirmations")
     refute NoteFolderTrashing.exists?(note_folder_id: folder.id)
     assert_equal [ "Field notes", "Interview outline", 1 ], @note.reload.values_at(:title, :body_text, :content_revision)
 

@@ -1,9 +1,5 @@
 <% content_for :title, t("nosia.notes.title") %>
 <% turbo_exempts_page_from_cache %>
-<% content_for :head do %>
-  <%# Notes pages cross-fade only the page; the sidebar and top bar stay in place. %>
-  <meta name="view-transition" content="same-origin">
-<% end %>
 <% list_options = @list_options.without(:view).merge(view: "list") if @list_options.empty? || @list_options[:view] == "folders" %>
 <% list_options ||= @list_options %>
 <div class="n-notes" data-controller="notes-navigation" data-notes-screen="<%= @screen %>"
@@ -12,7 +8,6 @@
   <header class="n-notes-header">
     <div class="n-notes-identity">
       <h1 class="sr-only"><%= t("nosia.notes.title") %></h1>
-      <%= render "notes/workspaces/accounts", account: @account, memberships: @membership_accounts, compact: true %>
     </div>
     <%= form_with url: account_notes_workspace_path(@account), method: :get, class: "n-notes-search", html: { role: "search" } do |form| %>
       <%= form.label :q, t("nosia.notes.search_label"), class: "sr-only" %>
