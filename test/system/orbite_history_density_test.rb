@@ -32,11 +32,10 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
       assert_equal 1, sample.fetch("version")
       assert_equal "modal", sample.fetch("mode")
       assert_equal [ width, height ], sample.fetch("viewport")
-      assert_equal density_expected(locale), sample.fetch("rows").map { |row| row.fetch("semantic") }
+      assert_equal density_expected, sample.fetch("rows").map { |row| row.fetch("semantic") }
       assert_equal 14, sample.fetch("rows").size
       assert_equal 0, sample.fetch("scrollTop")
       assert_operator sample.fetch("fullyVisible"), :>, 0, sample.to_json
-      assert_operator sample.fetch("fullyVisible"), :<, 14, sample.to_json
       sample.fetch("overflow").each_value { |value| assert_operator value, :<=, 0, sample.to_json }
     end
     assert_no_enqueued_jobs only: ChatResponseJob
@@ -63,17 +62,15 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
-  test "native design gives compact navigation labels the full row" do
-    @second.update_columns(name: "CompteDeRecherche" * 12)
+  test "compact titles share their row with a reachable delete control" do
     orbite_viewport(1400, 1000)
     density_open(false)
     sample = density_rows
     row = sample.fetch("rows").find { |item| item.fetch("id") == @chat.id.to_s }
     refute_nil row, sample.to_json
     orbite_record("history-density-native-design-placement", row, screenshot: true)
-    assert_no_selector "#chat-history [data-history-chat] form, #chat-history [data-history-chat] button, #chat-history [data-history-chat] [data-turbo-confirm]", visible: :all
-    assert_in_delta row.fetch("row").fetch("width"), row.fetch("link").fetch("width"), 1, row.to_json
-    %w[title account].each { |name| density_assert_label(row.fetch(name)) }
+    assert_selector "[data-history-chat='#{@chat.id}'] form[data-confirmation-dialog] button", visible: :all
+    density_assert_row(row)
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
@@ -97,22 +94,18 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
       orbite_record(label, sample, screenshot: true)
       sample.fetch("overflow").each_value { |value| assert_operator value, :<=, 0, sample.to_json }
       assert_equal 14, sample.fetch("rows").size
-      assert_equal density_expected(locale), sample.fetch("rows").map { |row| row.fetch("semantic") }
+      assert_equal density_expected, sample.fetch("rows").map { |row| row.fetch("semantic") }
       sample.fetch("rows").each do |row|
         density_assert_row(row)
         assert_equal row.fetch("semantic").fetch("title"), row.fetch("nativeTitle")
-        assert_equal row.fetch("semantic").fetch("account"), row.fetch("nativeAccount")
-        assert_includes row.fetch("linkText"), row.fetch("semantic").fetch("title")
-        assert_includes row.fetch("linkText"), row.fetch("semantic").fetch("account")
+        assert_equal row.fetch("semantic").fetch("title"), row.fetch("linkText")
         selector = "[data-history-chat='#{row.fetch('id')}']"
-        assert_no_selector "#{selector} form, #{selector} button, #{selector} [data-turbo-method=delete], #{selector} [data-method=delete], #{selector} [data-turbo-confirm]", visible: :all
+        assert_no_selector "#{selector} time, #{selector} .n-chat-history-meta", visible: :all
       end
       short, long = @density_chat_ids.first(2).map { |id| sample.fetch("rows").find { |row| row.fetch("id") == id.to_s } }
-      %w[title account].each do |name|
-        assert_operator short.fetch(name).fetch("scrollWidth"), :<=, short.fetch(name).fetch("clientWidth"), short.to_json
-        assert_operator long.fetch(name).fetch("scrollWidth"), :>, long.fetch(name).fetch("clientWidth"), long.to_json
-      end
-      controls = @density_chat_ids.first(2).map { |id| "[data-history-chat='#{id}'] > div > a" }
+      assert_operator short.fetch("title").fetch("scrollWidth"), :<=, short.fetch("title").fetch("clientWidth"), short.to_json
+      assert_operator long.fetch("title").fetch("scrollWidth"), :>, long.fetch("title").fetch("clientWidth"), long.to_json
+      controls = @density_chat_ids.first(2).map { |id| "[data-history-chat='#{id}'] > a" }
       controls.each { |selector| density_tab_to(selector, label: label) }
       controls.reverse_each { |selector| density_tab_to(selector, reverse: true, label: label) }
       if width >= 768
@@ -134,11 +127,12 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
       page.driver.browser.action.send_keys(:enter).perform
       assert_selector "#chat-history:modal"
       target = @density_chat_ids.second
-      density_tab_to("[data-history-chat='#{target}'] > div > a", label: label)
+      density_tab_to("[data-history-chat='#{target}'] > a", label: label)
       page.driver.browser.action.send_keys(:enter).perform
       assert_current_path chat_path(target)
       assert_selector "lexxy-editor[connected]"
       assert_selector ".n-chat-header h1", text: @density_titles.fetch(target), exact_text: true
+      orbite_open_chat_usage
       assert_selector "#chat-usage-details > p[data-chat-account-label]", text: long_account, exact_text: true
       header = density_header
       orbite_record("#{label}-opened-header", header, screenshot: true)
@@ -229,11 +223,10 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
       assert_equal 14, @user.recent_conversations.count
     end
 
-    def density_expected(locale)
+    def density_expected
       @user.recent_conversations.map do |conversation|
         { "id" => conversation.id.to_s, "title" => @density_titles.fetch(conversation.id),
-          "account" => conversation.account.name, "datetime" => conversation.updated_at.iso8601,
-          "date" => I18n.l(conversation.updated_at, format: :short, locale: locale), "href" => chat_path(conversation) }
+          "href" => chat_path(conversation) }
       end
     end
 
@@ -244,7 +237,11 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
       assert_no_selector "#chat-history[open]", visible: :all
       find(orbite_navigation_trigger).click
       assert_selector "#chat-history:modal"
-      orbite_settle
+      page.evaluate_async_script(<<~JS)
+        const done = arguments[0]
+        const dialog = document.querySelector("#chat-history")
+        Promise.all(dialog.getAnimations().map(animation => animation.finished.catch(() => {}))).then(() => done())
+      JS
     end
 
     def density_characterization
@@ -253,10 +250,9 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
           const panel = document.querySelector('#chat-history'), content = panel.querySelector('.n-orbite-panel-content')
           const list = panel.querySelector('.n-chat-history-list'), rect = node => node.getBoundingClientRect().toJSON(), bounds = rect(content)
           const rows = [...panel.querySelectorAll('[data-history-chat]')].map(row => {
-            const link = row.querySelector(':scope > div > a'), title = link.querySelector('.n-chat-history-title') || link
-            const account = link.querySelector('.n-chat-history-account') || row.querySelector(':scope > div > p'), time = row.querySelector('time'), box = rect(row)
-            return { semantic: { id: row.dataset.historyChat, title: title.textContent.trim(), account: account.textContent.trim(),
-              datetime: time.getAttribute('datetime'), date: time.textContent.trim(), href: link.getAttribute('href') }, box,
+            const link = row.querySelector(':scope > a'), title = link.querySelector('.n-chat-history-title') || link
+            const box = rect(row)
+            return { semantic: { id: row.dataset.historyChat, title: title.textContent.trim(), href: link.getAttribute('href') }, box,
               complete: box.top >= bounds.top && box.bottom <= bounds.bottom && box.left >= bounds.left && box.right <= bounds.right }
           })
           return { version: 1, viewport: [innerWidth, innerHeight], mode: panel.matches(':modal') ? 'modal' : panel.open ? 'open' : 'closed',
@@ -280,17 +276,12 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
           return { panel: rect(panel), content: rect(content), overflow: { root: document.documentElement.scrollWidth - innerWidth,
             content: content.scrollWidth - content.clientWidth },
             rows: [...panel.querySelectorAll('[data-history-chat]')].map(row => {
-              const body = row.querySelector(':scope > div'), link = body.querySelector('a')
-              const title = link.querySelector('.n-chat-history-title') || link, account = link.querySelector('.n-chat-history-account') || body.querySelector('p')
-              const time = row.querySelector('time'), b = rect(body), l = rect(link), t = rect(time)
-              const range = document.createRange(); range.selectNodeContents(time)
-              return { id: row.dataset.historyChat, row: rect(row), body: b, link: l,
-                semantic: { id: row.dataset.historyChat, title: title.textContent.trim(), account: account.textContent.trim(),
-                  datetime: time.getAttribute('datetime'), date: time.textContent.trim(), href: link.getAttribute('href') },
-                nativeTitle: link.getAttribute('title'), nativeAccount: account.getAttribute('title'), linkText: link.textContent,
-                title: label(title), account: label(account), date: label(time),
-                labelsFit: [title, account].every(node => inside(rect(node), l)),
-                dateFits: t.width > 0 && t.height > 0 && range.getClientRects().length > 0 && inside(t, l) && [...range.getClientRects()].every(glyph => inside(glyph, t) && inside(glyph, l)) }
+              const link = row.querySelector(':scope > a'), title = link.querySelector('.n-chat-history-title')
+              const button = row.querySelector('button[type=submit]')
+              return { id: row.dataset.historyChat, row: rect(row), link: rect(link), button: rect(button),
+                semantic: { id: row.dataset.historyChat, title: title.textContent.trim(), href: link.getAttribute('href') },
+                nativeTitle: link.getAttribute('title'), linkText: link.textContent.trim(),
+                title: label(title), labelFits: inside(rect(title), rect(link)) }
             }) }
         })()
       JS
@@ -307,21 +298,13 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
     end
 
     def density_assert_row(row)
-      %w[title account].each { |name| density_assert_label(row.fetch(name)) }
-      assert row.fetch("labelsFit"), row.to_json
-      assert row.fetch("dateFits"), row.to_json
-      refute_equal "ellipsis", row.fetch("date").fetch("textOverflow"), row.to_json
-      assert_operator row.fetch("date").fetch("contrast").fetch("ratio"), :>=, 4.5, row.to_json
-      assert_in_delta 14, row.fetch("title").fetch("fontSize"), 0.1, row.to_json
-      %w[account date].each { |name| assert_in_delta 12, row.fetch(name).fetch("fontSize"), 0.1, row.to_json }
-      minimum = row.fetch("title").fetch("fontSize") * 8
-      %w[body link].each { |name| assert_operator row.fetch(name).fetch("width"), :>=, minimum, row.to_json }
-      assert_operator row.fetch("account").fetch("box").fetch("width"), :>=,
-        [ row.fetch("title").fetch("box").fetch("width"), 4 * row.fetch("account").fetch("fontSize") ].min, row.to_json
-      %w[width height].each { |dimension| assert_operator row.fetch("link").fetch(dimension), :>=, 44, row.to_json }
-      assert_in_delta row.fetch("row").fetch("width"), row.fetch("link").fetch("width"), 1, row.to_json
-      assert_operator row.fetch("link").fetch("left"), :>=, row.fetch("row").fetch("left"), row.to_json
-      assert_operator row.fetch("link").fetch("right"), :<=, row.fetch("row").fetch("right"), row.to_json
+      density_assert_label(row.fetch("title"))
+      assert row.fetch("labelFits"), row.to_json
+      %w[link button].each do |target|
+        %w[width height].each { |dimension| assert_operator row.fetch(target).fetch(dimension), :>=, 44, row.to_json }
+      end
+      assert_operator row.fetch("link").fetch("right"), :<=, row.fetch("button").fetch("left"), row.to_json
+      assert_operator row.fetch("button").fetch("right"), :<=, row.fetch("row").fetch("right"), row.to_json
     end
 
     def density_tab_to(selector, label:, reverse: false, in_content: true)

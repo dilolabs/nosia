@@ -56,11 +56,11 @@ class HeaderNavigationTest < ActionDispatch::IntegrationTest
       assert_select "el-command-palette", count: 0
 
       shell = signed_in ? "#orbite-shell" : "#application-scroll"
-      navigation = signed_in ? "nav.n-orbite-rail" : "nav[data-application-header]"
-
       assert_select shell, count: 1 do
-        assert_select navigation, count: 1 do
-          assert_select "a[href='#{root_path}'] img", count: 1
+        if signed_in
+          assert_select "nav.n-orbite-rail a[href='#{root_path}'] img", count: 1
+        else
+          assert_select ".ds-auth-brand img", count: 1
         end
         assert_select "form[action='#{language_preference_path}'] select#language_preference_locale", count: 1
         assert_select "#theme-toggle", count: 1

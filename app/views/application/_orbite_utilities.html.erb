@@ -1,9 +1,12 @@
-<%= render "language_preference" %>
-<button id="theme-toggle" type="button" class="n-nav-link n-main-hover">
-  <span class="sr-only"><%= t("nosia.nav.toggle_dark_mode") %></span>
-  <%= inline_svg "svg/moon.svg", id: "theme-toggle-dark-icon", aria_hidden: true, class: "hidden h-6 w-6" %>
-  <%= inline_svg "svg/sun.svg", id: "theme-toggle-light-icon", aria_hidden: true, class: "hidden h-6 w-6" %>
-</button>
+<%# locals: (relocatable: false) %>
+<%= tag.div class: "n-orbite-preferences", data: (relocatable ? { user_menu_target: "preferences" } : {}) do %>
+  <%= render "language_preference" %>
+  <button id="theme-toggle" type="button" class="n-nav-link n-main-hover">
+    <span class="sr-only"><%= t("nosia.nav.toggle_dark_mode") %></span>
+    <%= inline_svg "svg/moon.svg", id: "theme-toggle-dark-icon", aria_hidden: true, class: "hidden h-6 w-6" %>
+    <%= inline_svg "svg/sun.svg", id: "theme-toggle-light-icon", aria_hidden: true, class: "hidden h-6 w-6" %>
+  </button>
+<% end %>
 <% if Current.user %>
   <button id="dropdownUser" type="button" aria-controls="dropdown" aria-expanded="false"
           data-user-menu-target="trigger" data-action="user-menu#toggle"

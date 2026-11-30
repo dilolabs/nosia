@@ -39,7 +39,8 @@ class OrbiteShellTest < ActionDispatch::IntegrationTest
         assert_select ".n-chat-header a[href='#{user_root_path}']", count: 0
         assert_select "#workspace-history-rail-trigger", count: 1
         assert_select "[data-orbite-composer-navigation]", count: 1
-        assert_select "#workspace-mobile-trigger", count: 0
+        assert_select "[data-mobile-topbar] #workspace-mobile-trigger", count: 1
+        assert_select "[data-mobile-tabbar]", count: 0
       end
     end
 
@@ -63,18 +64,18 @@ class OrbiteShellTest < ActionDispatch::IntegrationTest
       assert_select ".n-chat-start h1", text: I18n.t("nosia.chat_workspace.new_title", locale: locale), count: 1
     end
 
-    test "history rows omit delete controls in #{locale}" do
+    test "history rows keep navigation and deletion as separate actions in #{locale}" do
       get chat_path(@chat), headers: { "Accept-Language" => locale.to_s }
       assert_response :success
       assert_select "#chat-history [data-history-chat]", minimum: 1 do |rows|
         rows.each do |row|
-          assert_select row, "form, button, [data-turbo-method=delete], [data-method=delete], [data-turbo-confirm]", count: 0
-          assert_select row, "div > a[href]", count: 1
+          assert_select row, "form[data-turbo-confirm] > button[type=submit]", count: 1
+          assert_select row, "a[href]", count: 1
         end
       end
     end
 
-    test "lean History retains localized names without delete controls in #{locale}" do
+    test "lean History shows titles and localized delete controls in #{locale}" do
       get chat_path(@chat), headers: { "Accept-Language" => locale.to_s }
       assert_response :success
       assert_select "dialog#chat-history[aria-labelledby=chat-history-title]", count: 1 do
@@ -91,10 +92,9 @@ class OrbiteShellTest < ActionDispatch::IntegrationTest
         assert_select "[data-history-chat='#{@chat.id}']", count: 1 do
           assert_select "a[href='#{chat_path(@chat)}'][aria-current=page]", count: 1
           assert_select "a > .n-chat-history-title", text: "What are the key findings in this report?", count: 1
-          assert_select "a > .n-chat-history-meta.n-workspace-help > .n-chat-history-account", text: @chat.account.name, count: 1
-          assert_select "div > p", count: 0
-          assert_select "time[datetime='#{@chat.updated_at.iso8601}']", text: I18n.l(@chat.updated_at, format: :short, locale: locale), count: 1
-          assert_select "form, button, [data-turbo-method=delete], [data-method=delete], [data-turbo-confirm]", count: 0
+          assert_select "a[data-history-search-account=?]", @chat.account.name
+          assert_select ".n-chat-history-meta, time", count: 0
+          assert_select "form[data-confirmation-dialog=history-delete-confirmation] button", count: 1
         end
       end
     end
@@ -131,19 +131,16 @@ class OrbiteShellTest < ActionDispatch::IntegrationTest
       get chat_path(@chat), headers: { "Accept-Language" => locale.to_s }
       assert_response :success
       assert_select "[data-history-chat='#{@chat.id}']", count: 1 do
-        assert_select "a > .n-chat-history-title, a > .n-chat-history-meta > .n-chat-history-account", count: 2
+        assert_select "a > .n-chat-history-title", count: 1
         assert_select "a > .n-chat-history-title", text: preview, count: 1 do |titles|
           assert_equal 120, titles.first.text.length
           assert_equal preview, titles.first.parent["title"]
-          assert_includes titles.first.parent.text, account
-        end
-        assert_select "a > .n-chat-history-meta > .n-chat-history-account", text: account, count: 1 do |accounts|
-          assert_equal account, accounts.first["title"]
-          assert_includes accounts.first.parent.parent.text, preview
+          assert_equal account, titles.first.parent["data-history-search-account"]
+          refute_includes titles.first.parent.text, account
         end
         assert_select "img, script, [onerror]", count: 0
-        assert_select "time[datetime='#{@chat.updated_at.iso8601}']", text: I18n.l(@chat.updated_at, format: :short, locale: locale), count: 1
-        assert_select "form, button, [data-turbo-method=delete], [data-method=delete], [data-turbo-confirm]", count: 0
+        assert_select "time", count: 0
+        assert_select "form[data-confirmation-dialog=history-delete-confirmation] button", count: 1
       end
       assert_select ".n-chat-header h1", text: preview, count: 1
       assert_equal "A" * 240, question.reload.content
@@ -153,12 +150,13 @@ class OrbiteShellTest < ActionDispatch::IntegrationTest
       get accounts_path, headers: { "Accept-Language" => locale.to_s }
       assert_response :success
       assert_select "#chat-history [data-history-chat]", count: 0
-      assert_select "#workspace-history-rail-trigger", text: I18n.t("nosia.orbite.navigation", locale: locale), count: 1
+      assert_select "#workspace-history-rail-trigger", count: 0
+      assert_select "[data-mobile-tabbar] #workspace-mobile-trigger[aria-controls=chat-history]", text: I18n.t("nosia.orbite.more", locale: locale), count: 1
 
       [ new_chat_path, chat_path(@chat) ].each do |path|
         get path, headers: { "Accept-Language" => locale.to_s }
         assert_response :success
-        assert_select "#workspace-history-rail-trigger", text: I18n.t("nosia.orbite.expand_history", locale: locale), count: 1
+        assert_select "#workspace-history-rail-trigger", text: I18n.t("nosia.orbite.history", locale: locale), count: 1
       end
     end
   end
@@ -204,18 +202,18 @@ class OrbiteShellTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "[data-application-header]", count: 1
+    assert_select "main .ds-auth .ds-auth-utilities", count: 1
     assert_select "#theme-toggle, #language_preference_locale", count: 2
     assert_select "#orbite-shell, #chat-history, [data-history-chat], #dropdownUser", count: 0
     assert_select "form[action='#{login_path}']", count: 1
   end
 
-  test "history keeps personal roots and current item without delete controls" do
+  test "history keeps personal roots and marks the current conversation" do
     get chat_path(@chat)
     assert_response :success
     assert_select "[data-history-chat='#{@chat.id}']", count: 1 do
       assert_select "a[href='#{chat_path(@chat)}'][aria-current=page]", count: 1
-      assert_select "form, button, [data-turbo-method=delete], [data-method=delete], [data-turbo-confirm]", count: 0
+      assert_select "form[action='#{chat_path(@chat)}'] input[name=_method][value=delete]", count: 1
     end
     [ workspace(:chats, :workspace_peer_chat), workspace(:chats, :workspace_child_chat), chats(:picker_foreign_chat) ].each do |excluded|
       assert_select "[data-history-chat='#{excluded.id}']", count: 0

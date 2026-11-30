@@ -104,7 +104,7 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
-  test "History navigates without delete controls" do
+  test "History navigates and exposes separate delete controls" do
     set_reader_viewport(1024, 1000)
     first_chat = workspace(:chats, :workspace_first_chat)
     visit chat_url(@chat)
@@ -119,8 +119,8 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
     find(orbite_navigation_trigger).click
     assert_native_dialog "chat-history"
     within "#chat-history" do
-      assert_selector "[data-history-chat='#{first_chat.id}'] > div > a[aria-current=page]"
-      assert_no_selector "[data-history-chat] form, [data-history-chat] button, [data-history-chat] [data-turbo-method=delete], [data-history-chat] [data-method=delete], [data-history-chat] [data-turbo-confirm]", visible: :all
+      assert_selector "[data-history-chat='#{first_chat.id}'] > a[aria-current=page]"
+      assert_selector "[data-history-chat] form[data-confirmation-dialog] button", minimum: 1, visible: :all
     end
     assert Chat.exists?(first_chat.id)
     assert_native_dialog "chat-history"
@@ -717,7 +717,7 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
     assert replacement, "Expected the actual localized accounting replacement"
     assert_equal "replace", replacement["action"]
     stream_html(replacement.to_html)
-    assert_selector "section#chat-usage-details li[data-usage-kind=agent_skill]", visible: :all
+    assert_selector "details#chat-usage-details li[data-usage-kind=agent_skill]", visible: :all
     settle_workspace_layout
     after_height = page.evaluate_script("document.querySelector('.n-chat-header').getBoundingClientRect().height")
     assert_operator after_height, :>, before_height
@@ -1201,8 +1201,8 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
       chunk = insert_picker_chunk(@second, texts(:picker_second_text), "Saved local evidence", [ 1.0 ] + Array.new(width - 1, 0.0))
       answer.update_columns(similar_chunk_ids: [ chunk.id.to_s ])
       visit chat_url(@chat)
-      assert_selector "section#chat-usage-details > h2#chat-usage-summary"
-      assert_no_selector "#chat-usage-details summary", visible: :all
+      assert_selector "details#chat-usage-details > summary#chat-usage-summary"
+      assert_no_selector "#chat-usage-details[open]", visible: :all
       find("##{dom_id(answer, :sources_summary)}").click
       find("##{dom_id(answer, :response_summary)}").click
       page.execute_script("document.getElementById(arguments[0]).focus()", dom_id(answer, :response_summary))
@@ -1215,7 +1215,7 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
       replacement = totals.find { |stream| stream["target"] == dom_id(@chat, :token_totals) }
       assert replacement, "Expected the actual localized token totals broadcast"
       stream_html(replacement.to_html)
-      assert_selector "section#chat-usage-details [data-chat-total-input]", text: "126"
+      assert_selector "details#chat-usage-details [data-chat-total-input]", text: "126", visible: :all
       assert_selector "##{dom_id(answer, :response_summary)}:focus"
 
       deliver_answer_update(answer, locale)
@@ -1431,7 +1431,7 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
     find(orbite_navigation_trigger).click
     within("[data-history-chat='#{first_chat.id}']") { click_link "First account question" }
     assert_current_path chat_path(first_chat)
-    assert_selector "section#chat-usage-details ##{dom_id(first_chat, :token_totals)}", count: 1, visible: :all
+    assert_selector "details#chat-usage-details ##{dom_id(first_chat, :token_totals)}", count: 1, visible: :all
     assert_no_selector "##{dom_id(@chat, :token_totals)}", visible: :all
     assert_no_selector "dialog[open]", visible: :all
     assert_selector "[data-chat-feedback-target=status]", text: "", visible: :all
@@ -1720,10 +1720,12 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
         visit chat_url(@chat)
         assert_selector "lexxy-editor[connected]"
         chat_theme(dark)
-        assert_selector "section#chat-usage-details > h2#chat-usage-summary", text: I18n.t("nosia.chat_workspace.usage_details", locale: locale), visible: :all
+        assert_selector "details#chat-usage-details > summary#chat-usage-summary", text: I18n.t("nosia.chat_workspace.usage_details", locale: locale), visible: :all
+        assert_no_selector "#chat-usage-details[open]"
+        orbite_open_chat_usage
         assert_selector "#chat-usage-details [data-chat-total-input]", text: "125", exact_text: true, visible: :all
         assert_selector "#chat-usage-details [data-chat-total-output]", text: "24", exact_text: true, visible: :all
-        assert_no_selector "#chat-usage-details details, #chat-usage-details summary", visible: :all
+        assert_no_selector "#chat-usage-details details", visible: :all
         sample = saved_feedback_geometry
         chat_measurement("kind" => "saved-landscape-feedback-containment", "sample" => sample)
         chat_screenshot "feedback-containment-#{locale}-#{dark ? 'dark' : 'light'}"
@@ -1881,8 +1883,9 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
       chat_contrast "##{dom_id(answer, :response_details)} .n-workspace-help:not([data-estimate-note])"
       chat_contrast "##{dom_id(answer, :response_details)} .n-chat-values > div:first-child dd"
       orbite_read_start
-      assert_selector "section#chat-usage-details > h2#chat-usage-summary"
-      assert_no_selector "#chat-usage-details summary", visible: :all
+      assert_selector "details#chat-usage-details > summary#chat-usage-summary"
+      assert_no_selector "#chat-usage-details[open]", visible: :all
+      orbite_open_chat_usage
       chat_contrast "#chat-usage-summary"
       chat_contrast "[data-chat-total-input]"
       chat_contrast "[data-chat-total-output]"
@@ -2078,8 +2081,8 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
     end
 
     def assert_live_disclosures(answer, sources:, reasoning:)
-      assert_selector "section#chat-usage-details > h2#chat-usage-summary"
-      assert_no_selector "#chat-usage-details summary", visible: :all
+      assert_selector "details#chat-usage-details > summary#chat-usage-summary"
+      assert_no_selector "#chat-usage-details[open]", visible: :all
       assert_selector "##{dom_id(answer, :response_details)}[open]"
       assert_selector "##{dom_id(answer, :response_summary)}:focus"
       { sources: sources, reasoning_details: reasoning }.each do |prefix, open|

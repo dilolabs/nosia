@@ -28,9 +28,11 @@
       <% end %>
     </div>
     <div class="n-workspace-actions ds-page-actions">
-      <% if back_path %><%= link_to t("nosia.actions.back"), back_path, class: "n-workspace-link", data: { workspace_back: true } %><% end %>
+      <% if back_path %>
+        <%= link_to back_path, class: "ds-btn ds-btn-ghost", data: { workspace_back: true } do %><%= icon("chevron-left") %><%= t("nosia.actions.back") %><% end %>
+      <% end %>
       <% if show_new_chat %>
-        <div class="hidden lg:block"><%= link_to t("nosia.nav.new_chat"), new_chat_path, class: "n-workspace-link" %></div>
+        <div class="hidden lg:block"><%= render "workspaces/new_chat_button", path: new_chat_path %></div>
       <% end %>
       <%= actions %>
     </div>

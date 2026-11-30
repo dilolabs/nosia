@@ -1,0 +1,14 @@
+<%# Phones only: the four everyday destinations and the rest of the menu, within thumb reach. %>
+<nav class="n-mobile-tabbar" aria-label="<%= t("nosia.orbite.tabbar") %>" data-mobile-tabbar>
+  <% mobile_tabs.each do |tab| %>
+    <%= link_to tab[:path], class: "n-mobile-tab", aria: { current: ("page" if tab[:current]) } do %>
+      <%= icon(tab[:icon]) %>
+      <span><%= t("nosia.orbite.tabs.#{tab[:key]}") %></span>
+    <% end %>
+  <% end %>
+  <button id="workspace-mobile-trigger" type="button" class="n-mobile-tab" aria-controls="chat-history" aria-haspopup="dialog" aria-expanded="false"
+          data-workspace-navigation-target="trigger" data-action="workspace-navigation#toggle">
+    <%= icon("ellipsis") %>
+    <span><%= t("nosia.orbite.more") %></span>
+  </button>
+</nav>

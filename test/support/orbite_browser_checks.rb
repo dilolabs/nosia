@@ -29,10 +29,21 @@ module OrbiteBrowserChecks
       sample
     end
 
+    def orbite_open_chat_usage
+      summary = "#chat-usage-details:not([open]) > summary"
+      find(summary).click if page.has_selector?(summary, wait: 0)
+      assert_selector "#chat-usage-details[open]"
+      orbite_settle
+    end
+
     def orbite_open_utilities
       return if page.has_selector?("#theme-toggle", wait: 0)
 
-      opener = first(orbite_navigation_trigger, minimum: 0, wait: 0)
+      selector = orbite_navigation_trigger
+      if selector == "#workspace-history-rail-trigger" && !page.has_selector?(selector, wait: 0)
+        selector = "#workspace-utilities-trigger"
+      end
+      opener = first(selector, minimum: 0, wait: 0)
       assert opener, "No visible navigation utility opener"
       opener.click
       assert_selector "#theme-toggle"
@@ -86,7 +97,13 @@ module OrbiteBrowserChecks
       orbite_open_utilities
       yield
     ensure
-      orbite_close_navigation if initially_hidden && page.current_url == url
+      if initially_hidden && page.current_url == url
+        if page.has_selector?("#dropdown:popover-open", wait: 0)
+          find("#workspace-utilities-trigger").click
+        else
+          orbite_close_navigation
+        end
+      end
     end
 
     def orbite_select_language(label)

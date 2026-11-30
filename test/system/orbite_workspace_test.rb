@@ -370,10 +370,10 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
-  test "downward navigation reflow gives a long non chat page a visible focus handoff" do
+  test "closing the desktop profile on resize gives a long non chat page a visible focus handoff" do
     orbite_viewport(812, 375)
     visit accounts_path
-    orbite_tab_to("#workspace-history-rail-trigger", reverse: true)
+    orbite_tab_to("#workspace-utilities-trigger", reverse: true)
     # Explicit geometry-only fixture, not a claim of a long account workflow.
     page.execute_script(<<~JS)
       const surface = document.querySelector('[data-application-scroll]'), fixture = document.createElement('div')
@@ -388,9 +388,9 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     assert_selector "main[data-application-scroll] > [data-orbite-downward-overflow-fixture][inert]", count: 1, visible: :all
     assert_operator page.evaluate_script("document.querySelector('main h1').getBoundingClientRect().bottom"), :<, 0
     refute page.evaluate_script("document.querySelector('#workspace-mobile-trigger').checkVisibility()")
-    assert_selector "#workspace-history-rail-trigger:focus"
+    assert_selector "#workspace-utilities-trigger:focus"
     page.driver.browser.action.send_keys(:enter).perform
-    assert_selector "#chat-history:modal"
+    assert_selector "#dropdown:popover-open"
 
     orbite_viewport(375, 812)
     assert_operator page.evaluate_script("document.querySelector('#workspace-mobile-trigger').getBoundingClientRect().bottom"), :<, 0

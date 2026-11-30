@@ -1,23 +1,30 @@
 <%# locals: (page:) %>
-<div id="orbite-shell" class="n-orbite-shell" role="region" tabindex="-1"
+<% workspace_account = workspace_context_account %>
+<div id="orbite-shell" class="n-orbite-shell ds-frame" role="region" tabindex="-1"
      <%= tag.attributes(aria: { label: content_for(:title).presence || "Nosia" }) %>
       data-controller="chat-dialog workspace-navigation user-menu"
       data-user-menu-chat-dialog-outlet="#orbite-shell"
      data-workspace-navigation-chat-dialog-outlet="#orbite-shell"
      data-workspace-navigation-history-value="<%= chat_workspace_page? %>"
-      data-action="turbo:before-visit@document->user-menu#beforeVisit turbo:before-visit@document->chat-dialog#beforeVisit turbo:before-cache@document->user-menu#beforeCache turbo:before-cache@document->chat-dialog#beforeCache turbo:before-render@document->user-menu#beforeCache turbo:before-render@document->chat-dialog#beforeRender turbo:render@document->chat-dialog#afterRender turbo:render@document->workspace-navigation#reflect turbo:before-morph-attribute@document->workspace-navigation#preserve resize@window->user-menu#layout scroll->user-menu#scrolled:capture keydown.meta+k@window->workspace-navigation#palette:capture keydown.ctrl+k@window->workspace-navigation#palette:capture">
+      data-action="turbo:before-visit@document->user-menu#beforeVisit turbo:before-visit@document->chat-dialog#beforeVisit turbo:before-cache@document->user-menu#beforeCache turbo:before-cache@document->chat-dialog#beforeCache turbo:before-render@document->user-menu#beforeCache turbo:before-render@document->chat-dialog#beforeRender turbo:render@document->chat-dialog#afterRender turbo:render@document->workspace-navigation#syncDock turbo:render@document->user-menu#layout turbo:before-morph-attribute@document->workspace-navigation#preserve resize@window->user-menu#layout scroll->user-menu#scrolled:capture keydown.meta+k@window->workspace-navigation#palette:capture keydown.ctrl+k@window->workspace-navigation#palette:capture">
   <nav class="n-orbite-rail" aria-label="<%= t('nosia.orbite.navigation') %>">
     <%= link_to root_path, class: "n-orbite-logo", aria: { label: t("nosia.nav.home_page") } do %>
-      <%= image_tag "nosia-logo.png", alt: "", aria: { hidden: true } %>
+      <%= image_tag "/icon.png", alt: "", width: 24, height: 24 %>
     <% end %>
-    <%= render "application/orbite_links", compact: true %>
-    <button id="workspace-history-rail-trigger" type="button" class="n-orbite-control ds-rail-item" aria-controls="chat-history" aria-haspopup="dialog" aria-expanded="false"
-            data-workspace-navigation-target="trigger" data-action="workspace-navigation#toggle">
-      <%= inline_svg "svg/menu.svg", aria_hidden: true, class: "h-5 w-5" %>
-      <span class="sr-only"><%= t(chat_workspace_page? ? "nosia.orbite.expand_history" : "nosia.orbite.navigation") %></span>
-    </button>
+    <% if chat_workspace_page? %>
+      <button id="workspace-history-rail-trigger" type="button" class="n-orbite-control ds-rail-item n-orbite-history-trigger"
+              aria-controls="chat-history" aria-haspopup="dialog" aria-expanded="false" aria-label="<%= t("nosia.orbite.history") %>"
+              data-workspace-navigation-target="trigger" data-action="workspace-navigation#toggle"
+              data-expand-label="<%= t("nosia.orbite.expand_history") %>" data-collapse-label="<%= t("nosia.orbite.collapse_history") %>">
+        <%= icon("chevron-right", class: "n-orbite-history-arrow") %>
+        <%= icon("history", class: "n-orbite-history-clock") %>
+        <span class="n-orbite-history-text"><%= t("nosia.orbite.history") %></span>
+      </button>
+    <% end %>
+    <%= render "application/orbite_links", account: workspace_account, compact: true %>
+    <%= render "application/workspace_account_picker", id: "workspace-account", account: workspace_account, mode: "rail" %>
     <button id="workspace-utilities-trigger" type="button" class="n-orbite-control ds-rail-item n-orbite-utilities-trigger" aria-controls="dropdown" aria-expanded="false" data-user-menu-target="trigger" data-action="user-menu#toggle">
-      <%= inline_svg "svg/user-circle.svg", aria_hidden: true, class: "h-5 w-5" %>
+      <%= icon("user-circle") %>
       <span class="sr-only"><%= t("nosia.nav.open_user_menu") %></span>
     </button>
   </nav>
@@ -25,22 +32,25 @@
           data-workspace-navigation-target="panel" <%= 'data-history-empty' if content_for?(:orbite_history_empty) %>
           data-action="close->user-menu#panelClosed close->chat-dialog#closed close->workspace-navigation#closed">
     <h2 id="chat-history-title" class="sr-only"><%= t("nosia.orbite.navigation") %></h2>
+    <div class="n-orbite-history-heading">
+      <h2><%= t("nosia.orbite.history") %></h2>
+    </div>
     <div class="n-orbite-navigation-actions">
       <% if chat_workspace_page? && @chat.persisted? %>
-        <%= link_to new_chat_path, class: "n-workspace-button n-workspace-primary" do %>
-          <%= inline_svg "svg/chat-plus-in.svg", aria_hidden: true, class: "h-5 w-5" %>
+        <%= link_to new_chat_path, class: "n-workspace-button n-workspace-primary ds-btn ds-btn-primary" do %>
+          <%= icon("chat-plus-in") %>
           <%= t("nosia.chat_workspace.new_chat") %>
         <% end %>
       <% end %>
       <button id="workspace-navigation-close" type="button" class="n-orbite-control ds-rail-item n-orbite-navigation-close"
               aria-label="<%= t('nosia.chat_workspace.close') %>" title="<%= t('nosia.chat_workspace.close') %>"
               <%= "data-chat-dialog-initial-focus" unless content_for?(:orbite_history) %> data-action="workspace-navigation#close">
-        <%= inline_svg "svg/close.svg", aria_hidden: true, class: "h-5 w-5" %>
+        <%= icon("close") %>
       </button>
     </div>
     <div class="n-orbite-panel-content">
       <nav class="n-orbite-panel-links" aria-label="<%= t('nosia.orbite.navigation') %>">
-        <%= render "application/orbite_links" %>
+        <%= render "application/orbite_links", account: workspace_account %>
       </nav>
       <% if content_for?(:orbite_history) %>
         <section data-orbite-history aria-label="<%= t('nosia.chat_workspace.history_title') %>">
@@ -48,13 +58,15 @@
         </section>
       <% end %>
     </div>
-    <div class="n-orbite-utilities" aria-label="<%= t('nosia.orbite.utilities') %>">
-      <%= render "application/orbite_utilities" %>
+    <div class="n-orbite-utilities" data-user-menu-target="preferencesHome" aria-label="<%= t('nosia.orbite.utilities') %>">
+      <%= render "application/workspace_account_picker", id: "mobile-workspace-account", account: workspace_account, mode: "mobile" %>
+      <%= render "application/orbite_utilities", relocatable: true %>
     </div>
   </dialog>
   <div id="workspace-user-menu-home" data-user-menu-target="home"><%= render "application/orbite_user_menu" %></div>
+  <%= render "application/mobile_topbar", account: workspace_account %>
   <%= tag.main id: chat_workspace_page? ? "application-page" : "application-scroll",
-        class: "n-application-page n-orbite-main #{'n-chat-main' if chat_workspace_page?}",
+        class: "n-application-page n-orbite-main ds-canvas #{'n-chat-main' if chat_workspace_page?}",
         data: { application_scroll: chat_workspace_page? ? nil : true } do %>
     <%= render "flash" unless agent_skills_workspace_page? || mcp_workspace_page? || settings_tool_workspace_page? %>
     <div class="n-orbite-page-trail">
@@ -66,9 +78,7 @@
         <% end %>
       <% end %>
     </div>
-    <% unless chat_workspace_page? && @chat.account %>
-      <button id="workspace-mobile-trigger" type="button" class="n-orbite-control ds-rail-item n-orbite-mobile-only" aria-controls="chat-history" aria-haspopup="dialog" data-workspace-navigation-target="trigger" data-action="workspace-navigation#toggle"><%= t("nosia.orbite.navigation") %></button>
-    <% end %>
     <%= page %>
   <% end %>
+  <%= render "application/mobile_tabbar" unless chat_workspace_page? %>
 </div>

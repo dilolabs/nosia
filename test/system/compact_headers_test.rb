@@ -95,7 +95,7 @@ class CompactHeadersSystemTest < ApplicationSystemTestCase
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
-  test "History Close retains native targets focus and measured strokes without row delete controls" do
+  test "History Close retains native targets focus and measured strokes with row delete controls" do
     @second.update_columns(name: "CompteDeRecherche" * 12)
     %w[en fr].product([ [ 375, 812 ], [ 768, 1024 ], [ 1400, 1000 ], [ 812, 375 ] ], [ false, true ]).each do |locale, (width, height), dark|
       header_viewport(width, height)
@@ -107,7 +107,7 @@ class CompactHeadersSystemTest < ApplicationSystemTestCase
       orbite_open_utilities
       assert_selector "#chat-history h2#chat-history-title.sr-only", text: I18n.t("nosia.orbite.navigation", locale: locale), visible: :all
       assert_no_selector "#chat-history .n-orbite-panel-heading, #chat-history .n-orbite-logo, #chat-history img", visible: :all
-      assert_no_selector "#chat-history [data-history-chat] form, #chat-history [data-history-chat] button, #chat-history [data-history-chat] [data-turbo-confirm]", visible: :all
+      assert_selector "#chat-history [data-history-chat] form[data-confirmation-dialog] button", minimum: 1, visible: :all
       [ [ "#workspace-navigation-close", "nosia.chat_workspace.close" ] ].each do |selector, key|
         header_tab_to(selector)
         button = find(selector)
@@ -263,7 +263,7 @@ class CompactHeadersSystemTest < ApplicationSystemTestCase
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
-  test "saved header keeps visible complete Usage and the same native draft editor" do
+  test "saved header reveals complete Usage and keeps the same native draft editor" do
     header_viewport(1400, 1000)
     visit chat_path(@chat)
     assert_selector "lexxy-editor[connected]"
@@ -271,8 +271,9 @@ class CompactHeadersSystemTest < ApplicationSystemTestCase
     page.execute_script("window.headerDraftEditor = document.querySelector('lexxy-editor')")
     header_top
 
-    assert_selector ".n-chat-header > section#chat-usage-details > h2#chat-usage-summary", text: I18n.t("nosia.chat_workspace.usage_details")
-    assert_no_selector ".n-header-details, [data-header-details], #chat-usage-details summary, #chat-usage-summary[tabindex]", visible: :all
+    assert_selector ".n-chat-header > details#chat-usage-details > summary#chat-usage-summary", text: I18n.t("nosia.chat_workspace.usage_details")
+    assert_no_selector ".n-header-details, [data-header-details], #chat-usage-details[open]", visible: :all
+    orbite_open_chat_usage
     within "#chat-usage-details" do
       assert_selector "dt", text: I18n.t("nosia.usage.input"), exact_text: true
       assert_selector "[data-chat-total-input]", text: "125", exact_text: true
@@ -337,7 +338,7 @@ class CompactHeadersSystemTest < ApplicationSystemTestCase
 
       page.driver.browser.action.send_keys(:enter).perform
       assert_current_path user_root_path
-      assert_selector "[data-dashboard] lexxy-editor[connected]"
+      assert_selector "[data-dashboard] .n-dashboard-actions"
       assert_no_selector ".n-dashboard-heading details, .n-dashboard-heading p", visible: :all
     end
     assert_no_enqueued_jobs only: ChatResponseJob
@@ -407,7 +408,7 @@ class CompactHeadersSystemTest < ApplicationSystemTestCase
         assert_selector "#orbite-shell", count: 1
         assert_no_selector "[data-application-header]", visible: :all
         assert_selector "[data-application-scroll]", count: 1
-        assert_selector "lexxy-editor[connected]" if [ user_root_path, new_chat_path(account_id: @second.id), chat_path(@chat) ].include?(path)
+        assert_selector "lexxy-editor[connected]" if [ new_chat_path(account_id: @second.id), chat_path(@chat) ].include?(path)
         header_theme(dark)
         header_top
         assert_header_widths
@@ -531,7 +532,7 @@ class CompactHeadersSystemTest < ApplicationSystemTestCase
   end
 
   [ [ 375, 812 ], [ 812, 375 ] ].product(%w[keyboard pointer]).each do |(width, height), input|
-    test "visible Usage and native History #{input} preserve the draft at #{width}x#{height}" do
+    test "collapsible Usage and native History #{input} preserve the draft at #{width}x#{height}" do
       @second.update_columns(name: "CompteDeRecherche" * 12)
       header_viewport(width, height)
       visit chat_path(@chat)
@@ -539,9 +540,9 @@ class CompactHeadersSystemTest < ApplicationSystemTestCase
       find("lexxy-editor .lexxy-editor__content").send_keys("Keep this native History draft")
       page.execute_script("window.headerDraftEditor = document.querySelector('lexxy-editor')")
       header_top
-      assert_selector "section#chat-usage-details > h2#chat-usage-summary"
-      assert_selector "#chat-usage-details ul.n-chat-token-kinds"
-      assert_no_selector "#chat-usage-details summary, #chat-usage-summary[tabindex]", visible: :all
+      assert_selector "details#chat-usage-details > summary#chat-usage-summary"
+      assert_selector "#chat-usage-details ul.n-chat-token-kinds", visible: :all
+      assert_no_selector "#chat-usage-details[open]", visible: :all
       if input == "keyboard"
         header_tab_to(orbite_navigation_trigger)
         page.driver.browser.action.send_keys(:enter).perform
@@ -750,7 +751,7 @@ class CompactHeadersSystemTest < ApplicationSystemTestCase
     end
 
     def header_broadcast_usage
-      assert_selector ".n-chat-header > section#chat-usage-details"
+      assert_selector ".n-chat-header > details#chat-usage-details"
       locale = page.evaluate_script("document.documentElement.lang").to_sym
       Current.reset
       streams = capture_turbo_stream_broadcasts([ @chat, :token_totals, locale ]) do
@@ -762,9 +763,9 @@ class CompactHeadersSystemTest < ApplicationSystemTestCase
       assert_equal "replace", replacement["action"]
       header_record("actual-usage-broadcast", { locale: locale, target: replacement["target"], payload: replacement.to_html })
       page.execute_script("Turbo.renderStreamMessage(arguments[0])", replacement.to_html)
-      assert_selector "section#chat-usage-details li[data-usage-kind=agent_skill]", visible: :all
-      assert_selector "section#chat-usage-details [data-chat-total-input]", text: "126", exact_text: true, visible: :all
-      assert_selector "section#chat-usage-details [data-estimate-note]", count: 1, visible: :all
+      assert_selector "details#chat-usage-details li[data-usage-kind=agent_skill]", visible: :all
+      assert_selector "details#chat-usage-details [data-chat-total-input]", text: "126", exact_text: true, visible: :all
+      assert_selector "details#chat-usage-details [data-estimate-note]", count: 1, visible: :all
     end
 
     def header_ordering_tail(target)
@@ -938,8 +939,9 @@ class CompactHeadersSystemTest < ApplicationSystemTestCase
     def header_context(index)
       assert_no_selector ".n-header-details, [data-header-details]", visible: :all
       if page.has_selector?("#chat-usage-details", wait: 0)
-        assert_selector "section#chat-usage-details > h2#chat-usage-summary:not([tabindex])"
-        assert_no_selector "#chat-usage-details summary, #chat-usage-details[open], .n-chat-toolbar [data-chat-account-label]", visible: :all
+        assert_selector "details#chat-usage-details > summary#chat-usage-summary:not([tabindex])"
+        assert_no_selector "#chat-usage-details[open], .n-chat-toolbar [data-chat-account-label]", visible: :all
+        orbite_open_chat_usage
         assert_selector ".n-chat-header [data-chat-account-label]", text: @second.name, exact_text: true, count: 1
         assert_header_widths
         orbite_read_start
@@ -964,6 +966,7 @@ class CompactHeadersSystemTest < ApplicationSystemTestCase
         refute_equal "ellipsis", sample.fetch("fullAccount").fetch("textOverflow"), sample.to_json
         assert sample.fetch("fullAccount").fetch("fits"), sample.to_json
         assert sample.fetch("ownRow"), sample.to_json
+        find("#chat-usage-summary").click
       elsif page.has_selector?(".n-workspace-context .n-workspace-trail a", wait: 0)
         href = URI(find(".n-workspace-context .n-workspace-trail a", match: :first)["href"]).request_uri
         header_tab_to(".n-workspace-context .n-workspace-trail a[href='#{href}']")
