@@ -73,7 +73,6 @@ code { font-family: var(--font-mono); font-size: .75rem; }
 .ds-composer-stack { display: grid; gap: 1.25rem; max-inline-size: 48rem; }
 .ds-static-popups { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start; }
 .ds-static-popups :is(.ds-composer-popover, .ds-listbox) { position: static; inline-size: auto; max-inline-size: none; animation: none; }
-.ds-guide-history { max-inline-size: 20rem; }
 .ds-thinking-status { margin: 0; font: 400 .75rem/1.4 var(--font-mono); color: var(--color-neutral-500); }
 
 /* Grouped sticky side navigation (Foundations · Components · Pages). */

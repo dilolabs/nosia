@@ -1,3 +1,4 @@
+// Attach to import cancellation with button and error targets, the receipt, and translated copy.
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { post, UploadRejection } from "controllers/note_import_upload"

@@ -71,8 +71,11 @@ module OrbiteBrowserChecks
     end
 
     def orbite_close_navigation
-      if page.has_selector?("#chat-history:modal", wait: 0)
+      if page.has_selector?("#chat-history [data-action='workspace-navigation#close']", wait: 0)
         find("#chat-history [data-action='workspace-navigation#close']").click
+      elsif page.has_selector?("#chat-history:modal", wait: 0)
+        # The History palette (chat pages from 768px) has no Close button: Escape closes it.
+        page.driver.browser.action.send_keys(:escape).perform
       end
       assert_no_selector "#chat-history:modal"
     end
@@ -83,14 +86,7 @@ module OrbiteBrowserChecks
       orbite_open_utilities
       yield
     ensure
-      if initially_hidden && page.current_url == url
-        if page.has_selector?("#chat-history:modal", wait: 0)
-          orbite_close_navigation
-        elsif page.has_selector?("#chat-history[data-inline=true][open]", wait: 0)
-          find("#workspace-history-rail-trigger").click
-          assert_no_selector "#chat-history[open]", visible: :all
-        end
-      end
+      orbite_close_navigation if initially_hidden && page.current_url == url
     end
 
     def orbite_select_language(label)

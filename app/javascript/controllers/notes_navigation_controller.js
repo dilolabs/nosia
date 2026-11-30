@@ -1,3 +1,4 @@
+// Attach to the Notes workspace with inline, sidebar, dialog, and trigger targets for responsive navigation.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

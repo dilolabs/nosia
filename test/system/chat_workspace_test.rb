@@ -158,7 +158,7 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
     assert_dialog_focus "chat-history"
     page.driver.browser.action.send_keys(:tab).perform
     assert_dialog_focus "chat-history"
-    within("#chat-history") { find("#workspace-navigation-close").click }
+    close_history_palette
     assert_selector "#{orbite_navigation_trigger}:focus"
   end
 
@@ -210,7 +210,7 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
       counts = [ Chat.count, Message.count, Website.count, Document.count ]
       find(orbite_navigation_trigger).click
       assert_native_dialog "chat-history"
-      within("#chat-history") { find("#workspace-navigation-close").click }
+      close_history_palette
       assert_selector "#{orbite_navigation_trigger}:focus"
       if page.has_selector?(".n-composer-tools-trigger")
         find(".n-composer-tools-trigger").click
@@ -301,7 +301,7 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
-  test "history width reflow preserves a paused paragraph without advertising new content" do
+  test "history palette open and close preserve a paused paragraph without advertising new content" do
     visit_reader(1400, 1000)
     pause_reader
     anchor = reader_anchor
@@ -313,9 +313,18 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
     JS
     baseline_width = page.evaluate_script("#{reader_surface}.getBoundingClientRect().width")
     orbite_record("history-width-before", { width: baseline_width, anchor: anchor, gap: reader_gap }, screenshot: true)
-    [ false, true ].each do |open|
-      find("#workspace-history-rail-trigger").click
-      assert_selector "#workspace-history-rail-trigger[aria-expanded=#{open}]"
+    # The palette overlays the reader: opening and closing it never reflows the paragraph.
+    [ :rail, :shortcut ].product([ true, false ]).each do |opener, open|
+      if !open
+        page.driver.browser.action.send_keys(:escape).perform
+        assert_no_selector "#chat-history[open]", visible: :all
+      elsif opener == :rail
+        find("#workspace-history-rail-trigger").click
+      else
+        page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
+      end
+      assert_selector "#chat-history:modal" if open
+      assert_selector "#workspace-history-rail-trigger[aria-expanded=#{open}]", visible: :all
       settle_reader_animations
       assert_reader_following false
       assert_reader_anchor anchor
@@ -330,12 +339,8 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
       assert sample.fetch("sameRoot"), sample.to_json
       assert sample.fetch("sameSurface"), sample.to_json
       assert sample.fetch("sameParagraph"), sample.to_json
-      if open
-        assert_in_delta baseline_width, sample.fetch("width"), 1, sample.to_json
-      else
-        assert_operator sample.fetch("width"), :>, baseline_width, sample.to_json
-      end
-      orbite_record("history-width-#{open ? 'reopened' : 'collapsed'}", sample.merge(anchor: reader_anchor, gap: reader_gap, latest: false), screenshot: true)
+      assert_in_delta baseline_width, sample.fetch("width"), 1, sample.to_json
+      orbite_record("history-palette-#{opener}-#{open ? 'open' : 'closed'}", sample.merge(anchor: reader_anchor, gap: reader_gap, latest: false), screenshot: true)
     end
     stream_answer(reader_answer(100))
     assert_button "Latest message"
@@ -639,8 +644,10 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
   test "cache cleanup preserves a paused paragraph through refresh geometry" do
     @second.update_columns(name: "CompteDeRecherche" * 12)
     visit_reader(1400, 1000)
-    assert_selector "#chat-history[data-inline=true][open]"
+    assert_no_selector "#chat-history[open]", visible: :all
     pause_reader
+    find("#workspace-history-rail-trigger").click
+    assert_selector "#chat-history:modal"
     anchor = reader_anchor
     page.execute_script(<<~JS)
       window.readerCacheGeometry = {}
@@ -651,7 +658,7 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
         const anchor = root.chatReaderState.anchor
         return { width: surface.clientWidth, height: surface.clientHeight, top: surface.scrollTop,
           headerHeight: root.querySelector('.n-chat-header').getBoundingClientRect().height,
-          panelOpen: panel.open, inline: panel.dataset.inline,
+          panelOpen: panel.open, modal: panel.matches(':modal'),
           anchor: anchor && { id: anchor.id, block: anchor.block, offset: anchor.offset } }
       }
       document.addEventListener('turbo:before-cache', () => {
@@ -668,15 +675,18 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
     before = evidence.fetch("beforeCache")
     rendering = evidence.fetch("beforeRender")
     assert before.fetch("panelOpen"), evidence.to_json
-    assert_equal "true", before.fetch("inline")
+    assert before.fetch("modal"), evidence.to_json
     refute rendering.fetch("panelOpen"), evidence.to_json
-    assert_equal "true", rendering.fetch("inline")
-    assert_operator rendering.fetch("width"), :>, before.fetch("width"), evidence.to_json
+    # The palette overlays the reader, so cleaning it up never changes the reading width.
+    assert_equal before.fetch("width"), rendering.fetch("width"), evidence.to_json
     assert_equal before.fetch("top"), rendering.fetch("top"), evidence.to_json
     assert_equal before.fetch("anchor"), rendering.fetch("anchor"), evidence.to_json
     assert_reader_following false
     assert_reader_anchor anchor
-    assert_selector "#chat-history[data-inline=true][open]"
+    assert_selector "#chat-history:modal"
+    page.driver.browser.action.send_keys(:escape).perform
+    assert_no_selector "#chat-history[open]", visible: :all
+    assert_reader_anchor anchor
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
@@ -1414,7 +1424,7 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
     assert_dialog_focus "chat-history"
     deliver_answer_update(answer, :en)
     assert_dialog_focus "chat-history"
-    within("#chat-history") { find("#workspace-navigation-close").click }
+    close_history_palette
     assert_selector "#{orbite_navigation_trigger}:focus"
 
     first_chat = workspace(:chats, :workspace_first_chat)
@@ -1458,7 +1468,7 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
     assert_native_dialog "chat-history"
     stream_html(%(<turbo-stream action="update" target="chat-account-help"><template>Unrelated update</template></turbo-stream>))
     assert_dialog_focus "chat-history"
-    within("#chat-history") { find("#workspace-navigation-close").click }
+    close_history_palette
     assert_selector "#{orbite_navigation_trigger}:focus"
     assert_no_enqueued_jobs only: ChatResponseJob
   end
@@ -1780,17 +1790,26 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
               end
             end
             chat_contrast "h1.n-chat-title"
-            if width >= 1280
-              assert_selector "#chat-history[data-inline=true][open]"
-              assert_no_selector "#chat-history:modal"
+            if width >= 768
+              # From 768px the History is a search palette: closed on load, opened from the rail, closed with Escape.
+              assert_no_selector "#chat-history[open]", visible: :all
               chat_keyboard_focus "#workspace-history-rail-trigger", reverse: true
+              chat_reachable "#workspace-history-rail-trigger"
               chat_contrast "#workspace-history-rail-trigger", minimum: 3, outline: true
+              chat_screenshot "#{state}-header" if height <= 700
               page.driver.browser.action.send_keys(:enter).perform
+              assert_native_dialog "chat-history"
+              assert_selector "#chat-history-search:focus"
+              chat_reachable "#chat-history-search"
+              assert_no_selector "#workspace-navigation-close"
+              page.driver.browser.action.send_keys(:escape).perform
               assert_no_selector "#chat-history[open]", visible: :all
               assert_selector "#workspace-history-rail-trigger[aria-expanded=false]:focus"
               page.driver.browser.action.send_keys(:space).perform
-              assert_selector "#chat-history[data-inline=true][open]"
-              assert_selector "#workspace-history-rail-trigger[aria-expanded=true]:focus"
+              assert_native_dialog "chat-history"
+              assert_selector "#workspace-history-rail-trigger[aria-expanded=true]", visible: :all
+              page.driver.browser.action.send_keys(:escape).perform
+              assert_selector "#workspace-history-rail-trigger[aria-expanded=false]:focus"
             else
               chat_keyboard_focus orbite_navigation_trigger, reverse: true
               chat_reachable orbite_navigation_trigger
@@ -1878,9 +1897,9 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
       page.driver.browser.action.send_keys(:enter).perform
       assert_native_dialog "chat-history"
       chat_dialog_sample "chat-history"
-      chat_reachable "#chat-history button[data-action='workspace-navigation#close']"
+      chat_reachable "#chat-history-search"
       chat_screenshot "history-#{dark ? 'dark' : 'light'}-812x375"
-      within("#chat-history") { find("#workspace-navigation-close").click }
+      close_history_palette
       chat_keyboard_focus ".n-composer-tools-trigger"
       page.driver.browser.action.send_keys(:enter).perform
       assert_selector "[data-composer-tools][open]"
@@ -2364,6 +2383,14 @@ class ChatWorkspaceSystemTest < ApplicationSystemTestCase
             justifyContent: style.justifyContent, lastChild: element.lastElementChild?.getBoundingClientRect().toJSON() }]
         })))()
       JS
+    end
+
+    # From 768px the History is a palette without a Close button; Escape is its native dismissal.
+    def close_history_palette
+      assert_selector "#chat-history:modal"
+      assert_no_selector "#workspace-navigation-close"
+      page.driver.browser.action.send_keys(:escape).perform
+      assert_no_selector "#chat-history[open]", visible: :all
     end
 
     def assert_native_dialog(id)

@@ -31,7 +31,8 @@ export default class extends Controller {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault()
       const step = event.key === "ArrowDown" ? 1 : -1
-      this.#activate(items[(index + step + items.length) % items.length], { scroll: true })
+      const next = index === -1 ? (step === 1 ? 0 : items.length - 1) : (index + step + items.length) % items.length
+      this.#activate(items[next], { scroll: true })
     } else if (event.key === "Enter" && this.active) {
       event.preventDefault()
       this.active.click()

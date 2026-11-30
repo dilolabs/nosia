@@ -26,11 +26,11 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
     %w[en fr].product([ false, true ], [ [ 1400, 1000 ], [ 375, 812 ] ]).each do |locale, dark, (width, height)|
       orbite_viewport(width, height)
       orbite_select_language(locale.upcase)
-      density_open(width, dark)
+      density_open(dark)
       sample = density_characterization
       orbite_record("history-density-characterization-#{locale}-#{dark}-#{width}x#{height}", sample, screenshot: true)
       assert_equal 1, sample.fetch("version")
-      assert_equal width >= 1280 ? "inline" : "modal", sample.fetch("mode")
+      assert_equal "modal", sample.fetch("mode")
       assert_equal [ width, height ], sample.fetch("viewport")
       assert_equal density_expected(locale), sample.fetch("rows").map { |row| row.fetch("semantic") }
       assert_equal 14, sample.fetch("rows").size
@@ -44,11 +44,13 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
 
   test "native design removes only redundant History chrome" do
     orbite_viewport(375, 812)
-    density_open(375, false)
+    density_open(false)
     assert_selector "#chat-history[aria-labelledby=chat-history-title]:modal"
     assert_selector "#chat-history h2#chat-history-title.sr-only", text: I18n.t("nosia.orbite.navigation"), visible: :all
     assert_selector "#chat-history [data-orbite-history][aria-label='#{I18n.t('nosia.chat_workspace.history_title')}']"
-    assert_no_selector "#chat-history h3, #chat-history .n-orbite-history-heading"
+    # Date group headings belong to the palette; no other History heading is added.
+    assert_selector "#chat-history h3.ds-palette-heading", minimum: 1
+    assert_no_selector "#chat-history h3:not(.ds-palette-heading), #chat-history .n-orbite-history-heading"
     assert_no_selector "#chat-history [data-orbite-history] p:not([data-history-empty])"
     assert_selector "#chat-history .n-orbite-panel-links a", minimum: 1
     close = orbite_tab_to("#workspace-navigation-close")
@@ -64,7 +66,7 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
   test "native design gives compact navigation labels the full row" do
     @second.update_columns(name: "CompteDeRecherche" * 12)
     orbite_viewport(1400, 1000)
-    density_open(1400, false)
+    density_open(false)
     sample = density_rows
     row = sample.fetch("rows").find { |item| item.fetch("id") == @chat.id.to_s }
     refute_nil row, sample.to_json
@@ -87,7 +89,7 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
       @density_titles[@density_chat_ids.second] = long_title.first(119) + "…"
       orbite_viewport(width, height)
       orbite_select_language(locale.upcase)
-      density_open(width, dark)
+      density_open(dark)
       page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
       assert page.evaluate_script("[...document.querySelectorAll('#chat-history button, #chat-history a')].every(node => getComputedStyle(node).transitionDuration.split(',').every(value => parseFloat(value) === 0))")
       label = "history-density-matrix-#{locale}-#{dark}-#{width}x#{height}-#{labels}"
@@ -113,18 +115,24 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
       controls = @density_chat_ids.first(2).map { |id| "[data-history-chat='#{id}'] > div > a" }
       controls.each { |selector| density_tab_to(selector, label: label) }
       controls.reverse_each { |selector| density_tab_to(selector, reverse: true, label: label) }
-      close = density_tab_to("#workspace-navigation-close", label: label, in_content: false)
-      assert_operator close.fetch("width"), :>=, 44
-      assert_operator close.fetch("height"), :>=, 44
-      if width < 1280
-        opener = orbite_navigation_trigger
-        page.driver.browser.action.send_keys(:escape).perform
-        assert_no_selector "#chat-history:modal"
-        assert_selector "#{opener}:focus"
-        orbite_assert_reachable(opener)
-        page.driver.browser.action.send_keys(:enter).perform
-        assert_selector "#chat-history:modal"
+      if width >= 768
+        # The palette has no Close button: its search field is the control outside the rows.
+        assert_no_selector "#workspace-navigation-close"
+        search = density_tab_to("#chat-history-search", reverse: true, label: label, in_content: false)
+        assert_operator search.fetch("width"), :>=, 44
+        assert_operator search.fetch("height"), :>=, 44
+      else
+        close = density_tab_to("#workspace-navigation-close", label: label, in_content: false)
+        assert_operator close.fetch("width"), :>=, 44
+        assert_operator close.fetch("height"), :>=, 44
       end
+      opener = orbite_navigation_trigger
+      page.driver.browser.action.send_keys(:escape).perform
+      assert_no_selector "#chat-history:modal"
+      assert_selector "#{opener}:focus"
+      orbite_assert_reachable(opener)
+      page.driver.browser.action.send_keys(:enter).perform
+      assert_selector "#chat-history:modal"
       target = @density_chat_ids.second
       density_tab_to("[data-history-chat='#{target}'] > div > a", label: label)
       page.driver.browser.action.send_keys(:enter).perform
@@ -163,13 +171,19 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
   end
 
   test "rail opener return stays inside its client scrollport" do
-    %w[en fr].product([ false, true ], %w[escape close]).each do |locale, dark, closure|
+    # At 812px the History is the palette: no Close button, so it closes with Escape or the Ctrl+K toggle.
+    %w[en fr].product([ false, true ], %w[escape shortcut]).each do |locale, dark, closure|
       orbite_viewport(812, 375)
       orbite_select_language(locale.upcase)
-      density_open(812, dark)
-      orbite_tab_to("#workspace-navigation-close")
+      density_open(dark)
+      assert_selector "#chat-history-search:focus"
+      assert_no_selector "#workspace-navigation-close"
       before = density_rail_return_geometry
-      page.driver.browser.action.send_keys(closure == "escape" ? :escape : :enter).perform
+      if closure == "escape"
+        page.driver.browser.action.send_keys(:escape).perform
+      else
+        page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
+      end
       assert_no_selector "#chat-history[open]", visible: :all
       assert_selector "#workspace-history-rail-trigger:focus"
       sample = density_rail_return_geometry
@@ -223,16 +237,13 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
       end
     end
 
-    def density_open(width, dark)
+    def density_open(dark)
       visit chat_path(@chat)
       assert_selector "lexxy-editor[connected]"
       orbite_theme(dark)
-      if width < 1280
-        find(orbite_navigation_trigger).click
-        assert_selector "#chat-history:modal"
-      else
-        assert_selector "#chat-history[data-inline=true][open]"
-      end
+      assert_no_selector "#chat-history[open]", visible: :all
+      find(orbite_navigation_trigger).click
+      assert_selector "#chat-history:modal"
       orbite_settle
     end
 
@@ -248,7 +259,7 @@ class OrbiteHistoryDensitySystemTest < ApplicationSystemTestCase
               datetime: time.getAttribute('datetime'), date: time.textContent.trim(), href: link.getAttribute('href') }, box,
               complete: box.top >= bounds.top && box.bottom <= bounds.bottom && box.left >= bounds.left && box.right <= bounds.right }
           })
-          return { version: 1, viewport: [innerWidth, innerHeight], mode: panel.matches(':modal') ? 'modal' : 'inline',
+          return { version: 1, viewport: [innerWidth, innerHeight], mode: panel.matches(':modal') ? 'modal' : panel.open ? 'open' : 'closed',
             panel: rect(panel), content: bounds, list: rect(list), scrollTop: content.scrollTop,
             overflow: { root: document.documentElement.scrollWidth - innerWidth, content: content.scrollWidth - content.clientWidth },
             rows, fullyVisible: rows.filter(row => row.complete).length }

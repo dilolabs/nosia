@@ -1,12 +1,12 @@
 <%# locals: (membership:) %>
 <% owner = membership.user_id == @account.owner_id %>
-<li class="n-settings-tool-row" data-member-row data-member-owner="<%= owner %>">
-  <div>
+<li class="ds-row" data-member-row data-member-owner="<%= owner %>">
+  <div class="ds-row-main">
     <h2 class="n-workspace-section-title"><%= membership.user.email %></h2>
     <p>
-      <span class="n-settings-tool-badge"><%= t(owner ? "nosia.settings_tools.owner" : "nosia.settings_tools.member") %></span>
+      <span class="ds-badge"><%= t(owner ? "nosia.settings_tools.owner" : "nosia.settings_tools.member") %></span>
       <% if membership.user_id == Current.user.id %>
-        <span class="n-settings-tool-badge"><%= t("nosia.settings_tools.you") %></span>
+        <span class="ds-badge"><%= t("nosia.settings_tools.you") %></span>
       <% end %>
     </p>
   </div>

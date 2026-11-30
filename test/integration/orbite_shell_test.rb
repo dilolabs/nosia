@@ -49,7 +49,9 @@ class OrbiteShellTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "#chat-history > .n-orbite-navigation-actions > a", count: 0
-      assert_select "#chat-history > .n-orbite-navigation-actions > #workspace-navigation-close[data-chat-dialog-initial-focus]", count: 1
+      # History is a search palette: the search field takes focus, not the close button.
+      assert_select "#chat-history > .n-orbite-navigation-actions > #workspace-navigation-close:not([data-chat-dialog-initial-focus])", count: 1
+      assert_select "#chat-history #chat-history-search[data-chat-dialog-initial-focus]", count: 1
       assert_select ".n-chat-header", count: 1
       assert_select ".n-chat-header a, .n-chat-header button, .n-chat-toolbar, .n-chat-header .n-workspace-actions", count: 0
       assert_select "[data-orbite-composer-navigation], .n-chat-composer", count: 0
@@ -79,7 +81,8 @@ class OrbiteShellTest < ActionDispatch::IntegrationTest
         assert_select "h2#chat-history-title.sr-only", text: I18n.t("nosia.orbite.navigation", locale: locale), count: 1
         assert_select ".n-orbite-panel-heading, .n-orbite-logo, img", count: 0
         close = I18n.t("nosia.chat_workspace.close", locale: locale)
-        assert_select "button#workspace-navigation-close[type=button][data-chat-dialog-initial-focus][data-action='workspace-navigation#close']", count: 1 do |buttons|
+        assert_select "#chat-history-search[type=search][data-chat-dialog-initial-focus]", count: 1
+        assert_select "button#workspace-navigation-close[type=button]:not([data-chat-dialog-initial-focus])[data-action='workspace-navigation#close']", count: 1 do |buttons|
           assert_equal close, buttons.first["aria-label"]
           assert_equal close, buttons.first["title"]
           assert_empty buttons.first.text.strip
@@ -103,7 +106,9 @@ class OrbiteShellTest < ActionDispatch::IntegrationTest
         assert_select "h2#chat-history-title.sr-only", text: I18n.t("nosia.orbite.navigation", locale: locale), count: 1
         assert_select "section[data-orbite-history]", count: 1 do |sections|
           assert_equal I18n.t("nosia.chat_workspace.history_title", locale: locale), sections.first["aria-label"]
-          assert_select "h3, .n-orbite-history-heading, p.n-workspace-help:not([data-history-empty])", count: 0
+          # The palette groups conversations under date headings and nothing else.
+          assert_select "h3.ds-palette-heading", minimum: 1
+          assert_select "h3:not(.ds-palette-heading), .n-orbite-history-heading, p.n-workspace-help:not([data-history-empty])", count: 0
         end
         assert_select "button#workspace-navigation-close[data-action='workspace-navigation#close']", count: 1
         assert_select ".n-orbite-panel-links a", minimum: 1

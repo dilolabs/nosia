@@ -1,3 +1,4 @@
+// Attach to the upload surface with container, input, and list targets and translated messages.
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {

@@ -1,3 +1,4 @@
+// Attach to the workspace shell with home, menu, and trigger targets for the responsive user menu.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

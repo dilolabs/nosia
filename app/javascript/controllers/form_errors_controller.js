@@ -1,3 +1,4 @@
+// Attach around a form with a summary target to focus the error summary when it renders.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

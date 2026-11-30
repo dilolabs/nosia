@@ -214,10 +214,14 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
-  test "same page refresh retains collapsed wide history without duplicate interactive ids" do
+  test "same page refresh keeps the history palette closed without duplicate interactive ids" do
     orbite_viewport(1400, 1000)
     visit chat_path(@chat)
+    assert_selector "lexxy-editor[connected]"
+    assert_no_selector "#chat-history[open]", visible: :all
     find("#workspace-history-rail-trigger").click
+    assert_selector "#chat-history:modal"
+    page.driver.browser.action.send_keys(:escape).perform
     assert_no_selector "#chat-history[open]", visible: :all
     find("lexxy-editor .lexxy-editor__content").send_keys("Refresh draft")
     orbite_refresh
@@ -228,9 +232,12 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     assert_no_selector "#chat-history[open]", visible: :all
     ids = page.evaluate_script("[...document.querySelectorAll('[id]')].map(element => element.id)")
     assert_equal ids.uniq, ids
-    orbite_record("same-page-collapsed-refresh", { rendered: page.evaluate_script("document.documentElement.dataset.orbiteRefreshed"), draft: find("lexxy-editor .lexxy-editor__content").text, ids: ids, collapsed: true }, screenshot: true)
+    orbite_record("same-page-closed-palette-refresh", { rendered: page.evaluate_script("document.documentElement.dataset.orbiteRefreshed"), draft: find("lexxy-editor .lexxy-editor__content").text, ids: ids, closed: true }, screenshot: true)
     find("#workspace-history-rail-trigger").click
-    assert_selector "#chat-history[data-inline=true][open]"
+    assert_selector "#chat-history:modal"
+    assert_selector "#workspace-history-rail-trigger[aria-expanded=true]", visible: :all
+    ids = page.evaluate_script("[...document.querySelectorAll('[id]')].map(element => element.id)")
+    assert_equal ids.uniq, ids
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
@@ -261,8 +268,15 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
         %w[width height].each { |dimension| assert_operator target.fetch(dimension), :>=, 44 }
         page.driver.browser.action.send_keys(:enter).perform
         assert_selector "#chat-history:modal"
-        orbite_tab_to("#workspace-navigation-close")
-        page.driver.browser.action.send_keys(:enter).perform
+        if width >= 768
+          # From 768px the History is a palette: its search takes focus and it has no Close button.
+          assert_selector "#chat-history-search:focus"
+          assert_no_selector "#workspace-navigation-close"
+          page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
+        else
+          orbite_tab_to("#workspace-navigation-close")
+          page.driver.browser.action.send_keys(:enter).perform
+        end
         assert_no_selector "#chat-history:modal"
         assert_selector "#{opener}:focus"
         page.driver.browser.action.send_keys(:enter).perform
@@ -387,21 +401,24 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
-  test "inline History panel Close resumes after a real refresh" do
+  test "History palette Escape resumes after a real refresh" do
     orbite_viewport(1400, 1000)
     visit chat_path(@chat)
-    assert_selector "#chat-history[data-inline=true][open]"
+    assert_no_selector "#chat-history[open]", visible: :all
     orbite_refresh
-    assert_selector "#chat-history[data-inline=true][open]"
+    assert_no_selector "#chat-history[open]", visible: :all
     assert_no_selector "#chat-history:modal"
     assert_selector "lexxy-editor[connected]"
     find("lexxy-editor .lexxy-editor__content").send_keys("Keep this editor while closing refreshed History")
     page.execute_script("window.orbiteRefreshedEditor = document.querySelector('lexxy-editor')")
-    orbite_tab_to("#workspace-navigation-close", reverse: true)
+    orbite_tab_to("#workspace-history-rail-trigger", reverse: true)
     page.driver.browser.action.send_keys(:enter).perform
+    assert_selector "#chat-history:modal"
+    assert_selector "#chat-history-search:focus"
+    page.driver.browser.action.send_keys(:escape).perform
 
     assert_no_selector "#chat-history[open]", visible: :all
-    orbite_record("refreshed-inline-panel-close", orbite_close_state)
+    orbite_record("refreshed-palette-escape", orbite_close_state)
     orbite_assert_history_closed("#workspace-history-rail-trigger")
     assert page.evaluate_script("window.orbiteRefreshedEditor === document.querySelector('lexxy-editor')")
     assert_selector "lexxy-editor .lexxy-editor__content", text: "Keep this editor while closing refreshed History"
@@ -417,7 +434,7 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
-  [ [ 1024, 1000 ], [ 375, 812 ] ].product(%w[close escape]).each do |(width, height), action|
+  [ [ 1024, 1000, %w[shortcut escape] ], [ 375, 812, %w[close escape] ] ].flat_map { |width, height, actions| actions.map { |action| [ [ width, height ], action ] } }.each do |(width, height), action|
     test "recovered History #{action} resumes closed state at #{width}px" do
       orbite_viewport(width, height)
       visit chat_path(@chat)
@@ -430,6 +447,9 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
 
       if action == "close"
         find("#workspace-navigation-close").click
+      elsif action == "shortcut"
+        assert_no_selector "#workspace-navigation-close"
+        page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
       else
         page.driver.browser.action.send_keys(:escape).perform
       end
@@ -443,7 +463,7 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     end
   end
 
-  test "shared History modal alone selects Close without consuming editor autofocus" do
+  test "shared History palette alone focuses its search without consuming editor autofocus" do
     orbite_viewport(1024, 1000)
     visit chat_path(@chat)
     assert_selector "lexxy-editor[connected]"
@@ -451,7 +471,7 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     assert_no_selector "#chat-history [autofocus]", visible: :all
     find(orbite_navigation_trigger).click
     assert_selector "#chat-history:modal"
-    assert_selector "#chat-history [data-action='workspace-navigation#close']:focus"
+    assert_selector "#chat-history-search:focus"
     page.driver.browser.action.send_keys(:escape).perform
     assert_selector "#{orbite_navigation_trigger}:focus"
     assert_no_selector "#chat-history [autofocus]", visible: :all
@@ -462,7 +482,9 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     orbite_viewport(1024, 1000)
     visit chat_path(@chat)
     find(orbite_navigation_trigger).click
-    orbite_tab_to("#language_preference_locale")
+    assert_selector "#chat-history:modal"
+    find("#chat-history-search").send_keys("key findings")
+    assert_selector "#chat-history-search:focus"
     page.execute_script(<<~JS, orbite_navigation_trigger)
       const openerSelector = arguments[0]
       window.orbiteOriginalOpener = document.querySelector(openerSelector)
@@ -478,7 +500,7 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     assert_equal [], page.evaluate_script("window.orbiteCachedModalIds")
     refute page.evaluate_script("window.orbiteOriginalOpener.isConnected")
     assert_selector "#chat-history:modal"
-    assert_selector "#language_preference_locale:focus"
+    assert_selector "#chat-history-search:focus"
     assert_selector "#{orbite_navigation_trigger}[aria-expanded=true]", visible: :all
     page.driver.browser.action.send_keys(:escape).perform
     assert_no_selector "#chat-history:modal"
@@ -534,7 +556,7 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     visit chat_path(@chat)
     find(orbite_navigation_trigger).click
     assert_selector "#chat-history:modal"
-    find("#chat-history [data-action='workspace-navigation#close']").click
+    page.driver.browser.action.send_keys(:escape).perform
     assert_no_selector "#chat-history:modal"
     orbite_refresh
     assert_no_selector "#chat-history[open]", visible: :all
@@ -579,44 +601,55 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
-  test "wide history collapses inline without replacing the editor or draft" do
+  test "wide history palette opens and closes without replacing the editor or draft" do
     orbite_viewport(1400, 1000)
     visit chat_path(@chat)
-    assert_selector "#chat-history[data-inline=true][open]"
-    assert_no_selector "#chat-history:modal"
+    assert_no_selector "#chat-history[open]", visible: :all
+    assert_selector "#workspace-history-rail-trigger[aria-expanded=false]"
     assert_selector "lexxy-editor[connected]"
     find("lexxy-editor .lexxy-editor__content").send_keys("Keep the actual editor")
     page.execute_script("window.orbiteEditor = document.querySelector('lexxy-editor')")
 
     find("#workspace-history-rail-trigger").click
+    assert_selector "#chat-history:modal"
+    assert_selector "#workspace-history-rail-trigger[aria-expanded=true]", visible: :all
+    page.driver.browser.action.send_keys(:escape).perform
     assert_no_selector "#chat-history[open]", visible: :all
-    assert_selector "#workspace-history-rail-trigger[aria-expanded=false]"
-    find("#workspace-history-rail-trigger").click
-    assert_selector "#chat-history[data-inline=true][open]"
-    assert_selector "#workspace-history-rail-trigger[aria-expanded=true]"
+    assert_selector "#workspace-history-rail-trigger[aria-expanded=false]:focus"
+    page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
+    assert_selector "#chat-history:modal"
+    assert_selector "#chat-history-search:focus"
+    assert page.evaluate_script("window.orbiteEditor === document.querySelector('lexxy-editor')")
+    orbite_record("wide-palette-light", { editorPreserved: true }, screenshot: true)
+    page.driver.browser.action.send_keys(:escape).perform
+    assert_no_selector "#chat-history[open]", visible: :all
     assert page.evaluate_script("window.orbiteEditor === document.querySelector('lexxy-editor')")
     assert_selector "lexxy-editor .lexxy-editor__content", text: "Keep the actual editor"
-    orbite_record("wide-inline-light", { editorPreserved: true }, screenshot: true)
     orbite_theme(true)
-    orbite_record("wide-inline-dark", { editorPreserved: true }, screenshot: true)
+    orbite_record("wide-palette-dark", { editorPreserved: true }, screenshot: true)
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
   %w[en fr].product(%w[new saved], [ false, true ]).each do |locale, entry, dark|
-    test "inline history keeps readable rows and native controls in #{locale} on #{entry} in #{dark ? 'dark' : 'light'}" do
+    test "history palette keeps readable rows and native controls in #{locale} on #{entry} in #{dark ? 'dark' : 'light'}" do
       @second.update_columns(name: "CompteDeRecherche" * 12)
       orbite_viewport(1400, 1000)
       orbite_select_language(locale.upcase)
       visit(entry == "new" ? new_chat_path(account_id: @second.id) : chat_path(@chat))
       assert_selector "html[lang=#{locale}]"
       assert_selector "lexxy-editor[connected]"
-      assert_selector "#chat-history[data-inline=true][open]"
       orbite_theme(dark)
+      find("#workspace-history-rail-trigger").click
+      assert_selector "#chat-history:modal"
+      # Measure the settled palette, not its entry spring.
+      page.evaluate_async_script("const done = arguments[0]; Promise.all(document.getElementById('chat-history').getAnimations().map(animation => animation.finished.catch(() => {}))).then(done)")
       conversations = { workspace(:chats, :workspace_first_chat) => "First account question",
         @chat => "What are the key findings in this report?" }
       sample = orbite_history_rows
-      orbite_record("inline-history-#{entry}-#{locale}-#{dark ? 'dark' : 'light'}", sample, screenshot: true)
-      assert_in_delta 240, sample.fetch("panel").fetch("width"), 1
+      orbite_record("history-palette-#{entry}-#{locale}-#{dark ? 'dark' : 'light'}", sample, screenshot: true)
+      # A centred 36rem palette, not a widened column.
+      assert_in_delta 576, sample.fetch("panel").fetch("width"), 1, sample.to_json
+      assert_in_delta 700, sample.fetch("panel").fetch("left") + sample.fetch("panel").fetch("width") / 2, 2, sample.to_json
       assert_operator sample.fetch("scrollWidth"), :<=, sample.fetch("clientWidth"), sample.to_json
       conversations.each do |conversation, title|
         row = "#chat-history [data-history-chat='#{conversation.id}']"
@@ -665,7 +698,7 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     end
   end
 
-  test "one native history panel reflows across mobile tablet and inline modes" do
+  test "one native history panel reflows across mobile tablet and wide palette modes" do
     orbite_viewport(375, 812)
     visit new_chat_path(account_id: @second.id)
     assert_selector "#chat-history:not([open])", visible: :all
@@ -686,9 +719,15 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     assert_selector "#workspace-history-rail-trigger:focus"
 
     orbite_viewport(1400, 1000)
-    assert_selector "#chat-history[data-inline=true][open]"
-    assert_no_selector "#chat-history:modal"
+    assert_no_selector "#chat-history[open]", visible: :all
     assert page.evaluate_script("window.orbitePanel === document.querySelector('#chat-history')")
+    page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
+    assert_selector "#chat-history:modal"
+    assert_selector "#chat-history-search:focus"
+    assert page.evaluate_script("window.orbitePanel === document.querySelector('#chat-history')")
+    page.driver.browser.action.send_keys(:escape).perform
+    assert_no_selector "#chat-history:modal"
+    assert_selector "#workspace-history-rail-trigger:focus"
     assert_no_enqueued_jobs only: ChatResponseJob
   end
 
@@ -837,7 +876,7 @@ class OrbiteWorkspaceSystemTest < ApplicationSystemTestCase
     def orbite_close_state
       page.evaluate_script(<<~JS)
         ({ open: document.querySelector('#chat-history').open,
-          expanded: document.querySelector('#orbite-shell').dataset.orbiteHistoryExpanded,
+          modal: document.querySelector('#chat-history').matches(':modal'),
           active: document.activeElement.id || document.activeElement.tagName,
           triggers: [...document.querySelectorAll('[data-workspace-navigation-target~=trigger]')].map(node => ({ id: node.id, expanded: node.getAttribute('aria-expanded') })) })
       JS

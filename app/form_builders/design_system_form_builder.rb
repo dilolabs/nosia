@@ -1,7 +1,7 @@
 # Design-system form builder: forms built with it emit the ds- field markup (docs/design-system.md, "Forms"),
-# so they stay conformant without hand-written classes. Opt in per form for now:
+# so they stay conformant without hand-written classes. ApplicationController uses it by default:
 #
-#   <%= form_with model: @source, builder: DesignSystemFormBuilder do |f| %>
+#   <%= form_with model: @source do |f| %>
 #     <%= f.field :title, hint: t(".title_hint") %>
 #     <%= f.field :kind, as: :select, choices: @kinds %>
 #     <%= f.field :notes, as: :text_area, optional: true %>
@@ -25,6 +25,10 @@ class DesignSystemFormBuilder < ActionView::Helpers::FormBuilder
 
   def select(method, choices = nil, options = {}, html_options = {}, &block)
     super(method, choices, options, control_options(method, "ds-select", html_options), &block)
+  end
+
+  def collection_select(method, collection, value_method, text_method, options = {}, html_options = {})
+    super(method, collection, value_method, text_method, options, control_options(method, "ds-select", html_options))
   end
 
   def check_box(method, options = {}, checked_value = "1", unchecked_value = "0")
@@ -89,8 +93,11 @@ class DesignSystemFormBuilder < ActionView::Helpers::FormBuilder
   # A submit <button>; Turbo sets aria-busy while submitting and the stylesheet shows a spinner.
   #
   # @param variant [Symbol] :primary (one per screen), :secondary or :ghost
-  def submit(value = nil, variant: :primary, size: nil, block: false, **options)
-    classes = [ "ds-btn", "ds-btn-#{variant}", ("ds-btn-#{size}" if size), ("ds-btn-block" if block), options.delete(:class) ]
+  def submit(value = nil, variant: nil, size: nil, block: false, **options)
+    # Styled, existing submits retain their Rails input markup and Turbo busy labels.
+    return super(value, options) if options[:class] && !variant && !size && !block
+
+    classes = [ "ds-btn", "ds-btn-#{variant || :primary}", ("ds-btn-#{size}" if size), ("ds-btn-block" if block), options.delete(:class) ]
     button(value || submit_default_value, { type: "submit", class: classes.compact.join(" ") }.merge(options))
   end
 
@@ -115,6 +122,8 @@ class DesignSystemFormBuilder < ActionView::Helpers::FormBuilder
       return options unless errors_on?(method)
 
       aria = options.fetch(:aria, {})
+      return options if aria.key?(:invalid)
+
       describedby = [ error_id(method), aria[:describedby] ].compact.join(" ")
       options.merge(aria: aria.merge(invalid: true, describedby: describedby))
     end

@@ -26,11 +26,7 @@
   <% if report.period_totals[:total].zero? %>
     <p class="n-dashboard-help"><%= t("nosia.usage.none") %></p>
   <% end %>
-  <svg viewBox="0 0 300 40" class="n-dashboard-chart ds-sparkline ds-sparkline-compact" preserveAspectRatio="none" role="img" aria-labelledby="<%= title_id %>-trend-title <%= title_id %>-trend-description">
-    <title id="<%= title_id %>-trend-title"><%= t("nosia.dashboard.trend_title") %></title>
-    <desc id="<%= title_id %>-trend-description"><%= t("nosia.dashboard.trend_description") %></desc>
-    <polyline pathLength="1" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="<%= usage_trend_points(report.daily_totals) %>"></polyline>
-  </svg>
+  <%= usage_sparkline(report.daily_totals, css_class: "n-dashboard-chart ds-sparkline-compact", title: t("nosia.dashboard.trend_title"), title_id: "#{title_id}-trend-title") %>
   <details class="n-dashboard-daily-data">
     <summary><%= t("nosia.dashboard.daily_data") %></summary>
     <table>

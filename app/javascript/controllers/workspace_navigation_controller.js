@@ -1,60 +1,53 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Coordinates the navigation dialog and its triggers in application/_orbite_shell.
 export default class extends Controller {
   static targets = ["panel", "trigger"]
   static values = { history: Boolean }
   static outlets = ["chat-dialog"]
 
   connect() {
-    this.caching = false
-    this.expanded = this.element.dataset.orbiteHistoryExpanded !== "false"
-    this.wide = matchMedia("(min-width: 1280px)")
     this.mobile = matchMedia("(max-width: 767px)")
-    this.changed = () => this.layout()
-    this.wide.addEventListener("change", this.changed)
+    this.changed = () => this.layoutChanged()
     this.mobile.addEventListener("change", this.changed)
-    this.layout()
+    this.reflect()
   }
 
   disconnect() {
-    this.wide.removeEventListener("change", this.changed)
     this.mobile.removeEventListener("change", this.changed)
   }
 
-  get desiredMode() {
-    return this.historyValue && this.wide.matches ? "inline" : this.mobile.matches ? "mobile" : "modal"
-  }
+  layoutChanged() {
+    if (!this.hasPanelTarget || !this.hasChatDialogOutlet || !this.panelTarget.open) return
 
-  layout() {
-    if (!this.wide || !this.mobile || !this.hasChatDialogOutlet || !this.hasPanelTarget) return
-
-    const mode = this.desiredMode
-    if (mode !== this.mode) {
-      this.chatDialogOutlet.reconfigure(this.panelTarget, () => {
-        this.panelTarget.dataset.inline = String(mode === "inline")
-        this.panelTarget.open = mode === "inline" && this.expanded
-      }, this.fallback())
-      this.mode = mode
-    } else if (mode === "inline" && !this.panelTarget.matches(":modal")) this.panelTarget.open = this.expanded
+    this.chatDialogOutlet.closeForLayout(this.panelTarget, this.fallback())
     this.reflect()
-    this.caching = false
-  }
-
-  chatDialogOutletConnected() {
-    this.layout()
   }
 
   triggerTargetConnected() {
-    if (this.mode) this.reflect()
+    this.reflect()
   }
 
   toggle(event) {
     event.preventDefault()
-    this.caching = false
-    if (this.mode === "inline") {
-      this.expanded = !this.panelTarget.open
-      this.chatDialogOutlet.reconfigure(this.panelTarget, () => { this.panelTarget.open = this.expanded }, this.fallback())
-    } else this.chatDialogOutlet.openDialog(this.panelTarget, event.currentTarget)
+    this.chatDialogOutlet.openDialog(this.panelTarget, event.currentTarget)
+    this.reflect()
+  }
+
+  // ⌘K / Ctrl+K opens the history palette on chat pages.
+  palette(event) {
+    if (!this.historyValue || !this.hasPanelTarget || !this.hasChatDialogOutlet) return
+    // With text selected in an editor, ⌘K stays the editor's "insert link".
+    if (event.target.closest?.("[contenteditable]") && !document.getSelection()?.isCollapsed) return
+
+    // Captured before the editor, which would otherwise turn ⌘K into "insert link".
+    event.preventDefault()
+    event.stopPropagation()
+    if (event.repeat) return
+
+    if (this.panelTarget.matches(":modal")) return this.chatDialogOutlet.closeDialog(this.panelTarget, this.fallback())
+
+    this.chatDialogOutlet.openDialog(this.panelTarget, document.activeElement === document.body ? this.fallback() : document.activeElement)
     this.reflect()
   }
 
@@ -64,9 +57,8 @@ export default class extends Controller {
   }
 
   closed() {
-    if (this.caching || this.panelTarget.open) return
+    if (this.panelTarget.open) return
 
-    if (this.mode === "inline") this.expanded = false
     this.reflect()
     this.revealFocusedRailTrigger()
   }
@@ -88,21 +80,12 @@ export default class extends Controller {
   }
 
   reflect() {
-    this.element.dataset.orbiteNavigationMode = this.mode
-    this.element.dataset.orbiteHistoryExpanded = String(this.expanded)
-    this.triggerTargets.forEach(button => {
-      button.setAttribute("aria-expanded", String(this.panelTarget.open))
-      if (this.mode === "inline") button.removeAttribute("aria-haspopup")
-      else button.setAttribute("aria-haspopup", "dialog")
-    })
+    if (!this.hasPanelTarget) return
+
+    this.triggerTargets.forEach(button => button.setAttribute("aria-expanded", String(this.panelTarget.open)))
   }
 
   preserve(event) {
-    if (event.target === this.panelTarget && ["open", "data-inline"].includes(event.detail.attributeName)) event.preventDefault()
-  }
-
-  beforeCache() {
-    this.caching = true
-    this.element.dataset.orbiteHistoryExpanded = String(this.expanded)
+    if (event.target === this.panelTarget && event.detail.attributeName === "open") event.preventDefault()
   }
 }

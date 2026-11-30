@@ -182,33 +182,49 @@ class PremiumChatHeaderSystemTest < ApplicationSystemTestCase
       assert_selector ".n-chat-header #chat-delete-trigger", count: 1
       find("lexxy-editor .lexxy-editor__content").send_keys("Keep this History action draft")
       page.execute_script("window.historyActionEditor = document.querySelector('lexxy-editor')")
-      find("#workspace-navigation-close").click if page.has_selector?("#chat-history[open]", wait: 0)
+      assert_no_selector "#chat-history[open]", visible: :all
       opener = orbite_navigation_trigger
       orbite_tab_to(opener)
       page.driver.browser.action.send_keys(:enter).perform
-      assert_selector width >= 1280 ? "#chat-history[data-inline=true][open]" : "#chat-history:modal"
-      assert_selector "#workspace-navigation-close:focus" if width < 1280
-      orbite_tab_to(link, reverse: true)
-      premium_history_contrast link
-      premium_history_contrast link, minimum: 3, outline: true
-      sample = premium_history_actions
-      assert_in_delta sample.fetch("link").fetch("top"), sample.fetch("close").fetch("top"), 1, sample.to_json
-      assert_operator sample.fetch("link").fetch("right"), :<=, sample.fetch("close").fetch("left"), sample.to_json
-      %w[link close].each do |name|
-        %w[width height].each { |axis| assert_operator sample.fetch(name).fetch(axis), :>=, 44, sample.to_json }
-      end
-      assert sample.fetch("outsideContent"), sample.to_json
-      assert sample.fetch("labelFits"), sample.to_json
-      assert_operator sample.fetch("panelScrollWidth"), :<=, sample.fetch("panelClientWidth"), sample.to_json
-      assert_operator sample.fetch("pageWidth"), :<=, sample.fetch("viewportWidth"), sample.to_json
-      orbite_assert_reachable(link)
-      orbite_tab_to("#workspace-navigation-close")
-      orbite_record("history-action-row-#{locale}-#{width}x#{height}-#{dark}", sample, screenshot: true)
-      page.driver.browser.action.send_keys(:enter).perform
-      assert_no_selector "#chat-history[open]", visible: :all
-      assert_selector "#{opener}:focus"
-      orbite_assert_reachable(opener)
-      if width < 1280
+      assert_selector "#chat-history:modal"
+      assert_selector "#chat-history-search:focus"
+      if width >= 768
+        # The palette keeps only search and conversations; New chat stays reachable in the rail.
+        assert_no_selector "#{link}, #workspace-navigation-close"
+        sample = page.evaluate_script("(() => { const panel = document.querySelector('#chat-history'); return { panelScrollWidth: panel.scrollWidth, panelClientWidth: panel.clientWidth, pageWidth: document.scrollingElement.scrollWidth, viewportWidth: innerWidth } })()")
+        assert_operator sample.fetch("panelScrollWidth"), :<=, sample.fetch("panelClientWidth"), sample.to_json
+        assert_operator sample.fetch("pageWidth"), :<=, sample.fetch("viewportWidth"), sample.to_json
+        orbite_record("history-action-palette-#{locale}-#{width}x#{height}-#{dark}", sample, screenshot: true)
+        page.driver.browser.action.send_keys(:escape).perform
+        assert_no_selector "#chat-history[open]", visible: :all
+        assert_selector "#{opener}:focus"
+        orbite_assert_reachable(opener)
+        rail_link = ".n-orbite-rail a[href='#{new_chat_path}']"
+        hit = orbite_tab_to(rail_link, reverse: true)
+        %w[width height].each { |axis| assert_operator hit.fetch(axis), :>=, 44, hit.to_json }
+        premium_history_contrast rail_link, minimum: 3, outline: true
+        orbite_tab_to(opener)
+      else
+        orbite_tab_to(link, reverse: true)
+        premium_history_contrast link
+        premium_history_contrast link, minimum: 3, outline: true
+        sample = premium_history_actions
+        assert_in_delta sample.fetch("link").fetch("top"), sample.fetch("close").fetch("top"), 1, sample.to_json
+        assert_operator sample.fetch("link").fetch("right"), :<=, sample.fetch("close").fetch("left"), sample.to_json
+        %w[link close].each do |name|
+          %w[width height].each { |axis| assert_operator sample.fetch(name).fetch(axis), :>=, 44, sample.to_json }
+        end
+        assert sample.fetch("outsideContent"), sample.to_json
+        assert sample.fetch("labelFits"), sample.to_json
+        assert_operator sample.fetch("panelScrollWidth"), :<=, sample.fetch("panelClientWidth"), sample.to_json
+        assert_operator sample.fetch("pageWidth"), :<=, sample.fetch("viewportWidth"), sample.to_json
+        orbite_assert_reachable(link)
+        orbite_tab_to("#workspace-navigation-close")
+        orbite_record("history-action-row-#{locale}-#{width}x#{height}-#{dark}", sample, screenshot: true)
+        page.driver.browser.action.send_keys(:enter).perform
+        assert_no_selector "#chat-history[open]", visible: :all
+        assert_selector "#{opener}:focus"
+        orbite_assert_reachable(opener)
         page.driver.browser.action.send_keys(:enter).perform
         assert_selector "#chat-history:modal"
         page.driver.browser.action.send_keys(:escape).perform
@@ -229,12 +245,19 @@ class PremiumChatHeaderSystemTest < ApplicationSystemTestCase
       visit chat_path(@chat)
       assert_selector "lexxy-editor[connected]"
       orbite_theme(input == "pointer")
-      find("#workspace-navigation-close").click if page.has_selector?("#chat-history[open]", wait: 0)
+      assert_no_selector "#chat-history[open]", visible: :all
       opener = orbite_navigation_trigger
       orbite_tab_to(opener)
       page.driver.browser.action.send_keys(:enter).perform
-      assert_selector "#chat-history[open]"
+      assert_selector "#chat-history:modal"
       link = "#chat-history > .n-orbite-navigation-actions > a[href='#{new_chat_path}']"
+      if width >= 768
+        # The History palette has no New chat action; the rail's New chat link is the entry point.
+        assert_no_selector link
+        page.driver.browser.action.send_keys(:escape).perform
+        assert_selector "#{opener}:focus"
+        link = ".n-orbite-rail a[href='#{new_chat_path}']"
+      end
       counts = [ Chat.count, Message.count ]
       if input == "keyboard"
         orbite_tab_to(link, reverse: true)

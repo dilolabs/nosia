@@ -28,12 +28,13 @@ module StatusHelper
   # @param status [Symbol, String] a status of that object
   # @return [ActiveSupport::SafeBuffer] <span class="ds-badge ds-badge-success">Indexed</span>
   # @raise [ArgumentError] when the status is not in the vocabulary
-  def status_badge(object, status)
+  def status_badge(object, status, label: nil, data: {}, **options)
     style = STATUSES.dig(object.to_sym, status.to_sym) or
       raise ArgumentError, "Unknown #{object} status #{status.inspect}: use the vocabulary table in docs/design-system.md"
 
-    tag.span(class: [ "ds-badge", ("ds-badge-#{style[:tone]}" if style[:tone]) ], data: { status: "#{object}.#{status}" }) do
-      safe_join([ (icon(style[:icon]) if style[:icon]), t("statuses.#{object}.#{status}") ].compact)
+    classes = token_list("ds-badge", ("ds-badge-#{style[:tone]}" if style[:tone]), options.delete(:class))
+    tag.span(class: classes, data: data.merge(status: "#{object}.#{status}"), **options) do
+      safe_join([ (icon(style[:icon]) if style[:icon]), label || t("statuses.#{object}.#{status}") ].compact)
     end
   end
 end

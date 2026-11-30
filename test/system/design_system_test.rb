@@ -70,6 +70,14 @@ class DesignSystemBrowserTest < ApplicationSystemTestCase
       assert_selector "details.ds-disclosure[open]", text: "Compared the 2025 and 2026 versions"
     end
 
+    click_on "Open conversation history"
+    assert_selector "#design-history-palette:modal"
+    assert_selector "#design-history-search:focus"
+    find("#design-history-search").send_keys("pricing")
+    assert_selector "#design-history-palette .ds-navlist-item", count: 1, text: "Pricing questions"
+    find("#design-history-search").send_keys(:enter)
+    assert_no_selector "#design-history-palette:modal"
+
     within("#design-signature") { click_on "Ask" }
     assert_selector ".ds-thinking.is-thinking"
     assert_text "Answer ready · 3 notes cited", wait: 5

@@ -1,3 +1,4 @@
+// Attach to the move popover and bind rememberDestination to the destination field.
 import { Turbo } from "@hotwired/turbo-rails"
 import NotesActionDialogController from "controllers/notes_action_dialog_controller"
 

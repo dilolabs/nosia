@@ -1,3 +1,4 @@
+// Attach to the note editor to save meaningful edits and update the matching Notes regions.
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import NoteDeparture from "controllers/note_departure"

@@ -109,7 +109,7 @@ The component library lives in `design_system_library.css` (prefixed `ds-` so it
 
 ### Forms — use `DesignSystemFormBuilder`
 ```erb
-<%= form_with model: @record, builder: DesignSystemFormBuilder do |f| %>
+<%= form_with model: @record do |f| %>
   <%= f.field :title, hint: t(".title_hint") %>
   <%= f.field :kind, as: :select, choices: @kinds %>
   <%= f.field :notes, as: :text_area, optional: true %>
@@ -117,7 +117,7 @@ The component library lives in `design_system_library.css` (prefixed `ds-` so it
   <%= f.submit t(".save") %>
 <% end %>
 ```
-Renders `.ds-field` > `.ds-label` (+ `.ds-label-optional`) + `.ds-input` / `.ds-textarea` / `.ds-select` + `.ds-hint` + `.ds-field-error` (icon + message). Errors set `aria-invalid` and `aria-describedby`; Rails' `field_with_errors` wrapper is off (`config/initializers/field_error_proc.rb`). Choices: `.ds-choice` with `.ds-checkbox`, `.ds-radio`, `.ds-switch` (`role="switch"`). Search: `.ds-search` + `icon("search")` + `.ds-kbd`. The builder is opt-in per form for now; make it `default_form_builder` once the legacy forms are migrated.
+Renders `.ds-field` > `.ds-label` (+ `.ds-label-optional`) + `.ds-input` / `.ds-textarea` / `.ds-select` + `.ds-hint` + `.ds-field-error` (icon + message). Errors set `aria-invalid` and `aria-describedby`; Rails' `field_with_errors` wrapper is off (`config/initializers/field_error_proc.rb`). Choices: `.ds-choice` with `.ds-checkbox`, `.ds-radio`, `.ds-switch` (`role="switch"`). Search: `.ds-search` + `icon("search")` + `.ds-kbd`. `ApplicationController` uses the builder by default. Existing controls can supply their layout classes, and an explicitly styled submit keeps Rails’ submit-input markup.
 
 ### Navigation
 `.ds-breadcrumb` (`aria-current="page"` on the last item), `.ds-tabs` > `.ds-tab[role=tab][aria-selected]` (underline slides on a spring), `.ds-segmented` > `button[aria-pressed]`, `.ds-pagination` (`aria-current` on the page).
@@ -174,7 +174,7 @@ Buttons are 44 px tall (`.ds-btn`, `.ds-btn-icon`) to keep touch targets; `.ds-b
 | Upload list | `ul.ds-uploads > li.ds-upload[data-upload-status]` with `.ds-upload-mark`, `.ds-upload-name`, `.ds-upload-state`, `.ds-progress`, `.ds-upload-remove`; `.ds-upload-plain`, `.ds-upload-error` | The mark follows the status: ring, Signal spinner, drawn check, cross. Built by `dropzone_controller.js` |
 | Secret | `.ds-secret` > `input.ds-secret-value[readonly]` + `button.ds-btn.ds-copy[data-copied]` with `.ds-copy-idle` / `.ds-copy-done` icons | `data-copied="true"` after a successful copy draws the check |
 | Code | `.ds-code` (+ `.ds-code-header` with a `.ds-copy` button) `> pre` | Dark block in both themes; scrolls inside |
-| Tree | `ul.ds-tree[role=tree]`, `.ds-tree-item` (`aria-current`), `button.ds-tree-toggle[aria-expanded]`, `.ds-tree-count` | Children indent on a hairline guide |
+| Tree | `ul.ds-tree[role=tree]`, `.ds-tree-item` (`aria-current`), `button.ds-tree-toggle[aria-expanded]`, `.ds-tree-count` | Children indent on a hairline guide. Notes uses a native details disclosure for its branches. |
 | Icon picker | `ul.ds-icon-grid > li > button.ds-icon-choice[aria-pressed]` | Pops on press |
 | Sign-in | `section.ds-auth > .ds-auth-card` (`.ds-auth-brand`, `h1.ds-auth-title`, `.ds-auth-lede`, form of `.ds-field`, `.ds-auth-footnote`) | Visible labels, one primary action |
 
@@ -190,7 +190,7 @@ The chat screens use only these. The `n-chat-*` / `n-composer-*` classes stay on
 | Progress | `.ds-phase` (`.ds-phase-indicator`, `.ds-phase-copy`, `.ds-phase-title`, `.ds-phase-detail`) | Signal green, pulses; one step at a time from `nosia.chat.phases.*` |
 | Tool calls | `.ds-tool-calls > code.ds-tool-call > .ds-tool-call-name` | Monospace chips |
 | Usage | `dl.ds-values`, `.ds-meter` + `.ds-meter-segment(-alt)` with `style="--share: N"`, `.ds-meter-key(-alt)`, `.ds-inset` | Second series is dashed so it reads without colour; `data-empty="true"` for no usage |
-| History | `ul.ds-navlist > li > a.ds-navlist-item` (`aria-current="page"`), `.ds-navlist-title`, `.ds-navlist-meta` | Also for any list of recent items |
+| History | `.ds-palette-search` followed by `.ds-palette-results` with dated groups of `ul.ds-navlist > li > a.ds-navlist-item` | The rail and Cmd+K / Ctrl+K open the modal on chat pages. The existing navigation sheet carries history on phones. Search matches title and account. Arrow keys move through matches, Enter opens one, and Escape closes the dialog. |
 | Composer | `.ds-composer` > `.ds-composer-surface` > editor or `.ds-composer-input`, `.ds-composer-errors`, `.ds-composer-actions` (`.ds-composer-control`, `.ds-composer-count`, `.ds-composer-send`, `.ds-composer-stop`); `.ds-composer-meta`, `.ds-composer-notice` | 44 px targets, press spring, focus ring on the whole surface |
 | Composer menus | Tools: `.ds-composer-popover` with `.ds-menu-heading` and `label.ds-menu-check` + `input.ds-checkbox`; skills: `.ds-listbox[role=listbox] > .ds-option[role=option][aria-selected]` with `.ds-option-name` / `.ds-option-detail` | |
 
@@ -231,7 +231,7 @@ Out of scope: Nosia sends no e-mail today. When it does, add a table-based maile
 
 `test/design_system/conformance_test.rb` scans every view (except `/design`), every stylesheet and every Stimulus controller and fails on: inline `style` (custom properties allowed), raw colours in views, arbitrary Tailwind colours, inline `<svg>`, inline event handlers, emoji, arbitrary Tailwind timings; in stylesheets raw colours outside a `--token` declaration, `transition: all`, raw durations and easing curves, animated layout properties; words in JavaScript; controllers without a usage comment; missing reduced-motion blocks. A justified technical exception carries `design-system: allow (reason)` on the same line.
 
-Existing offences live in `test/design_system/legacy.yml` (117 at creation): new files must be clean and counts may only go down — the test prints which entries to lower. Other guards: `test/controllers/design_system_controller_test.rb` (every section, variant, status and popup of `/design`), `test/system/design_system_test.rb` (interactions, centred dialog, no horizontal scroll at 375 px), `test/form_builders/design_system_form_builder_test.rb`, `test/helpers/status_helper_test.rb`, `test/packaging/bilingual_error_pages_test.rb`.
+The legacy baseline in `test/design_system/legacy.yml` is empty. Every new violation fails the check. Other guards: `test/controllers/design_system_controller_test.rb` (every section, variant, status and popup of `/design`), `test/system/design_system_test.rb` (interactions, centred dialog, no horizontal scroll at 375 px), `test/form_builders/design_system_form_builder_test.rb`, `test/helpers/status_helper_test.rb`, `test/packaging/bilingual_error_pages_test.rb`.
 
 ## 7. Adding or changing a component
 

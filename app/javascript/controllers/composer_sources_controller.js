@@ -1,3 +1,4 @@
+// Attach to the composer to upload PDFs and update the selected source IDs on its form.
 import { Controller } from "@hotwired/stimulus"
 import { post } from "@rails/request.js"
 

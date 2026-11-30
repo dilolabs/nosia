@@ -129,7 +129,7 @@
   color: var(--nx-ink);
   border: 1px solid var(--nx-lead);
   border-radius: .875rem;
-  box-shadow: 0 4px 22px rgb(0 0 0 / .12);
+  box-shadow: var(--ds-shadow-2);
 }
 
 @supports (position-area: block-end span-all) and (anchor-scope: --notes-confirmation) {
@@ -324,7 +324,7 @@
 .n-notes-tree-link { grid-column: 2; }
 .n-notes-tree-branch { grid-column: 1 / -1; min-inline-size: 0; }
 /* Stop indenting when the row needs the remaining space for its two controls. */
-.n-notes-tree .n-notes-tree { margin-inline-start: min(.625rem, max(0px, calc(100% - 8rem))); }
+.n-notes-tree .n-notes-tree { margin-inline-start: min(.625rem, max(0px, calc(100% - 8rem))); padding-inline-start: 0; }
 
 .n-notes-tree-branch > .n-notes-tree-toggle {
   position: absolute;
@@ -366,7 +366,7 @@
   color: var(--nx-ink);
 }
 .n-notes-dialog > button { margin-block-end: .5rem; }
-.n-notes-dialog::backdrop { background: rgb(0 0 0 / .6); }
+.n-notes-dialog::backdrop { background: color-mix(in oklab, var(--color-neutral-950) 60%, transparent); }
 
 @media (width < 48rem) {
   .n-notes-identity, .n-notes-search { flex-basis: 100%; }
@@ -446,7 +446,6 @@
 }
 .n-notes-page-icon:hover { background: var(--nx-stone); }
 .n-notes-page-icon:focus-visible,
-.n-notes-icon-choice:focus-visible,
 .n-notes-icon-remove:focus-visible { outline: 2px solid var(--nx-ink); outline-offset: 2px; }
 .n-notes-icon-panel {
   position: absolute;
@@ -458,16 +457,8 @@
   border: 1px solid var(--nx-line);
   border-radius: 12px;
   background: var(--nx-paper);
-  box-shadow: 0 18px 40px -14px rgb(22 21 15 / 0.3);
+  box-shadow: var(--ds-shadow-3);
 }
-.n-notes-icon-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.125rem; }
-.n-notes-icon-choice {
-  min-height: 2.25rem;
-  border-radius: 6px;
-  font-size: 1.125rem;
-  background: transparent;
-}
-.n-notes-icon-choice:hover { background: var(--nx-stone); }
 .n-notes-icon-remove {
   width: 100%;
   margin-top: 0.375rem;
@@ -556,7 +547,7 @@
   place-items: center;
   inline-size: 1.75rem;
   block-size: 1.75rem;
-  border: 1px solid var(--nx-line, rgb(22 21 15 / .09));
+  border: 1px solid var(--nx-line);
   border-radius: 6px;
   font-size: .8125rem;
   flex: none;
@@ -784,7 +775,7 @@
   .n-notes .n-notes-sidebar { view-transition-name: notes-sidebar; }
   .n-notes .n-notes-header { view-transition-name: notes-header; }
 }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--ds-duration-fast); }
 .n-notes .n-notes-list-tools .n-notes-button {
   border-color: transparent;
   background: transparent;

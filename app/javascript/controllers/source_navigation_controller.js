@@ -1,3 +1,4 @@
+// Bind requestHTML on the Sources workspace to navigate to HTML after a retry submission.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

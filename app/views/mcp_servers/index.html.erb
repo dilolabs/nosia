@@ -8,7 +8,7 @@
   <%= form_with url: mcp_index_path, method: :get, class: "n-mcp-filters" do %>
     <% { status: McpServer.statuses.keys + McpWorkspaceHelper::OAUTH_STATES, enabled: %w[true false], transport_type: %w[streamable sse stdio local] }.each do |key, values| %>
       <div>
-        <%= label_tag key, t(key == :enabled ? "nosia.mcp_workspace.availability" : (key == :status ? "nosia.mcp_workspace.connection_status" : "nosia.mcp.transport_type")), class: "n-mcp-label" %>
+        <%= label_tag key, t(key == :enabled ? "nosia.mcp_workspace.availability" : (key == :status ? "nosia.mcp_workspace.connection_status" : "nosia.mcp.transport_type")), class: "ds-label" %>
         <%= select_tag key, options_for_select([[t("nosia.mcp_workspace.all"), ""]] + values.map { |value|
           label = if key == :enabled
             t(value == "true" ? "nosia.mcp_workspace.enabled" : "nosia.mcp_workspace.disabled")
@@ -20,14 +20,14 @@
             t("nosia.mcp.status.#{value}")
           end
           [label, value]
-        }, params[key]), class: "n-mcp-input" %>
+        }, params[key]), class: "n-mcp-input ds-select" %>
       </div>
     <% end %>
     <%= submit_tag t("nosia.mcp_workspace.apply_filters"), class: "n-workspace-button" %>
     <%= link_to t("nosia.mcp_workspace.reset"), mcp_index_path, class: "n-workspace-link" %>
   <% end %>
   <% if @mcp_servers.any? %>
-    <ul class="n-mcp-rows !list-none" role="list"><%= render partial: "mcp_server", collection: @mcp_servers, as: :server %></ul>
+    <ul class="ds-rows ds-panel ds-panel-flush" role="list"><%= render partial: "mcp_server", collection: @mcp_servers, as: :server %></ul>
   <% elsif @account.mcp_servers.exists? %>
     <section class="n-workspace-panel ds-panel" data-mcp-filtered-empty>
       <h2 class="n-workspace-section-title"><%= t("nosia.mcp_workspace.filtered_empty") %></h2>

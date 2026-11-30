@@ -1,3 +1,4 @@
+// Attach to the newly created API token with clipboard targets and a live status target.
 import Clipboard from "@stimulus-components/clipboard"
 
 export default class extends Clipboard {

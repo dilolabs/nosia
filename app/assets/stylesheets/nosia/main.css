@@ -1,7 +1,9 @@
-/* Scrollbars personnalisées pour toute l'application */
+/* App-wide leftovers that are not components yet: scrollbars, legacy n-main-* helpers still used by a few
+   views, and the entrance of new chat messages. Only tokens are used. */
+
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(156 163 175 / 0.3) transparent;
+  scrollbar-color: color-mix(in oklab, var(--ds-text-muted) 30%, transparent) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -19,12 +21,8 @@
   background-clip: padding-box;
 }
 
+*:hover::-webkit-scrollbar-thumb,
 *::-webkit-scrollbar-thumb:hover {
-  @apply bg-neutral-400 dark:bg-neutral-600;
-}
-
-/* Scrollbar plus visible sur hover du conteneur */
-*:hover::-webkit-scrollbar-thumb {
   @apply bg-neutral-400 dark:bg-neutral-600;
 }
 
@@ -37,154 +35,50 @@
 }
 
 .n-main-focus {
-  @apply transition-colors duration-200 focus:outline-2 focus:outline-offset-1 focus:outline-green-500;
+  @apply transition-colors focus:outline-2 focus:outline-offset-1 focus:outline-green-700 dark:focus:outline-green-300;
 }
 
 .n-main-focus-danger {
-  @apply transition-colors duration-200 focus:outline-2 focus:outline-offset-1 focus:outline-red-500;
+  @apply transition-colors focus:outline-2 focus:outline-offset-1 focus:outline-red-700 dark:focus:outline-red-300;
 }
 
 .n-main-focus-tertiary {
-  @apply transition-colors duration-200 focus:outline-2 focus:outline-offset-1 focus:outline-orange-500;
+  @apply transition-colors focus:outline-2 focus:outline-offset-1 focus:outline-neutral-500;
 }
 
 .n-main-hover {
-  @apply cursor-pointer hover:bg-green-200 dark:hover:bg-green-800;
+  @apply cursor-pointer hover:bg-green-100 dark:hover:bg-green-950;
 }
 
 .n-main-hover-danger {
-  @apply cursor-pointer transition-colors duration-200 hover:bg-red-200 dark:hover:bg-red-800;
+  @apply cursor-pointer transition-colors hover:bg-red-100 dark:hover:bg-red-950;
 }
 
 .n-main-hover-tertiary {
-  @apply cursor-pointer transition-colors duration-200 hover:bg-orange-200 dark:hover:bg-orange-800;
-}
-
-.n-main-title-container {
-  @apply sm:flex sm:items-center sm:justify-between sm:gap-4;
+  @apply cursor-pointer transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700;
 }
 
 .n-main-title {
   @apply text-xl font-semibold sm:text-2xl;
 }
 
-/* Styles pour l'interface de chat type Perplexity */
-
-/* Animation pour les phases de réflexion */
-@keyframes fadeInOut {
-  0% {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  10% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  90% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-}
-
-.animate-fade-in-out {
-  animation: fadeInOut 3s ease-in-out;
-}
-
-/* Animation de disparition progressive */
-.thinking-fadeout {
-  animation: fadeOut 0.5s ease-out forwards;
-}
-
-@keyframes fadeOut {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-}
-
-/* Style pour le conteneur de messages */
+/* A new chat message rises in once (streams append them). */
 .message-container {
-  animation: messageSlideIn 0.3s ease-out;
+  animation: ds-message-in var(--ds-duration-base) var(--ds-ease-out);
 }
 
-@keyframes messageSlideIn {
+@keyframes ds-message-in {
   from {
     opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(12px);
   }
 }
 
-/* Animation pour les messages intermédiaires (outils MCP) */
-.intermediate-message {
-  animation: intermediateMessageFade 3s ease-in-out forwards;
-}
-
-@keyframes intermediateMessageFade {
-  0% {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  10% {
-    opacity: 0.7;
-    transform: translateY(0);
-  }
-  70% {
-    opacity: 0.7;
-    transform: translateY(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-10px);
-    max-height: 0;
-    margin-bottom: 0;
-    overflow: hidden;
-  }
-}
-
-/* Style pour les bulles de message */
-.message-bubble-enter {
-  animation: bubbleEnter 0.2s ease-out;
-}
-
-@keyframes bubbleEnter {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* Amélioration du hover sur les sources */
-.source-card {
-  transition: all 0.2s ease-in-out;
-}
-
-.source-card:hover {
-  transform: translateX(4px);
-}
-
-/* Masquer l'état vide de la liste des sources dès qu'une ligne est présente
-   (ex. un document ajouté en direct par glisser-déposer). */
+/* Hide the empty state as soon as a source row exists (e.g. added live by drag and drop). */
 #sources_list:has([data-source-id]) .sources-empty {
   @apply hidden;
 }
 
-/* Style pour le dropdown des sources */
 details summary::-webkit-details-marker {
   display: none;
 }
@@ -193,95 +87,8 @@ details[open] summary {
   margin-bottom: 0.5rem;
 }
 
-/* Animation du spinner de chargement */
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+@media (prefers-reduced-motion: reduce) {
+  .message-container {
+    animation: none;
   }
-}
-
-.animate-spin {
-  animation: spin 1s linear infinite;
-}
-
-/* Responsive: ajuster les bulles sur mobile */
-@media (max-width: 640px) {
-  .message-container .max-w-\[80\%\],
-  .message-container .max-w-\[85\%\] {
-    max-width: 95%;
-  }
-}
-
-/* Style pour les messages d'erreur */
-.error-message {
-  @apply text-red-900 dark:text-red-100;
-}
-
-.error-message p {
-  @apply mb-0;
-}
-
-.error-message strong {
-  @apply text-red-700 dark:text-red-300;
-}
-
-/* Animations pour les phases de réflexion (style Perplexity) */
-.thinking-phase-text,
-.thinking-subtext {
-  transition: opacity 0.3s ease-in-out;
-}
-
-#thinking_animation {
-  animation: thinkingEnter 0.4s ease-out;
-  transition:
-    opacity 0.3s ease-out,
-    transform 0.3s ease-out;
-}
-
-@keyframes thinkingEnter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Animation du spinner */
-.thinking-spinner svg {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Effet de pulsation subtil pour le conteneur pendant la réflexion */
-#thinking_animation .rounded-2xl {
-  animation: subtlePulse 2s ease-in-out infinite;
-}
-
-@keyframes subtlePulse {
-  0%,
-  100% {
-    box-shadow:
-      0 1px 3px 0 rgb(0 0 0 / 0.1),
-      0 1px 2px -1px rgb(0 0 0 / 0.1);
-  }
-  50% {
-    box-shadow:
-      0 4px 6px -1px rgb(0 0 0 / 0.1),
-      0 2px 4px -2px rgb(0 0 0 / 0.1);
-  }
-}
-
-.n-main-tooltip {
-  @apply text-center p-2 text-sm font-medium rounded-lg shadow-xs inline-block border;
 }

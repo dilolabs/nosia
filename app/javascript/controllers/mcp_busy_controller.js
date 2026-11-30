@@ -1,3 +1,4 @@
+// Attach around MCP operation forms and bind the Turbo submit events to show their busy states.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

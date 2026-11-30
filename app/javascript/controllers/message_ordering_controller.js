@@ -1,3 +1,4 @@
+// Attach to the transcript. Mark message targets so streamed messages can be reordered.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

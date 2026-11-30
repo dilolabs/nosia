@@ -45,7 +45,7 @@
   border-radius: .75rem;
 }
 
-.n-chat-dialog::backdrop { background: rgb(0 0 0 / .6); }
+.n-chat-dialog::backdrop { background: color-mix(in oklab, var(--color-neutral-950) 60%, transparent); }
 .n-chat-history { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; border-radius: .75rem 0 0 .75rem; }
 .n-chat-history-list { margin-top: 1rem; }
 .n-chat-history-row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }

@@ -1,9 +1,11 @@
 require "tmpdir"
 require "fileutils"
+require_relative "orbite_browser_checks"
 
 # Samples Settings UI in a dedicated session; evidence is not hardware or native zoom proof.
 module SettingsToolBrowserChecks
   extend ActiveSupport::Concern
+  include OrbiteBrowserChecks
 
   DRIVER = :settings_tools_desktop_input
   INPUT_FLAG = "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4".freeze
@@ -45,7 +47,7 @@ module SettingsToolBrowserChecks
   # @param locale [String] Supported locale code
   # @return [void]
   def tools_locale(locale)
-    select locale.upcase, from: "language_preference_locale"
+    orbite_select_language(locale.upcase)
     assert_selector "html[lang='#{locale}']", visible: :all
     tools_wait
   end
@@ -64,8 +66,7 @@ module SettingsToolBrowserChecks
   # @param theme [String] Either light or dark
   # @return [void]
   def tools_theme(theme)
-    find("#theme-toggle").click if page.evaluate_script("document.documentElement.classList.contains('dark')") != (theme == "dark")
-    assert_equal theme == "dark", page.evaluate_script("document.documentElement.classList.contains('dark')")
+    orbite_theme(theme == "dark")
     page.driver.browser.execute_async_script("const done=arguments[0];Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{}))).then(()=>done());")
     tools_wait
   end
@@ -96,7 +97,7 @@ module SettingsToolBrowserChecks
   def tools_keyboard_walk
     count = tools_probe("walk")
     assert_operator count, :>, 0
-    find("#theme-toggle").hover
+    page.driver.browser.action.move_to_location(0, 0).perform
     tools_wait
     tools_tab_to("[data-tools-walk='0']")
     count.times do |index|
@@ -163,7 +164,7 @@ module SettingsToolBrowserChecks
       targets.each do |target|
         page.execute_script("document.querySelectorAll('[data-tools-hover]').forEach(e=>e.removeAttribute('data-tools-hover'));arguments[0].setAttribute('data-tools-hover','');", target)
         find("main").scroll_to(target, align: :center)
-        find("#theme-toggle").hover
+        page.driver.browser.action.move_to_location(0, 0).perform
         tools_wait
         before = tools_probe("hover")
         refute before.fetch("hovered"), before.to_json

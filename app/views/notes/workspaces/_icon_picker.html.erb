@@ -7,11 +7,11 @@
           aria-label="<%= t("nosia.notes.icon.change") %>" title="<%= t("nosia.notes.icon.change") %>"
           data-note-icon-target="button" data-action="note-icon#toggle"><%= notes_icon(note) %></button>
   <div class="n-notes-icon-panel" role="group" aria-label="<%= t("nosia.notes.icon.choose") %>" hidden data-note-icon-target="panel">
-    <div class="n-notes-icon-grid">
+    <ul class="ds-icon-grid">
       <% NotesHelper::NOTE_ICON_CHOICES.each do |icon| %>
-        <button type="button" class="n-notes-icon-choice" data-note-icon-choice="<%= icon %>" data-action="note-icon#choose"><%= icon %></button>
+        <li><button type="button" class="ds-icon-choice" aria-pressed="<%= note.icon == icon %>" data-note-icon-choice="<%= icon %>" data-action="note-icon#choose"><%= icon %></button></li>
       <% end %>
-    </div>
+    </ul>
     <button type="button" class="n-notes-icon-remove" data-note-icon-choice="" data-action="note-icon#choose"><%= t("nosia.notes.icon.remove") %></button>
   </div>
 </div>

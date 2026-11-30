@@ -41,6 +41,9 @@ export default class extends Controller {
 
     const saved = (await response.json()).icon
     this.buttonTarget.textContent = saved || this.fallbackValue
+    this.panelTarget.querySelectorAll(".ds-icon-choice").forEach(choice => {
+      choice.setAttribute("aria-pressed", String(choice.dataset.noteIconChoice === saved))
+    })
     this.close()
     this.buttonTarget.focus()
   }

@@ -7,6 +7,17 @@ en:
       history: History
       history_title: Conversation history
       history_help: Your conversations in accounts you can access.
+      history_search: "Search conversations"
+      history_search_placeholder: "Search conversations…"
+      history_no_match: "No conversation matches."
+      history_keys_move: "↑↓ to move"
+      history_keys_open: "↵ to open"
+      history_keys_close: "esc to close"
+      history_groups:
+        today: "Today"
+        yesterday: "Yesterday"
+        week: "Previous 7 days"
+        older: "Older"
       no_history: No conversations yet.
       current: Current conversation
       close: Close

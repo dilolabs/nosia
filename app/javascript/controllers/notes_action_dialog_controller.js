@@ -1,3 +1,4 @@
+// Attach to a Notes confirmation popover with trigger and panel targets.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

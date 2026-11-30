@@ -1,3 +1,4 @@
+// Bind requestHTML to turbo:before-fetch-request on the form to request an HTML response.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

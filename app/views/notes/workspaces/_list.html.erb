@@ -1,8 +1,8 @@
 <%# locals: (account:, notes:, options:, folder:, folders:, selected_note:, page:, more:) %>
 <section id="notes-list" class="n-notes-list" data-notes-list data-notes-list-page aria-labelledby="notes-list-heading">
-  <% list_icon = options[:q] ? "⌕" : options[:tag] ? "#" : folder ? "📁" : "▤" %>
+  <% list_icon = options[:q] ? "search" : folder ? "folders" : "note" %>
   <header class="n-notes-list-head">
-    <span class="n-notes-list-icon" aria-hidden="true"><%= list_icon %></span>
+    <span class="n-notes-list-icon" aria-hidden="true"><%= options[:tag] ? "#" : icon(list_icon) %></span>
     <h2 id="notes-list-heading"><%= notes_list_heading(options, folder, folders) %></h2>
     <div class="n-notes-list-tools">
       <% if folder && !folder.general? %>

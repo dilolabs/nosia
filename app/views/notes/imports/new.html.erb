@@ -17,7 +17,7 @@
       data: { controller: "note-import", note_import_url_value: account_note_imports_path(@account),
               note_import_limits_value: note_import_preview_limits, note_import_messages_value: messages,
               action: "turbo:visit@document->note-import#clear pagehide@window->note-import#clear" } do %>
-  <header class="n-notes-identity"><h1><%= t("#{translation}.new_title") %></h1></header>
+  <header class="n-notes-identity"><h1 class="ds-page-title"><%= t("#{translation}.new_title") %></h1></header>
   <div class="n-notes-import-report">
     <p><strong><%= t("nosia.notes.account", name: @account.name) %></strong></p>
     <p><%= t("#{translation}.disclosure") %></p>
@@ -30,11 +30,11 @@
     </div>
   <% end %>
 
-  <div class="n-notes-import-picker">
-    <label for="notes-import-folder"><%= t("#{translation}.picker.label") %></label>
+  <div class="n-notes-import-picker ds-field">
+    <label for="notes-import-folder" class="ds-label"><%= t("#{translation}.picker.label") %></label>
     <input id="notes-import-folder" type="file" webkitdirectory multiple disabled autocomplete="off"
            aria-describedby="notes-import-hint notes-import-error" data-note-import-target="picker" data-action="change->note-import#select">
-    <p id="notes-import-hint"><%= t("#{translation}.picker.limits", **note_import_limit_labels) %></p>
+    <p id="notes-import-hint" class="ds-hint"><%= t("#{translation}.picker.limits", **note_import_limit_labels) %></p>
   </div>
   <p role="status" aria-atomic="true" data-note-import-target="status"><%= t("#{translation}.picker.requires_js") %></p>
   <div>

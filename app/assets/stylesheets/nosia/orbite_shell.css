@@ -22,10 +22,6 @@
   color: var(--orbite-text);
 }
 
-.n-orbite-shell:has(> .n-orbite-navigation[data-inline=true][open]) {
-  grid-template-columns: 4rem 15rem minmax(0, 1fr);
-}
-
 .n-orbite-rail {
   position: relative;
   display: flex;
@@ -60,7 +56,7 @@
   border: 1px solid var(--orbite-line);
   border-radius: 1.25rem;
   scroll-padding: .75rem 2rem;
-  box-shadow: 0 4px 22px rgb(0 0 0 / .035);
+  box-shadow: var(--ds-elevation-1);
 }
 
 .n-orbite-page-trail > ul { margin: 0 0 .75rem; }
@@ -78,22 +74,8 @@
 .n-orbite-navigation[open] { display: flex; flex-direction: column; }
 .n-orbite-navigation:not([open]) { display: none; }
 .n-orbite-navigation:modal { position: fixed; }
-.n-orbite-navigation::backdrop { background: rgb(0 0 0 / .6); }
+.n-orbite-navigation::backdrop { background: color-mix(in oklab, var(--color-neutral-950) 60%, transparent); }
 .n-orbite-shell .n-orbite-navigation .n-workspace-button { min-height: 44px; min-width: 44px; }
-.n-orbite-shell .n-orbite-navigation[data-inline=true][open] {
-  position: static;
-  grid-column: 2;
-  width: 15rem;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: .5rem;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.n-orbite-shell:has(> .n-orbite-navigation[data-inline=true][open]) > main { grid-column: 3; }
 .n-orbite-navigation-close { align-self: flex-end; flex: none; }
 .n-orbite-navigation-actions { display: flex; flex: none; align-items: flex-start; gap: .5rem; min-width: 0; }
 .n-orbite-shell .n-orbite-navigation-actions > .n-workspace-button { flex: 0 1 auto; max-inline-size: calc(100% - 3.25rem); white-space: normal; overflow-wrap: anywhere; }
@@ -101,7 +83,6 @@
 .n-orbite-panel-content { min-height: 0; min-width: 0; overflow: auto; flex: 1; padding-block: .5rem; }
 .n-orbite-panel-links { display: grid; margin-bottom: 1rem; }
 .n-orbite-shell .n-orbite-panel-links .n-orbite-link { justify-content: flex-start; }
-.n-orbite-navigation[data-inline=true] .n-orbite-panel-links { display: none; }
 .n-orbite-utilities { position: relative; display: flex; flex-wrap: wrap; gap: .5rem; flex: none; align-items: center; padding-top: .75rem; border-top: 1px solid var(--orbite-line); }
 .n-orbite-utilities #theme-toggle,
 .n-orbite-utilities #dropdownUser,
@@ -128,7 +109,7 @@
   border-radius: .75rem;
   background: var(--orbite-paper);
   color: var(--orbite-text);
-  box-shadow: 0 4px 22px rgb(0 0 0 / .12);
+  box-shadow: var(--ds-shadow-2);
 }
 .n-orbite-shell .n-orbite-user-menu:not(:popover-open) { display: none; }
 .n-orbite-shell .n-orbite-user-menu .n-dropdown-list { color: inherit; }
@@ -153,3 +134,25 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Conversation history is a centred search palette from 768 px. The rail already holds the links; theme and
+   language stay reachable in the palette's bottom row (they exist nowhere else);
+   below that it stays in the navigation sheet. See .ds-palette in design_system_chat.css. */
+.n-chat-history-palette { display: flex; flex-direction: column; min-block-size: 0; }
+@media (min-width: 768px) {
+  .n-orbite-shell .n-orbite-navigation:has([data-orbite-history]) {
+    inline-size: min(36rem, calc(100vw - 2rem)); max-block-size: min(34rem, calc(100dvh - 6rem)); margin: 12dvh auto auto; padding: 0;
+    border: 0; border-radius: var(--ds-radius-lg); background: var(--ds-surface); box-shadow: var(--ds-shadow-3); overflow: hidden;
+  }
+  .n-orbite-navigation:has([data-orbite-history])::backdrop { background: color-mix(in oklab, var(--ds-text) 28%, transparent); backdrop-filter: blur(2px); }
+  .n-orbite-navigation:has([data-orbite-history]) :is(.n-orbite-navigation-actions, .n-orbite-panel-links) { display: none; }
+  .n-orbite-navigation:has([data-orbite-history]) .n-orbite-utilities { padding: .5rem 1rem; border-top-color: var(--ds-line); }
+  .n-orbite-navigation:has([data-orbite-history]) :is(.n-orbite-panel-content, [data-orbite-history]) { display: flex; flex: 1; flex-direction: column; min-block-size: 0; padding: 0; overflow: hidden; }
+}
+@media (max-width: 767px) { .n-chat-history-palette .ds-palette-footer { display: none; } }
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .n-orbite-navigation:has([data-orbite-history])[open] { animation: orbite-history-in var(--ds-duration-spring-smooth) var(--ds-spring-smooth); }
+}
+
+@keyframes orbite-history-in { from { transform: translateY(-8px) scale(.98); } }

@@ -1,3 +1,4 @@
+// Attach to the chat reader with surface, viewport, and latest targets to follow new messages.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

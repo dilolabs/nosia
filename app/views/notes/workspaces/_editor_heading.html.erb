@@ -7,10 +7,10 @@
   <div class="n-notes-editor-toolbar">
     <%= link_to account_notes_workspace_path(account, **options), class: "n-notes-button n-notes-back n-notes-icon-button",
                 aria: { label: back_label }, title: back_label, data: { notes_back: true } do %>
-      <%= inline_svg "svg/chevron-left.svg", aria_hidden: true, class: "n-notes-icon" %>
+      <%= icon("chevron-left", class: "n-notes-icon") %>
       <span class="sr-only"><%= back_label %></span>
     <% end %>
-    <p class="n-notes-meta n-notes-editor-context" title="<%= folder_path %>"><%= folder_path %></p>
+    <p class="n-notes-meta n-notes-editor-context ds-page-scope" title="<%= folder_path %>"><%= folder_path %></p>
     <div class="n-notes-editor-actions">
       <%# Wide screens open the docked formatting toolbar from here; note-autosave wires it after Lexxy loads. %>
       <button type="button" class="n-notes-button n-notes-icon-button n-notes-formatting-shortcut" aria-expanded="false"

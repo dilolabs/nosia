@@ -53,6 +53,9 @@ class ChatRefreshDraftSystemTest < ApplicationSystemTestCase
         assert_selector "lexxy-editor .lexxy-editor__content:focus"
       else
         find("#workspace-history-rail-trigger").click
+        assert_selector "#chat-history:modal"
+        page.driver.browser.action.send_keys(:escape).perform
+        assert_no_selector "#chat-history[open]", visible: :all
         assert_selector "#workspace-history-rail-trigger:focus"
       end
       before = record_draft("formatted-#{focus}-before")
@@ -208,6 +211,8 @@ class ChatRefreshDraftSystemTest < ApplicationSystemTestCase
     find("lexxy-editor .lexxy-editor__content").send_keys("Do not carry this saved draft")
     record_draft("saved-navigation-before")
     other = workspace(:chats, :workspace_first_chat)
+    find("#workspace-history-rail-trigger").click
+    assert_selector "#chat-history:modal"
     within("[data-history-chat='#{other.id}']") { click_link "First account question" }
     assert_current_path chat_path(other)
     assert_selector "lexxy-editor[connected]"
@@ -252,6 +257,8 @@ class ChatRefreshDraftSystemTest < ApplicationSystemTestCase
       assert_empty sample.fetch("sourceIds")
       refute_includes draft_sample.fetch("value"), "Source-bearing draft is not eligible"
       other = workspace(:chats, :workspace_first_chat)
+      find("#workspace-history-rail-trigger").click
+      assert_selector "#chat-history:modal"
       within("[data-history-chat='#{other.id}']") { click_link "First account question" }
       assert_current_path chat_path(other)
       assert_selector "button[aria-label=Send]:not([disabled])"

@@ -3,7 +3,7 @@
   <%= render "settings_tools/feedback" %>
   <%= render "form" %>
 
-  <ul class="n-settings-tool-rows !list-none" role="list">
+  <ul class="ds-rows ds-panel ds-panel-flush" role="list">
     <%= render partial: "member", collection: @account_users, as: :membership %>
   </ul>
   <% if @account_users.all? { |membership| membership.user_id == @account.owner_id } %>

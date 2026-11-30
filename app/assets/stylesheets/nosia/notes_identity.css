@@ -245,5 +245,5 @@
   inline-size: .375rem;
   block-size: .375rem;
   border-radius: 999px;
-  background: #1fcf5d;
+  background: var(--color-signal);
 }

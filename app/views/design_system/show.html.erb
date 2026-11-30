@@ -772,16 +772,9 @@
       </div>
 
       <h3 class="ds-subtitle"><%= t("nosia.design.chat.history") %></h3>
-      <ul class="ds-navlist ds-guide-history">
-        <% [ [ "history_contract", true, 2.hours.ago ], [ "history_onboarding", false, 1.day.ago ], [ "history_pricing", false, 5.days.ago ] ].each do |key, current, time| %>
-          <li>
-            <%= link_to "#design-chat", class: "ds-navlist-item", aria: { current: ("page" if current) } do %>
-              <span class="ds-navlist-title"><%= t("nosia.design.chat.#{key}") %></span>
-              <span class="ds-navlist-meta"><span><%= t("nosia.design.chat.history_account") %></span><%= format_relative_time(time) %></span>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
+      <button type="button" class="ds-btn ds-btn-secondary" aria-haspopup="dialog" aria-controls="design-history-palette"
+              data-action="design-specimen#openPalette"><%= t("nosia.design.chat.history_open") %></button>
+      <%= render "design_system/history_palette" %>
     </section>
 
     <section id="design-density" class="ds-section" aria-labelledby="design-density-title">

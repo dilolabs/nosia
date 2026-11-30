@@ -1,3 +1,4 @@
+// Attach to the credentials form with an errors target to focus validation feedback after Turbo renders.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

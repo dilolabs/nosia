@@ -2,10 +2,10 @@
   <%= render "settings_tools/header", title: t("nosia.prompts.title"), description: t("nosia.settings_tools.prompts_description"), trail: settings_tool_trail(resource: t("nosia.prompts.title"), path: system_prompts_path) %>
   <%= render "settings_tools/feedback" %>
   <% if @system_prompts.any? %>
-    <ul class="n-settings-tool-rows !list-none" role="list">
+    <ul class="ds-rows ds-panel ds-panel-flush" role="list">
       <% @system_prompts.each do |prompt| %>
-        <li class="n-settings-tool-row" data-prompt-row>
-          <div>
+        <li class="ds-row" data-prompt-row>
+          <div class="ds-row-main">
             <h2 class="n-workspace-section-title"><%= link_to prompt.account.name, system_prompt_path(prompt), class: "n-workspace-link" %></h2>
             <p class="n-workspace-help"><%= prompt_workspace_kind(prompt) %></p>
           </div>

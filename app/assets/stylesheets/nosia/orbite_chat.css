@@ -24,7 +24,7 @@
 .n-orbite-shell .n-chat-workspace :is(.n-workspace-help, .n-chat-account-preview) { color: var(--orbite-muted); }
 .n-orbite-shell .n-chat-composer .n-composer-account { min-width: 0; }
 .n-orbite-shell .n-chat-workspace .n-chat-follow { width: fit-content; margin-inline: auto; }
-.n-orbite-shell .n-chat-workspace .n-chat-follow button { box-shadow: 0 2px 8px rgb(0 0 0 / .1); background: var(--orbite-paper); color: var(--orbite-text); }
+.n-orbite-shell .n-chat-workspace .n-chat-follow button { box-shadow: var(--ds-shadow-2); background: var(--orbite-paper); color: var(--orbite-text); }
 .n-orbite-shell .n-chat-history-list { margin-top: 0; }
 .n-orbite-shell .n-chat-history-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 4px; }
 .n-orbite-shell .n-chat-history-row .n-workspace-link { scroll-margin-block: .5rem; }
@@ -61,11 +61,11 @@
 .n-orbite-shell .n-chat-header .n-chat-heading { flex: 1 1 0; min-width: 0; }
 .n-orbite-shell .n-chat-header .n-workspace-actions { flex: 0 1 auto; max-inline-size: 65%; }
 .n-orbite-shell .n-chat-header .n-workspace-button { min-width: 44px; min-height: 44px; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
-.n-orbite-shell .n-chat-workspace--saved { --chat-delete-danger: #991b1b; --chat-delete-surface: #fef2f2; --chat-delete-on-danger: #fff; }
-.dark .n-orbite-shell .n-chat-workspace--saved { --chat-delete-danger: #fecaca; --chat-delete-surface: #451a1a; --chat-delete-on-danger: #450a0a; }
-.n-orbite-shell .n-chat-header .n-chat-delete-trigger { flex: 0 0 44px; color: var(--orbite-muted); transition: color .15s ease, background-color .15s ease; }
+.n-orbite-shell .n-chat-workspace--saved { --chat-delete-danger: var(--color-red-800); --chat-delete-surface: var(--color-red-50); --chat-delete-on-danger: var(--color-white); }
+.dark .n-orbite-shell .n-chat-workspace--saved { --chat-delete-danger: var(--color-red-200); --chat-delete-surface: color-mix(in oklab, var(--color-red-900) 55%, var(--ds-surface)); --chat-delete-on-danger: var(--color-red-950); }
+.n-orbite-shell .n-chat-header .n-chat-delete-trigger { flex: 0 0 44px; color: var(--orbite-muted); transition: color var(--ds-duration-fast) var(--ds-ease-standard), background-color var(--ds-duration-fast) var(--ds-ease-standard); }
 .n-orbite-shell .n-chat-header .n-chat-delete-trigger:is(:hover, :focus-visible) { color: var(--chat-delete-danger); background: var(--chat-delete-surface); outline-color: var(--chat-delete-danger); }
-.n-orbite-shell .n-chat-delete-dialog { width: min(28rem, calc(100vw - 2rem)); margin: auto; padding: 1.5rem; border: 1px solid var(--orbite-line); border-radius: 1rem; background: var(--orbite-paper); color: var(--orbite-text); box-shadow: 0 24px 64px rgb(0 0 0 / .2); }
+.n-orbite-shell .n-chat-delete-dialog { width: min(28rem, calc(100vw - 2rem)); margin: auto; padding: 1.5rem; border: 1px solid var(--orbite-line); border-radius: 1rem; background: var(--orbite-paper); color: var(--orbite-text); box-shadow: var(--ds-shadow-3); }
 .n-orbite-shell .n-chat-delete-symbol { display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; margin-block-end: 1rem; border-radius: .875rem; color: var(--chat-delete-danger); background: var(--chat-delete-surface); }
 .n-orbite-shell .n-chat-delete-dialog h2 { font-size: 1.25rem; line-height: 1.4; font-weight: 600; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .n-orbite-shell .n-chat-delete-name { margin-block: .75rem; padding: .625rem .75rem; border-radius: .5rem; background: var(--orbite-bubble); font-size: .875rem; font-weight: 500; overflow-wrap: anywhere; }

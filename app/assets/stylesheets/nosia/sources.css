@@ -2,9 +2,9 @@
 .n-source-filters { @apply min-w-0 space-y-3; }
 .n-source-filter-types, .n-source-filter-attention { @apply flex min-w-0 flex-wrap gap-2 lg:flex-col; }
 .n-source-filter-attention > p { @apply w-full; }
-.n-source-filter { @apply inline-flex min-h-11 min-w-0 items-center justify-between gap-4 rounded-md border border-neutral-500 bg-white px-3 py-2 text-sm text-neutral-900 focus:outline-2 focus:outline-offset-2 focus:outline-green-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:outline-green-300; }
+.ds-btn.n-source-filter { min-inline-size: 0; justify-content: space-between; gap: .625rem; border-color: var(--ds-control); padding-inline: .75rem; white-space: normal; }
 .n-source-filter > span:first-child { @apply inline-flex min-w-0 items-center gap-2; overflow-wrap: anywhere; }
-.n-source-filter[aria-current="true"] { @apply bg-green-50 font-semibold text-green-900 dark:bg-green-950 dark:text-green-200; }
+.ds-btn.n-source-filter[aria-current="true"] { background: var(--ds-surface-sunken); color: var(--ds-accent); font-weight: 600; }
 .n-source-workspace .n-count { @apply bg-transparent text-neutral-600 dark:text-neutral-300; }
 .n-source-toolbar { @apply mb-4 flex min-w-0 flex-wrap items-end gap-3; }
 .n-source-search { flex: 1 1 14rem; min-width: 0; }
@@ -20,7 +20,6 @@
 .n-source-row-actions form { margin: 0; }
 .n-source-row-actions .n-workspace-button { @apply focus:outline-2 focus:outline-offset-2 focus:outline-green-700 dark:focus:outline-green-300; }
 .n-source-row-actions .n-workspace-danger { @apply focus:outline-red-700 dark:focus:outline-red-300; }
-.n-source-status { @apply inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium; }
 .n-source-dropzone { @apply relative overflow-visible rounded-xl border border-neutral-500 bg-white dark:bg-neutral-800; }
 .n-source-dropzone[data-active="true"] { @apply outline-2 outline-offset-2 outline-green-700 dark:outline-green-300; }
 .n-source-drop-hint { @apply flex flex-wrap items-center justify-center gap-2 border-b border-dashed border-neutral-400 p-3 text-sm text-neutral-600 dark:border-neutral-500 dark:text-neutral-300; }

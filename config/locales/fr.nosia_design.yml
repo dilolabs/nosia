@@ -320,6 +320,7 @@ fr:
         skill_translate_detail: "Traduire la réponse en anglais"
         usage: "Consommation"
         history: "Historique"
+        history_open: "Ouvrir l’historique des conversations"
         history_contract: "Changements du contrat 2026"
         history_onboarding: "Checklist d’arrivée"
         history_pricing: "Questions tarifaires"

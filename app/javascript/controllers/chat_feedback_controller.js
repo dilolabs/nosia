@@ -1,3 +1,4 @@
+// Attach to the chat workspace with a status target and translated completed and stopped values.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

@@ -320,6 +320,7 @@ en:
         skill_translate_detail: "Translate the answer into English"
         usage: "Usage"
         history: "History"
+        history_open: "Open conversation history"
         history_contract: "2026 contract changes"
         history_onboarding: "Onboarding checklist"
         history_pricing: "Pricing questions"

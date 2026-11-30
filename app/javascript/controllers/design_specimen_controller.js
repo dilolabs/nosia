@@ -2,9 +2,9 @@ import { Controller } from "@hotwired/stimulus"
 
 // Interactive specimens of the /design style guide (local only).
 // Usage: data-controller="design-specimen" on the guide; buttons call replay, validate,
-// openDialog, openSheet, dialogClick, segment, tab, toast and think. All words come from data attributes.
+// openDialog, openSheet, openPalette, dialogClick, segment, tab, toast and think. All words come from data attributes.
 export default class extends Controller {
-  static targets = [ "email", "hint", "dialog", "sheet", "toasts", "toastTemplate", "composer", "status" ]
+  static targets = [ "email", "hint", "dialog", "sheet", "palette", "toasts", "toastTemplate", "composer", "status" ]
 
   replay(event) {
     const motion = event.currentTarget.closest("[data-motion]")
@@ -30,6 +30,10 @@ export default class extends Controller {
 
   openSheet() {
     this.sheetTarget.showModal()
+  }
+
+  openPalette() {
+    this.paletteTarget.showModal()
   }
 
   // Backdrop clicks and [data-design-close] buttons close the dialog or sheet they belong to.

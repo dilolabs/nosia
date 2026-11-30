@@ -4,7 +4,7 @@
 
 /* 1. Surfaces (screens not yet on .ds-panel): cards sit on a hairline and a soft, sage-tinted layered shadow
       instead of a heavy border. Border width is kept so layout does not move. */
-:is(.n-card, .n-mcp-row, .n-settings-tool-row, .n-source-dropzone, .n-account-source) {
+:is(.n-card, .n-source-dropzone, .n-account-source) {
   border-color: var(--ds-hairline);
   border-radius: var(--ds-radius-md);
   box-shadow: var(--ds-elevation-1);
@@ -64,13 +64,13 @@
   min-block-size: 2.75rem;
   inline-size: 100%;
   padding: 0 .75rem;
-  border: 1px solid var(--color-neutral-400);
+  border: 1px solid var(--ds-control);
   border-radius: var(--ds-radius-sm);
   background: var(--color-white);
   color: inherit;
   transition: border-color var(--ds-duration-fast) var(--ds-ease-standard), box-shadow var(--ds-duration-fast) var(--ds-ease-out);
 }
-.dark .ds-input { border-color: var(--color-neutral-500); background: var(--color-neutral-800); }
+.dark .ds-input { background: var(--color-neutral-800); }
 .ds-input:focus { outline: none; border-color: var(--color-green-700); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-green-500) 20%, transparent); }
 .dark .ds-input:focus { border-color: var(--color-green-300); }
 .ds-input[aria-invalid="true"] { border-color: var(--color-red-700); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-red-700) 14%, transparent); animation: ds-shake var(--ds-duration-slow) var(--ds-ease-out); }
@@ -99,17 +99,22 @@
 @starting-style { .ds-dialog[open]::backdrop { background: color-mix(in oklab, var(--color-neutral-950) 0%, transparent); } }
 
 /* 6. Toast: rises from the edge on a snappy spring; the check pops and draws itself. */
-.ds-toasts { position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 60; display: grid; gap: .5rem; }
+.ds-toasts { position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 60; display: grid; gap: .5rem; max-inline-size: min(24rem, calc(100% - 2.5rem)); }
 .ds-toast {
   display: flex; align-items: center; gap: .625rem; padding: .75rem .875rem;
   border-radius: var(--ds-radius-md); background: var(--color-neutral-900); color: var(--color-neutral-50);
   box-shadow: var(--ds-shadow-3); font-size: .875rem;
   animation: ds-toast-in var(--ds-duration-spring-snappy) var(--ds-spring-snappy) both;
 }
+.ds-toast.hidden { display: none; }
 .dark .ds-toast { background: var(--color-neutral-700); }
 .ds-toast.is-leaving { animation: ds-toast-out var(--ds-duration-fast) var(--ds-ease-in) forwards; }
-.ds-toast-check { display: grid; place-items: center; inline-size: 1.375rem; block-size: 1.375rem; border-radius: 999px; background: var(--color-signal); color: var(--color-green-950);
-  animation: ds-pop var(--ds-duration-spring-pop) var(--ds-spring-pop) both; }
+.ds-toast-check, .ds-toast-error { display: grid; place-items: center; inline-size: 1.375rem; block-size: 1.375rem; border-radius: 999px; flex: none; }
+.ds-toast-check { background: var(--color-signal); color: var(--color-green-950); animation: ds-pop var(--ds-duration-spring-pop) var(--ds-spring-pop) both; }
+.ds-toast-error { color: var(--color-red-200); }
+.ds-toast .ds-toast-close { flex: none; color: inherit; }
+.ds-toast .ds-toast-close:hover { background: color-mix(in oklab, currentColor 14%, transparent); }
+.ds-toast .ds-toast-close:focus-visible { outline-color: currentColor; }
 .ds-toast-check svg { inline-size: .75rem; block-size: .75rem; }
 .ds-toast-check path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ds-draw var(--ds-duration-slow) var(--ds-ease-out) var(--ds-delay-draw) forwards; }
 @keyframes ds-toast-in { from { opacity: 0; transform: translateY(16px); } }
@@ -131,4 +136,6 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-thinking.is-thinking::before { animation: none; background: var(--color-signal); }
   .ds-input[aria-invalid="true"] { animation: none; }
+  :is(.ds-toast, .ds-toast.is-leaving, .ds-toast-check, .ds-toast-check path) { animation: none; }
+  .ds-toast-check path { stroke-dashoffset: 0; }
 }
