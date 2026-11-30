@@ -1,0 +1,42 @@
+<% content_for :title, t("nosia.workspace_search.title") %>
+<% turbo_exempts_page_from_cache %>
+<div class="n-dashboard n-workspace-search-page">
+  <header class="ds-page-header n-dashboard-heading">
+    <% if multiple_accounts? %><p class="ds-page-scope"><%= t("nosia.notes.account", name: @account.name) %></p><% end %>
+    <h1 class="ds-page-title"><%= t("nosia.workspace_search.title") %></h1>
+    <%= render "form", account: @account, query: @search.query %>
+  </header>
+
+  <% if @search.query.nil? %>
+    <p class="ds-page-description"><%= t("nosia.workspace_search.hint") %></p>
+  <% elsif @search.empty? %>
+    <p class="ds-page-description"><%= t("nosia.workspace_search.no_results", query: @search.query) %></p>
+  <% else %>
+    <% groups = [
+      [ "notes", @search.notes.map { |note| [ "note", note.display_title, account_note_path(@account, note) ] } ],
+      [ "conversations", @search.chats.map { |chat| [ "chats", chat_workspace_title(chat, titles: @search.chat_titles), chat_path(chat) ] } ],
+      [ "sources", @search.sources.map { |source| [ "file-search", source_workspace_title(source), source_show_path(source) ] } ]
+    ] %>
+    <div class="n-dashboard-resume">
+      <% groups.each do |kind, results| %>
+        <% next if results.empty? %>
+        <section class="n-workspace-search-section" aria-labelledby="search-<%= kind %>">
+          <h2 id="search-<%= kind %>"><%= t("nosia.workspace_search.#{kind}") %></h2>
+          <ul class="ds-rows">
+            <% results.each do |glyph, title, path| %>
+              <li>
+                <%= link_to path, class: "ds-row n-dashboard-entry" do %>
+                  <div class="ds-row-identity">
+                    <span class="ds-row-icon"><%= icon(glyph) %></span>
+                    <span class="ds-row-title"><%= title %></span>
+                  </div>
+                  <span class="ds-row-meta"><%= icon("chevron-right") %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -35,6 +35,12 @@ class SourceRow
       types(type).sum { |t| relation(account, t, status:, query:).count }
     end
 
+    def search_records(account, query:, limit:)
+      TYPES.flat_map do |type|
+        relation(account, type, status: "all", query:).order(created_at: :desc, id: :desc).limit(limit).to_a
+      end.sort_by { |record| [ record.created_at, record.id ] }.reverse.first(limit)
+    end
+
     def counts_for(account)
       by_type = TYPES.index_with { |t| account.public_send(t.pluralize).count }
       by_status = STATUSES.index_with do |s|

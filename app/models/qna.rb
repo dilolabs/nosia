@@ -9,7 +9,7 @@ class Qna < ApplicationRecord
   belongs_to :account
 
   scope :search, ->(query) {
-    query.present? ? where("question ILIKE :q OR answer ILIKE :q", q: "%#{query}%") : all
+    query.present? ? where("question ILIKE :q OR answer ILIKE :q", q: "%#{sanitize_sql_like(query.to_s)}%") : all
   }
 
   def context

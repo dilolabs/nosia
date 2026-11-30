@@ -1,6 +1,7 @@
 # Uniform interface every knowledge-base source (Document, Text, Qna, Website)
 # exposes so the unified Sources list can render any of them with one partial.
-# Including models MUST define #source_subtitle and a `search` scope; they MAY
+# Including models MUST define #source_subtitle and a `search` scope that
+# matches literal text (LIKE wildcards escaped with sanitize_sql_like); they MAY
 # override #display_title. Requires Indexable (index_status) to be included too.
 module Sourceable
   extend ActiveSupport::Concern

@@ -26,6 +26,21 @@ module Account::Overview
 
   # @param user [User] The authenticated viewer
   # @return [ActiveRecord::Relation<Chat>] Private root chats, latest activity first
+  # @return [Account::SettingsSummary] Counts for the settings hub
+  def settings_summary_for(user)
+    Account::SettingsSummary.new(self, user:)
+  end
+
+  # @return [Account::Dashboard] The home page summary of this account for the user
+  def dashboard_for(user)
+    Account::Dashboard.new(self, user:)
+  end
+
+  # @return [Account::Search] A literal search of this account for the user
+  def search(query, user:)
+    Account::Search.new(self, user:, query:)
+  end
+
   def conversations_for(user)
     chats.root.where(user: user).order(updated_at: :desc, id: :desc)
   end

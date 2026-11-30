@@ -13,7 +13,7 @@ class Website < ApplicationRecord
   validates :url, presence: true, uniqueness: { scope: :account_id }
 
   scope :search, ->(query) {
-    query.present? ? where("url ILIKE :q OR title ILIKE :q OR data ILIKE :q", q: "%#{query}%") : all
+    query.present? ? where("url ILIKE :q OR title ILIKE :q OR data ILIKE :q", q: "%#{sanitize_sql_like(query.to_s)}%") : all
   }
 
   def self.find_or_create_by_url!(account, url)

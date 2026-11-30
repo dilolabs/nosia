@@ -10,17 +10,26 @@ import { Controller } from "@hotwired/stimulus"
 //     <p data-history-palette-target="empty" hidden>…</p>
 //   </div>
 export default class extends Controller {
-  static targets = [ "query", "group", "item", "empty" ]
+  static targets = [ "query", "group", "item", "empty", "noHistory" ]
 
   filter() {
     const words = this.queryTarget.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean)
     this.itemTargets.forEach(item => {
-      const text = item.textContent.toLocaleLowerCase()
+      const text = `${item.textContent} ${item.dataset.historySearchAccount || ""}`.toLocaleLowerCase()
       item.closest("li").hidden = !words.every(word => text.includes(word))
     })
-    this.groupTargets.forEach(group => { group.hidden = !group.querySelector("li:not([hidden])") })
-    if (this.hasEmptyTarget) this.emptyTarget.hidden = this.visibleItems.length > 0
+    this.#updateEmptyState()
     this.#activate(this.visibleItems[0], { scroll: false })
+  }
+
+  itemTargetDisconnected(item) {
+    if (!this.element.isConnected || !this.hasQueryTarget || item.isConnected) return
+
+    this.#updateEmptyState()
+    if (this.active === item) this.#activate(this.visibleItems[0], { scroll: false })
+    if (document.activeElement === document.body && this.queryTarget.checkVisibility()) {
+      this.queryTarget.focus({ preventScroll: true })
+    }
   }
 
   navigate(event) {
@@ -41,6 +50,12 @@ export default class extends Controller {
 
   get visibleItems() {
     return this.itemTargets.filter(item => !item.closest("li").hidden)
+  }
+
+  #updateEmptyState() {
+    this.groupTargets.forEach(group => { group.hidden = !group.querySelector("li:not([hidden])") })
+    if (this.hasEmptyTarget) this.emptyTarget.hidden = this.itemTargets.length === 0 || this.visibleItems.length > 0
+    if (this.hasNoHistoryTarget) this.noHistoryTarget.hidden = this.itemTargets.length > 0
   }
 
   #activate(item, { scroll }) {
