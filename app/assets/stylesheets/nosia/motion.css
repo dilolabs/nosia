@@ -1,0 +1,66 @@
+/* Navigation motion: page changes, the route progress bar and pending states.
+   Turbo runs a same-origin View Transition on every visit (meta in the layout). The frame
+   (rail, mobile top bar and tab bar) keeps its place; only the page content moves. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .n-orbite-rail { view-transition-name: nosia-rail; }
+  .n-mobile-topbar { view-transition-name: nosia-topbar; }
+  .n-mobile-tabbar { view-transition-name: nosia-tabbar; }
+  .n-orbite-main { view-transition-name: nosia-page; }
+}
+
+::view-transition-group(*) { animation-duration: var(--ds-duration-base); animation-timing-function: var(--ds-ease-out); }
+::view-transition-old(nosia-page) { animation: ds-page-out var(--ds-duration-fast) var(--ds-ease-in) both; }
+::view-transition-new(nosia-page) { animation: ds-page-in var(--ds-duration-slow) var(--ds-ease-out-expo) both; }
+/* Going back reads as a return: a plain cross-fade, no rise. */
+html[data-turbo-visit-direction="back"]::view-transition-new(nosia-page) { animation-name: ds-fade-in; }
+/* Refreshes (live chat, morphs) replace the page in place: no transition at all. */
+html[data-turbo-visit-direction="none"]::view-transition-old(nosia-page),
+html[data-turbo-visit-direction="none"]::view-transition-new(nosia-page) { animation: none; }
+
+@keyframes ds-page-out { to { opacity: 0; } }
+@keyframes ds-page-in { from { opacity: 0; transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Route progress bar: Turbo shows it after progressBarDelay; it takes the action green, never Signal. */
+.turbo-progress-bar {
+  height: 2px;
+  background: var(--ds-accent);
+  border-start-end-radius: var(--ds-radius-sm);
+  border-end-end-radius: var(--ds-radius-sm);
+}
+
+/* A frame loading new content dims after a short pause, so quick swaps never flicker. */
+turbo-frame[busy] {
+  opacity: .55;
+  transition: opacity var(--ds-duration-base) var(--ds-ease-standard) var(--ds-duration-fast);
+}
+@media (prefers-reduced-motion: reduce) {
+  turbo-frame[busy] { transition: none; }
+}
+
+/* Lists arriving with the page: items rise one after another (.ds-stagger on the list).
+   Only during the first moments of a visit (html without [data-settled], set by application.js),
+   so live replacements and morph refreshes never replay it. Capped at 12 steps. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-settled]) .ds-stagger > * { animation: ds-stagger-in var(--ds-duration-slow) var(--ds-ease-out) both; animation-delay: calc(var(--ds-stagger-step) * var(--ds-stagger-i, 0)); }
+  .ds-stagger > :nth-child(2) { --ds-stagger-i: 1; }
+  .ds-stagger > :nth-child(3) { --ds-stagger-i: 2; }
+  .ds-stagger > :nth-child(4) { --ds-stagger-i: 3; }
+  .ds-stagger > :nth-child(5) { --ds-stagger-i: 4; }
+  .ds-stagger > :nth-child(6) { --ds-stagger-i: 5; }
+  .ds-stagger > :nth-child(7) { --ds-stagger-i: 6; }
+  .ds-stagger > :nth-child(8) { --ds-stagger-i: 7; }
+  .ds-stagger > :nth-child(9) { --ds-stagger-i: 8; }
+  .ds-stagger > :nth-child(10) { --ds-stagger-i: 9; }
+  .ds-stagger > :nth-child(11) { --ds-stagger-i: 10; }
+  .ds-stagger > :nth-child(n+12) { --ds-stagger-i: 11; }
+}
+@keyframes ds-stagger-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* /design specimen: the bar drawn in place instead of fixed to the window. */
+.ds-route-progress { position: relative; block-size: 2px; margin-block-start: 1rem; border-radius: var(--ds-radius-sm); background: var(--ds-hairline); overflow: hidden; }
+.ds-route-progress .turbo-progress-bar { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 62%; }

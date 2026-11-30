@@ -44,6 +44,7 @@
 @import "../stylesheets/nosia/settings.css" layer(utilities);
 @import "../stylesheets/nosia/skills_workspace.css" layer(utilities);
 @import "../stylesheets/nosia/sources.css";
+@import "../stylesheets/nosia/dashboard_home.css";
 @import "../stylesheets/nosia/usage_workspace.css" layer(utilities);
 @import "../stylesheets/nosia/button.css" layer(utilities);
 @import "../stylesheets/nosia/card.css" layer(utilities);
@@ -66,6 +67,7 @@
 @import "../stylesheets/nosia/design_system_layout.css";
 @import "../stylesheets/nosia/design_system_content.css";
 @import "../stylesheets/nosia/design_style_guide.css";
+@import "../stylesheets/nosia/motion.css";
 
 @config '../../../config/tailwind.config.js';
 
