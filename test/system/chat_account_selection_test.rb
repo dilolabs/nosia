@@ -10,11 +10,13 @@ class ChatAccountSelectionSystemTest < ApplicationSystemTestCase
     fill_in "email", with: @user.email
     fill_in "password", with: ChatAccountFixtures::PASSWORD
     click_on "Sign in"
+    assert_selector "[data-dashboard]"
+    visit new_chat_path
     assert_selector "select[name='chat[account_id]']"
   end
 
-  test "empty switching refreshes account options on both entry points" do
-    [ user_root_url(model: "picker-test-model"), new_chat_url(model: "picker-test-model") ].each do |url|
+  test "empty switching refreshes account options" do
+    [ new_chat_url(model: "picker-test-model") ].each do |url|
       visit url
       select "Research team", from: "Account"
 
@@ -223,7 +225,7 @@ class ChatAccountSelectionSystemTest < ApplicationSystemTestCase
     assert_includes draft_html, "Keep this canceled navigation draft"
     assert_selector "button[aria-label='Send']:not([disabled])"
     assert_selector "[data-controller~='chat-account']:not([inert]) lexxy-editor:not([disabled])"
-    assert_current_path user_root_path
+    assert_current_path new_chat_path
 
     accept_confirm(/clears your unsent message/) { select "Research team", from: "Account" }
     assert_selector "select option[selected][value='#{@second.id}']"
@@ -344,6 +346,7 @@ class ChatAccountSelectionSystemTest < ApplicationSystemTestCase
   end
 
   test "Turbo history does not restore unsent text references or tool choices" do
+    visit new_chat_path(account_id: @first.id)
     write_draft("Do not cache this draft")
     find("[data-composer-tools] summary").click
     check "First tool"
@@ -367,7 +370,7 @@ class ChatAccountSelectionSystemTest < ApplicationSystemTestCase
     assert_current_path new_chat_path
     page.go_back
 
-    assert_current_path user_root_path
+    assert_current_path new_chat_path(account_id: @first.id)
     assert_selector "lexxy-editor .lexxy-editor__content"
     assert_not_includes draft_html, "Do not cache this draft"
     assert_no_selector "input[name='mcp_server_ids[]']:checked", visible: :all

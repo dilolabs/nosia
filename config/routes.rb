@@ -8,6 +8,7 @@ Rails.application.routes.draw do
 
   # Authentication routes
   resources :users, only: [ :create ]
+  get "login", to: "sessions#new", as: :new_session
   post "login", to: "sessions#create"
   delete "logout", to: "sessions#destroy"
 
@@ -40,6 +41,7 @@ Rails.application.routes.draw do
     post "/rails/active_storage/direct_uploads", to: "document_uploads#create", as: :rails_direct_uploads
     get "/document_uploads/:signed_id/*filename", to: "document_uploads#show", as: :rails_service_blob
 
+    resource :workspace_account, only: :update
     resource :notes_entry, path: "notes", only: :show, controller: "notes/entries"
     resources :accounts, only: [ :index, :show, :new, :edit, :create, :update ] do
       resources :account_users, only: [ :index, :create, :destroy ], module: :accounts
@@ -71,6 +73,7 @@ Rails.application.routes.draw do
           resource :purge, only: :destroy, controller: "note_purges"
         end
       end
+      resource :search, only: :show, controller: "workspace_searches"
       resources :sources, only: :index
       resource :token_usage, only: :show, controller: "token_usages"
       resources :agent_skills do

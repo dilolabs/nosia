@@ -14,7 +14,11 @@ class ChatAccountAccessTest < ActionDispatch::IntegrationTest
       get url
 
       assert_response :success
-      assert_select "[data-chat-no-account]", text: /access to an account/
+      if url == new_chat_url
+        assert_select "[data-chat-no-account]", text: /access to an account/
+      else
+        assert_select "[data-dashboard] a[href=?]", accounts_path, text: "Set up an account"
+      end
       assert_select "lexxy-editor", count: 0
       assert_select "[data-controller~=dropzone]", count: 0
       assert_select "#toggleSidebarMobileSearch", count: 0

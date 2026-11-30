@@ -7,8 +7,8 @@ class ChatAccountSelectionTest < ActionDispatch::IntegrationTest
 
   setup { sign_in_picker_user }
 
-  test "both new-chat entry points show membership-only selected-account controls" do
-    [ user_root_url, new_chat_url ].each do |url|
+  test "new chat shows membership-only selected-account controls" do
+    [ new_chat_url ].each do |url|
       get url, params: { account_id: @second.id, model: "picker-test-model" }
 
       assert_response :success
@@ -24,8 +24,8 @@ class ChatAccountSelectionTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "both new-chat entry points default to the first account and preserve the model" do
-    [ user_root_url, new_chat_url ].each do |url|
+  test "new chat defaults to the first account and preserve the model" do
+    [ new_chat_url ].each do |url|
       get url, params: { model: "picker-test-model" }
 
       assert_response :success
@@ -34,8 +34,8 @@ class ChatAccountSelectionTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "new-chat composers expose explicit account and source lifecycle context" do
-    [ user_root_url, new_chat_url ].each do |url|
+  test "new chat exposes explicit account and source lifecycle context" do
+    [ new_chat_url ].each do |url|
       get url, params: { account_id: @second.id }
 
       assert_response :success
@@ -51,9 +51,7 @@ class ChatAccountSelectionTest < ActionDispatch::IntegrationTest
       assert_select "input[data-composer-sources-target=documentIds]"
       assert_select "ul[hidden][role=alert][data-composer-sources-target=errors]"
       assert_select "button[type=submit][aria-label=Send][data-chat-account-target=send]"
-      if url == user_root_url
-        assert_select "[data-controller~=dropzone][data-dropzone-account-id-value='#{@second.id}'][data-action='chat-account:reset@window->dropzone#resetChatDraft']"
-      end
+      assert_select "[data-controller~=dropzone][data-dropzone-account-id-value='#{@second.id}'][data-action='chat-account:reset@window->dropzone#resetChatDraft']"
     end
   end
 
@@ -118,7 +116,11 @@ class ChatAccountSelectionTest < ActionDispatch::IntegrationTest
         get url, params: { account_id: account_id }, as: :json, headers: { "Accept" => "text/html" }
 
         assert_response :success
-        assert_select "select[name='chat[account_id]'] option[selected][value='#{account.id}']"
+        if url == new_chat_url
+          assert_select "select[name='chat[account_id]'] option[selected][value='#{account.id}']"
+        else
+          assert_select "[data-dashboard-hero] input[type=hidden][name='chat[account_id]'][value=?]", account.id.to_s
+        end
       end
     end
   end

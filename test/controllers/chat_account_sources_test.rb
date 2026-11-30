@@ -98,7 +98,7 @@ class ChatAccountSourcesTest < ActionDispatch::IntegrationTest
       2.times do
         post sources_documents_url, params: { document: { title: "Default upload", file: picker_multipart_pdf } }
         assert_response :redirect
-        assert_redirected_to sources_document_url(@first.documents.order(:id).last)
+        assert_redirected_to account_sources_url(@first)
       end
     end
 

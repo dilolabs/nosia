@@ -35,7 +35,8 @@ class AccountsController < ApplicationController
 
   def create
     @account = Current.user.accounts.create_with_system_prompt!(account_params.merge(owner: Current.user))
-    redirect_to account_path(@account)
+    session[:workspace_account_id] = @account.id
+    redirect_to account_path(@account), status: :see_other
   rescue ActiveRecord::RecordInvalid => error
     raise unless error.record.is_a?(Account)
 
@@ -63,6 +64,6 @@ class AccountsController < ApplicationController
     end
 
     def account_params
-      params.require(:account).permit(:name, :uid)
+      params.require(:account).permit(:name)
     end
 end

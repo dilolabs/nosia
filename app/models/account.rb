@@ -3,6 +3,8 @@ class Account < ApplicationRecord
 
   belongs_to :owner, class_name: "User"
 
+  validates :name, presence: true, if: -> { new_record? || will_save_change_to_name? }
+
   before_destroy :prepare_dependent_cleanup, prepend: true
 
   has_many :account_users, dependent: :destroy do
