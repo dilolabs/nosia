@@ -58,7 +58,7 @@ class LanguagePreferencesControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name=locale] option[value=fr][selected]"
   end
 
-  test "tampered cookies are ignored and selector uses full navigation" do
+  test "tampered cookies are ignored and selector is available at sign-in" do
     cookies[:locale] = "not-a-valid-signed-cookie"
     get root_url, headers: { "Accept-Language" => "fr" }
 
@@ -75,9 +75,9 @@ class LanguagePreferencesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "form form", count: 0
     assert_select "body.h-dvh.flex.flex-col"
-    assert_select "#application-scroll[data-application-scroll]" do
-      assert_select "nav[data-application-header].flex-wrap"
-      assert_select "main.n-application-page"
+    assert_select "main#application-scroll[data-application-scroll]" do
+      assert_select ".ds-auth-utilities select#language_preference_locale"
+      assert_select ".ds-auth-card form[action='#{login_path}']"
     end
   end
 

@@ -1,22 +1,48 @@
-<%# locals: (account:, folders:, groups:, tags:, options:, selected_folder:) %>
+<%# locals: (account:, folders:, groups:, tags:, options:, selected_folder:, current_note: nil) %>
+<% tree_folder = selected_folder || folders[current_note&.note_folder_id] %>
 <nav id="notes-sidebar" class="n-notes-sidebar" data-notes-sidebar data-notes-navigation-target="sidebar" aria-label="<%= t("nosia.notes.folders_and_tags") %>">
-  <%= link_to t("nosia.notes.all_notes"), account_notes_workspace_path(account, view: "list"),
-              class: "n-notes-side-link", aria: { current: ("page" unless options.values_at(:folder_id, :tag, :q).any? || options[:view] == "trash") } %>
-  <div class="n-notes-actions">
+  <%= link_to account_notes_workspace_path(account, view: "list"), class: "n-notes-side-link n-notes-side-row",
+              aria: { current: ("page" unless options.values_at(:folder_id, :tag, :q).any? || options[:view] == "trash") } do %>
+    <%= inline_svg "svg/files.svg", aria_hidden: true, class: "n-notes-side-icon" %>
+    <span><%= t("nosia.notes.all_notes") %></span>
+  <% end %>
+
+  <div class="n-notes-side-heading">
     <h2 class="n-notes-group-heading"><%= t("nosia.notes.folders") %></h2>
-    <%= link_to t("nosia.notes.new_folder"), new_account_note_folder_path(account, **options.without(:view, :page)), class: "n-notes-button" %>
+    <%= link_to new_account_note_folder_path(account, **options.without(:view, :page)), class: "n-notes-side-add",
+                title: t("nosia.notes.new_folder") do %>
+      <%= inline_svg "svg/plus.svg", aria_hidden: true, class: "n-notes-side-icon" %>
+      <span class="sr-only"><%= t("nosia.notes.new_folder") %></span>
+    <% end %>
   </div>
-  <%= render "notes/workspaces/folder_tree", account:, groups:, parent_id: nil, selected_folder:,
-             open_ids: notes_folder_ancestors(selected_folder&.id, folders) %>
+  <div data-notes-tree>
+    <%= render "notes/workspaces/folder_tree", account:, groups:, parent_id: nil, selected_folder:,
+               open_ids: notes_folder_ancestors(tree_folder&.id, folders), current_note: current_note %>
+  </div>
+
   <% if tags.any? %>
-    <h2 class="n-notes-group-heading"><%= t("nosia.notes.tags") %></h2>
-    <ul>
+    <div class="n-notes-side-heading">
+      <h2 class="n-notes-group-heading"><%= t("nosia.notes.tags") %></h2>
+    </div>
+    <ul class="n-notes-side-tags">
       <% tags.each do |tag| %>
         <li><%= link_to "##{tag.key}", account_notes_workspace_path(account, tag: tag.key),
-                        class: "n-notes-side-link", aria: { current: ("page" if !options[:q] && options[:tag] == tag.key) } %></li>
+                        class: "n-notes-side-link n-notes-side-tag", aria: { current: ("page" if !options[:q] && options[:tag] == tag.key) } %></li>
       <% end %>
     </ul>
   <% end %>
-  <%= link_to t("nosia.notes.trash"), account_notes_workspace_path(account, view: "trash"),
-              class: "n-notes-side-link", aria: { current: ("page" if options[:view] == "trash") } %>
+
+  <div class="n-notes-side-footer">
+    <% unless options[:view] == "trash" %>
+      <%= link_to new_account_note_import_path(account), class: "n-notes-side-link n-notes-side-row" do %>
+        <%= inline_svg "svg/download.svg", aria_hidden: true, class: "n-notes-side-icon" %>
+        <span><%= t("nosia.notes.imports.new_title") %></span>
+      <% end %>
+    <% end %>
+    <%= link_to account_notes_workspace_path(account, view: "trash"), class: "n-notes-side-link n-notes-side-row",
+                aria: { current: ("page" if options[:view] == "trash") } do %>
+      <%= inline_svg "svg/trash-bin.svg", aria_hidden: true, class: "n-notes-side-icon" %>
+      <span><%= t("nosia.notes.trash") %></span>
+    <% end %>
+  </div>
 </nav>

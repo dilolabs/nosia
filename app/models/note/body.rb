@@ -1,7 +1,8 @@
 # Canonical HTML and its plain-text and hashtag projections.
 class Note::Body
   ALLOWED_TAGS = %w[p br h1 h2 h3 h4 ul ol li blockquote strong b em i u s del code pre a table tbody thead tfoot tr td th hr span].freeze
-  ALLOWED_ATTRIBUTES = %w[href colspan rowspan start].freeze
+  ALLOWED_ATTRIBUTES = %w[href colspan rowspan start aria-checked value].freeze
+  CHECKLIST_STATES = %w[true false].freeze
   ATTACHMENT_NODES = "attachment, action-text-attachment, figure.attachment".freeze
   ATTACHMENTS = /<(?:attachment\b|action-text-attachment\b|figure\b)/i
   DROP_SUBTREES = "script, style, iframe, template, noscript, textarea, title, img, picture, video, audio, source, track, object, embed, canvas, svg, math, #{ATTACHMENT_NODES}".freeze
@@ -26,6 +27,7 @@ class Note::Body
     fragment.css(DROP_SUBTREES).remove
     move_table_captions(fragment)
     Rails::HTML5::SafeListSanitizer.new.scrub(fragment, tags: ALLOWED_TAGS, attributes: ALLOWED_ATTRIBUTES)
+    restrict_checklist_attributes(fragment)
 
     # Unwrapping unsupported elements can change the HTML5 tree when reopened.
     fragment = Loofah.html5_fragment(serialize(fragment))
@@ -47,6 +49,15 @@ class Note::Body
       fragment = Nokogiri::HTML4.fragment(html)
       fragment.css(ATTACHMENT_NODES).remove
       fragment.to_html
+    end
+
+    # Lexxy checklists persist as list items carrying a checked state and position.
+    def restrict_checklist_attributes(fragment)
+      fragment.css("[aria-checked], [value]").each do |node|
+        list_item = node.name == "li"
+        node.remove_attribute("aria-checked") unless list_item && CHECKLIST_STATES.include?(node["aria-checked"])
+        node.remove_attribute("value") unless list_item && node["value"].to_s.match?(/\A[1-9][0-9]{0,5}\z/)
+      end
     end
 
     def move_table_captions(fragment)

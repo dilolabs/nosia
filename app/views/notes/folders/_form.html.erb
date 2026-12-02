@@ -7,10 +7,12 @@
   <% action = folder.persisted? ? account_note_folder_path(account, folder, **options) : account_note_folders_path(account, **options) %>
   <%= form_with model: folder, url: action, class: "n-notes-form" do |form| %>
     <%= render "notes/workspaces/errors", record: folder %>
-    <%= form.label :name, t("nosia.notes.folder_name") %>
-    <%= form.text_field :name, required: true %>
-    <%= form.label :parent_id, t("nosia.notes.parent_folder") %>
-    <%= form.select :parent_id, notes_folder_choices(folders, except: folder), include_blank: t("nosia.notes.root_folder") %>
+    <%= form.field :name, label: t("nosia.notes.folder_name"), required: true %>
+    <div class="ds-field">
+      <%= form.label :parent_id, t("nosia.notes.parent_folder") %>
+      <%= form.select :parent_id, notes_folder_choices(folders, except: folder), include_blank: t("nosia.notes.root_folder") %>
+      <%= form.error :parent_id %>
+    </div>
     <%= form.submit t("nosia.notes.save_folder"), class: "n-notes-button n-notes-primary" %>
   <% end %>
 <% end %>

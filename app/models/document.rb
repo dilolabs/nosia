@@ -14,7 +14,7 @@ class Document < ApplicationRecord
   # Intentionally searches the title only, not the large extracted `content`
   # column -- matching the user-facing label keeps results fast and predictable.
   scope :search, ->(query) {
-    query.present? ? where("title ILIKE ?", "%#{query}%") : all
+    query.present? ? where("title ILIKE ?", "%#{sanitize_sql_like(query.to_s)}%") : all
   }
 
   # A multipart retry has a new blob, but still represents the same upload intent.

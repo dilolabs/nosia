@@ -3,4 +3,3 @@ en:
     workspace:
       breadcrumb: "Workspace navigation"
       account: "Account: %{name}"
-      default_account: "Default account: %{name}"

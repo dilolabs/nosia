@@ -36,14 +36,45 @@ class ChatDeletionTest < ActionDispatch::IntegrationTest
     assert_select "#chat-delete-trigger, #chat-delete-dialog", count: 0
   end
 
-  test "deletion removes the owned conversation and its messages with a safe redirect" do
+  test "history provides title-only rows with their own confirmation forms" do
+    get chat_path(@chat)
+
+    assert_select "#chat-history [data-history-chat='#{@chat.id}']" do
+      assert_select "a", text: workspace(:messages, :workspace_question).content
+      assert_select "time, .n-chat-history-meta", count: 0
+      assert_select "form[action='#{chat_path(@chat)}'][data-confirmation-dialog=history-delete-confirmation]"
+      assert_select "button[aria-label]"
+    end
+    assert_select "dialog#history-delete-confirmation:not([open])"
+  end
+
+  test "deleting another chat from history updates the list without navigating" do
+    # A second conversation of the same user and account; insert skips the LLM provider setup.
+    other_id = Chat.insert(@chat.attributes.except("id").merge("created_at" => 1.day.ago, "updated_at" => 1.day.ago), returning: :id).rows.first.first
+    other = Chat.find(other_id)
+    delete chat_path(other, format: :turbo_stream), params: { history_origin: @chat.id }
+
+    assert_response :success
+    assert_select "turbo-stream[action=remove][target=history-chat-#{other.id}]"
+    refute Chat.exists?(other.id)
+    assert Chat.exists?(@chat.id)
+  end
+
+  test "deleting the open chat from history takes the user to a new chat in that account" do
+    delete chat_path(@chat), params: { history_origin: @chat.id }, headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+
+    assert_redirected_to new_chat_path(account_id: @chat.account_id)
+    refute Chat.exists?(@chat.id)
+  end
+
+  test "deletion removes the owned conversation and its messages and opens a new chat in that account" do
     message_ids = @chat.messages.ids
     assert_not_empty message_ids
 
     delete chat_path(@chat), headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
 
     assert_response :see_other
-    assert_redirected_to root_path
+    assert_redirected_to new_chat_path(account_id: @chat.account_id)
     refute Chat.exists?(@chat.id)
     assert_empty Message.where(id: message_ids)
     follow_redirect!

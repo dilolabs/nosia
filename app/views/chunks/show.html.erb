@@ -1,14 +1,100 @@
-<div class="w-full md:flex gap-4">
-  <div class="md:w-1/2">
-    <h1 class="n-title"><%= t("nosia.chat.excerpt") %></h1>
-    <blockquote class="text-lg italic">
-      <svg class="w-8 h-8 text-neutral-400 dark:text-neutral-600 mb-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 18 14">
-        <path d="M6 0H2a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4v1a3 3 0 0 1-3 3H2a1 1 0 0 0 0 2h1a5.006 5.006 0 0 0 5-5V2a2 2 0 0 0-2-2Zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4v1a3 3 0 0 1-3 3h-1a1 1 0 0 0 0 2h1a5.006 5.006 0 0 0 5-5V2a2 2 0 0 0-2-2Z"/>
-      </svg>
-      <p>"[...] <%= @chunk.content %> [...]"</p>
-    </blockquote>
-  </div>
-  <div class="md:w-1/2">
-    <%= render @chunk.chunkable %>
+<% source = @chunk.chunkable %>
+<% kind = source.model_name.element %>
+<% source_title = source.try(:display_title).presence || @chunk.title %>
+<% before = @chunk.previous_chunks(1) %>
+<% after = @chunk.next_chunks(1) %>
+<% at = @chunk.metadata["relative_position"] %>
+<% total = [ @chunk.passages_count, @chunk.position.to_i ].max %>
+<% trail = [ { label: t("nosia.nav.home"), path: user_root_path } ] %>
+<% trail << { label: t("nosia.chunks.conversation"), path: chat_path(@chat) } if @chat %>
+<% trail << { label: t("nosia.chunks.title"), path: nil } %>
+
+<div class="n-workspace n-chunk" data-chunk>
+  <%= render "workspaces/header", title: t("nosia.chunks.title"), description: t("nosia.chunks.description"),
+        scope_label: account_scope_label(@chunk.account), trail: trail, back_path: (chat_path(@chat) if @chat) %>
+
+  <div class="n-source-detail-layout">
+    <article class="ds-panel n-chunk-reader" aria-labelledby="chunk-source-title" data-controller="clipboard"
+             data-clipboard-success-content-value="<%= t("nosia.chunks.copied") %>">
+      <header class="n-chunk-reader-header">
+        <span class="n-chunk-source-icon" aria-hidden="true"><%= icon(SourcesHelper::SOURCE_ICONS.fetch(kind, "files.svg").delete_suffix(".svg")) %></span>
+        <div class="n-chunk-source">
+          <p class="n-chunk-kind"><%= source.try(:source_type_label) || t("nosia.chat.document") %></p>
+          <h2 id="chunk-source-title" class="n-chunk-source-title"><%= source_title %></h2>
+        </div>
+        <% if @chunk.position %>
+          <span class="ds-badge n-chunk-position" data-chunk-position>
+            <%= t("nosia.chunks.position", position: number_with_delimiter(@chunk.position), total: number_with_delimiter(total)) %>
+          </span>
+        <% end %>
+      </header>
+
+      <% if at.is_a?(Numeric) %>
+        <div class="n-chunk-map" style="--chunk-at: <%= at.clamp(0, 100) %>%" role="img" aria-label="<%= t("nosia.chunks.map", percent: at.round) %>">
+          <span class="n-chunk-map-marker"></span>
+        </div>
+      <% end %>
+
+      <div class="n-chunk-passage">
+        <% before.each do |chunk| %>
+          <div class="n-chunk-context n-chunk-context-before" data-chunk-context="before">
+            <p class="n-chunk-context-label"><%= t("nosia.chunks.before") %></p>
+            <div class="n-chunk-context-text"><%= simple_format(chunk.content) %></div>
+          </div>
+        <% end %>
+
+        <figure class="n-chunk-quote" data-chunk-quote>
+          <figcaption class="n-chunk-quote-label"><%= icon("double-quote") %><%= t("nosia.chunks.cited") %></figcaption>
+          <blockquote class="n-chunk-quote-text"><%= simple_format(@chunk.content) %></blockquote>
+        </figure>
+
+        <% after.each do |chunk| %>
+          <div class="n-chunk-context n-chunk-context-after" data-chunk-context="after">
+            <p class="n-chunk-context-label"><%= t("nosia.chunks.after") %></p>
+            <div class="n-chunk-context-text"><%= simple_format(chunk.content) %></div>
+          </div>
+        <% end %>
+      </div>
+
+      <footer class="n-chunk-reader-footer">
+        <p class="n-chunk-length"><%= t("nosia.chunks.words", count: @chunk.content.to_s.split.size) %></p>
+        <textarea class="sr-only" tabindex="-1" aria-hidden="true" readonly data-clipboard-target="source"><%= @chunk.content %></textarea>
+        <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" data-clipboard-target="button" data-action="clipboard#copy">
+          <%= icon("clipboard") %><%= t("nosia.chunks.copy") %>
+        </button>
+      </footer>
+    </article>
+
+    <aside class="ds-panel ds-panel-sunken n-source-detail-aside n-chunk-aside" aria-labelledby="chunk-details-title">
+      <h2 id="chunk-details-title" class="ds-panel-title"><%= t("nosia.chunks.source_title") %></h2>
+      <dl class="ds-kv n-source-detail-facts">
+        <dt><%= t("nosia.sources_workspace.type_label") %></dt>
+        <dd><%= source.try(:source_type_label) %></dd>
+        <% if @chunk.position %>
+          <dt><%= t("nosia.chunks.passage_label") %></dt>
+          <dd><%= t("nosia.chunks.position_short", position: number_with_delimiter(@chunk.position), total: number_with_delimiter(total)) %></dd>
+        <% end %>
+        <dt><%= t("nosia.sources_workspace.added_label") %></dt>
+        <dd><%= format_relative_time(source.created_at, title: l(source.created_at, format: :long)) %></dd>
+        <% if multiple_accounts? %>
+          <dt><%= t("nosia.sources_workspace.account_label") %></dt>
+          <dd><%= @chunk.account.name %></dd>
+        <% end %>
+      </dl>
+      <div class="n-chunk-actions">
+        <%= link_to source_show_path(source), class: "ds-btn ds-btn-primary ds-btn-block", data: { chunk_source_link: true } do %>
+          <%= icon("arrow-right") %><%= t("nosia.chunks.open_source") %>
+        <% end %>
+        <% if kind == "website" && source.url.present? %>
+          <%= link_to source.url, class: "ds-btn ds-btn-ghost ds-btn-block", target: "_blank", rel: "noopener noreferrer" do %>
+            <%= icon("window") %><%= t("nosia.chunks.open_page") %>
+          <% end %>
+        <% elsif kind == "document" && source.file.attached? %>
+          <%= link_to account_sources_document_file_path(source.account_id, source), download: source.file.filename.to_s, class: "ds-btn ds-btn-ghost ds-btn-block" do %>
+            <%= icon("download") %><%= t("nosia.chunks.download") %>
+          <% end %>
+        <% end %>
+      </div>
+    </aside>
   </div>
 </div>

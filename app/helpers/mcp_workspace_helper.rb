@@ -82,8 +82,14 @@ module McpWorkspaceHelper
   end
 
   # @return [String, nil] Localized explicit scope; never changes the default
+  # @param servers_by_category [Hash{String => Array<Hash>}] Catalog entries
+  # @return [Boolean] Whether some entries need local processes this deployment disables
+  def catalog_has_blocked_entries?(servers_by_category)
+    !McpServer.stdio_enabled? && servers_by_category.values.flatten.any? { |entry| entry[:transport_type] == "stdio" }
+  end
+
   def mcp_scope_label
-    t(mcp_scoped? ? "nosia.workspace.account" : "nosia.workspace.default_account", name: @account.name) if @account
+    account_scope_label(@account) if @account
   end
 
   # @param server [McpServer] Authorized record

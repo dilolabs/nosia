@@ -16,8 +16,7 @@ main:has([data-usage-workspace]) { min-width: 0; scroll-padding-block-end: 7rem;
 .n-usage-workspace .n-usage-breakdowns li { @apply min-w-0 space-y-2; }
 .n-usage-workspace .n-usage-row { @apply flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm; }
 .n-usage-workspace .n-usage-row span { overflow-wrap: anywhere; @apply min-w-0 max-w-full; }
-.n-usage-workspace .n-usage-bar { @apply h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700; }
-.n-usage-workspace .n-usage-bar > div { @apply h-full rounded-full bg-green-700 dark:bg-green-300; }
+/* Bars are .ds-bar / .ds-bar-fill (design_system_content.css). */
 .n-usage-workspace .n-usage-disclosure { @apply min-w-0; }
 .n-usage-workspace .n-usage-disclosure > summary { overflow-wrap: anywhere; @apply min-h-11 cursor-pointer rounded-md border border-neutral-500 px-3 py-3 text-sm font-medium text-neutral-900 focus:outline-2 focus:outline-offset-2 focus:outline-green-700 dark:border-neutral-400 dark:text-neutral-100 dark:focus:outline-green-300; }
 .n-usage-workspace .n-usage-disclosure table { @apply mt-4 w-full table-fixed text-left text-sm; }

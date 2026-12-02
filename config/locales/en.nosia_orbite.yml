@@ -2,6 +2,14 @@ en:
   nosia:
     orbite:
       navigation: Navigation
+      tabbar: "Main sections"
+      more: "More"
+      tabs:
+        home: "Home"
+        chat: "Chat"
+        notes: "Notes"
+        sources: "Sources"
       utilities: Appearance and profile
-      collapse_history: Collapse history
+      history: "History"
+      collapse_history: "Collapse conversation history"
       expand_history: Show history

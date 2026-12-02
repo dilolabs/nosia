@@ -1,0 +1,125 @@
+/* Nosia design system — foundations shared by every screen ("Sauge Atelier").
+   Colours and fonts live in the @theme block of app/assets/tailwind/application.css;
+   this file holds the motion, radius, depth and base typography tokens. */
+/* Raleway (SIL OFL 1.1, app/assets/fonts/brand/LICENSE-raleway): the nosia.ai brand face, used for titles. */
+@font-face {
+  font-family: "Raleway";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/brand/raleway-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Raleway";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/brand/raleway-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+:root {
+  /* Motion: durations, curves and springs (see docs/design-system.md, "Motion"). */
+  --ds-duration-instant: 80ms;
+  --ds-duration-fast: 150ms;
+  --ds-duration-base: 220ms;
+  --ds-duration-slow: 320ms;
+  --ds-duration-slower: 480ms;
+  --ds-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ds-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ds-ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ds-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ds-spring-snappy: linear(0, 0.019, 0.07, 0.137, 0.216, 0.298, 0.381, 0.459, 0.534, 0.601, 0.663, 0.717, 0.765, 0.806, 0.842, 0.872, 0.897, 0.918, 0.936, 0.95, 0.962, 0.971, 0.979, 0.985, 0.989, 0.993, 0.996, 0.998, 0.999, 1, 1.001, 1.001, 1);
+  --ds-spring-smooth: linear(0, 0.023, 0.082, 0.159, 0.245, 0.333, 0.421, 0.502, 0.576, 0.643, 0.702, 0.753, 0.796, 0.834, 0.865, 0.892, 0.913, 0.931, 0.946, 0.958, 0.967, 0.975, 0.981, 0.986, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 0.999, 1);
+  --ds-spring-pop: linear(0, 0.052, 0.178, 0.342, 0.517, 0.682, 0.825, 0.939, 1.021, 1.076, 1.106, 1.116, 1.112, 1.098, 1.08, 1.059, 1.04, 1.023, 1.009, 0.999, 0.992, 0.988, 0.987, 0.987, 0.988, 0.99, 0.993, 0.995, 0.997, 0.999, 1, 1.001, 1);
+  --ds-duration-spring-snappy: 300ms;
+  --ds-duration-spring-smooth: 460ms;
+  --ds-duration-spring-pop: 560ms;
+  /* Loops and delays: spinners, shimmer and the thinking orbit run linearly; tooltips wait before showing. */
+  --ds-ease-linear: linear;
+  --ds-duration-spin: 700ms;
+  --ds-duration-pulse: 1.2s;
+  --ds-duration-loop: 1.6s;
+  --ds-stagger-step: 35ms;
+  --ds-delay-draw: 120ms;
+  --ds-delay-tooltip: 300ms;
+
+  /* Icon masks: painted with currentColor through mask-image, so they follow the theme. */
+  --ds-icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ds-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Closed-select arrow for browsers without customizable selects (background images cannot use currentColor). */
+  --ds-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%2367756c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* Concentric radii: inner = outer - padding. */
+  --ds-radius-sm: 8px;
+  --ds-radius-md: 12px;
+  --ds-radius-lg: 20px;
+
+  /* Depth: hairline + layered, sage-tinted shadows. */
+  --ds-hairline: rgb(38 51 42 / .1);
+  --ds-shadow-1: 0 0 0 1px var(--ds-hairline), 0 1px 2px rgb(26 36 29 / .05);
+  --ds-shadow-2: 0 0 0 1px var(--ds-hairline), 0 2px 4px -1px rgb(26 36 29 / .06), 0 8px 20px -6px rgb(26 36 29 / .1);
+  /* Elevation without the hairline ring, for surfaces that already draw a border. */
+  --ds-elevation-1: 0 1px 2px rgb(26 36 29 / .04), 0 2px 8px -2px rgb(26 36 29 / .06);
+  --ds-elevation-2: 0 2px 4px -1px rgb(26 36 29 / .06), 0 10px 24px -8px rgb(26 36 29 / .14);
+  --ds-shadow-3: 0 0 0 1px var(--ds-hairline), 0 12px 28px -8px rgb(26 36 29 / .18), 0 32px 64px -24px rgb(26 36 29 / .22);
+  /* Semantic surfaces for components (same values as the Orbite frame). */
+  --ds-frame: #eef1eb;
+  --ds-surface: #fcfdf9;
+  --ds-surface-raised: var(--color-white);
+  --ds-surface-hover: var(--color-neutral-50);
+  --ds-surface-sunken: #e9eee5;
+  --ds-text: #26332a;
+  --ds-text-muted: #5b685e;
+  --ds-line: #cfd8cb;
+  --ds-control: #71806f;
+  --ds-accent: #335940;
+  --ds-accent-alt: #6c8364;
+  --ds-on-accent: #fff;
+}
+.dark {
+  --ds-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%23a3b1a8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Dark mode follows nosia.ai: deep green-tinted surfaces and a mint action green. */
+  --color-neutral-700: #2b332b;
+  --color-neutral-800: #222923;
+  --color-neutral-900: #171c19;
+  --color-neutral-950: #131815;
+  --color-green-200: #bbf7d0;
+  --color-green-300: #86efac;
+  --color-green-400: #4ade80;
+  --color-green-950: #052e16;
+  --ds-hairline: rgb(241 243 237 / .1);
+  --ds-shadow-1: 0 0 0 1px var(--ds-hairline);
+  --ds-shadow-2: 0 0 0 1px var(--ds-hairline), 0 8px 20px -6px rgb(0 0 0 / .5);
+  --ds-elevation-1: 0 1px 2px rgb(0 0 0 / .2);
+  --ds-elevation-2: 0 10px 24px -8px rgb(0 0 0 / .5);
+  --ds-shadow-3: 0 0 0 1px rgb(241 243 237 / .16), 0 24px 56px -16px rgb(0 0 0 / .7);
+  --ds-frame: #131815;
+  --ds-surface: #171c19;
+  --ds-surface-raised: var(--color-neutral-800);
+  --ds-surface-hover: var(--color-neutral-900);
+  --ds-surface-sunken: #2b332b;
+  --ds-text: #f1f3ed;
+  --ds-text-muted: #bdc5bb;
+  --ds-line: #3a4239;
+  --ds-control: #8c9988;
+  --ds-accent: #86efac;
+  --ds-accent-alt: #91ab82;
+  --ds-on-accent: #052e16;
+}
+
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+::selection { background: color-mix(in oklab, var(--color-green-500) 22%, transparent); }
+
+/* Titles use the display face with tight tracking; body text keeps Inter. */
+h1, h2, .n-title { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
+h3 { letter-spacing: -0.01em; }
+:is(time, .tabular, [data-number]) { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ds-duration-base: 1ms; --ds-duration-slow: 1ms; --ds-duration-slower: 1ms;
+    --ds-duration-spring-snappy: 1ms; --ds-duration-spring-smooth: 1ms; --ds-duration-spring-pop: 1ms;
+  }
+}

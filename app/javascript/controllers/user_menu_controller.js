@@ -1,13 +1,15 @@
+// Attach to the workspace shell with home, menu, and trigger targets for the responsive user menu.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["home", "menu", "trigger"]
+  static targets = ["home", "menu", "trigger", "preferences", "preferencesHome", "preferencesSlot"]
   static outlets = ["chat-dialog"]
 
   connect() {
     this.observer = new MutationObserver(() => this.checkOpener())
     this.observer.observe(this.element, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] })
     this.reflect(false)
+    this.placePreferences()
   }
 
   disconnect() {
@@ -107,6 +109,15 @@ export default class extends Controller {
 
   layout() {
     this.close(true)
+    this.placePreferences()
+  }
+
+  placePreferences() {
+    if (!this.hasPreferencesTarget || !this.hasPreferencesHomeTarget || !this.hasPreferencesSlotTarget) return
+
+    const onChatPage = this.element.querySelector("[data-orbite-history]")
+    const location = !onChatPage && matchMedia("(min-width: 768px)").matches ? this.preferencesSlotTarget : this.preferencesHomeTarget
+    if (this.preferencesTarget.parentElement !== location) location.prepend(this.preferencesTarget)
   }
 
   scrolled(event) {
@@ -123,5 +134,7 @@ export default class extends Controller {
 
   beforeCache() {
     this.close(false)
+    if (this.hasPreferencesTarget && this.hasPreferencesHomeTarget &&
+        this.preferencesTarget.parentElement !== this.preferencesHomeTarget) this.preferencesHomeTarget.prepend(this.preferencesTarget)
   }
 }

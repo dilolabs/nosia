@@ -11,9 +11,10 @@ class SourcesWorkspaceShellTest < ActionDispatch::IntegrationTest
     assert_no_enqueued_jobs { get sources_path, params: { account_id: @second.id } }
     assert_response :success
     assert_select "[data-source-workspace] h1", text: I18n.t("nosia.sources.title")
-    assert_select "[data-workspace-scope]", text: "Default account: #{@first.name}"
+    assert_select "[data-workspace-scope]", text: "Account: #{@first.name}"
     assert_select "#accordion-right-actions, #drawer-right", count: 0
-    assert_select "[data-source-workspace] a[href='#{new_chat_path}']", text: I18n.t("nosia.nav.new_chat")
+    assert_select ".n-orbite-rail a[href='#{new_chat_path}']", count: 1
+    assert_select "[data-source-workspace] a[href='#{new_chat_path}']", count: 0
     assert_equal counts, [ Document.count, Text.count, Qna.count, Website.count, TokenUsage.count ]
     get account_sources_path(@second), params: { account_id: @foreign.id }
     assert_response :success
@@ -42,7 +43,7 @@ class SourcesWorkspaceShellTest < ActionDispatch::IntegrationTest
 
   test "French Sources shell and on demand chat History remain localized" do
     get sources_path, headers: { "Accept-Language" => "fr" }
-    assert_select "[data-workspace-scope]", text: "Compte par défaut : #{@first.name}"
+    assert_select "[data-workspace-scope]", text: "Compte : #{@first.name}"
     refute_match(/translation missing|missing translation/i, response.body)
     get new_chat_path
     assert_response :success

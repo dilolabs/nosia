@@ -15,7 +15,7 @@ class McpWorkspaceShellTest < ActionDispatch::IntegrationTest
       assert_select "main .n-workspace-header nav", count: 1
       assert_select "main nav [aria-current=page]", count: 1
       assert_select "[data-workspace-scope]", text: /#{Regexp.escape(@second.name)}/
-      assert_select ".n-workspace-primary[href=?]", account_mcp_catalog_index_path(@second)
+      assert_select ".ds-btn-primary[href=?]", account_mcp_catalog_index_path(@second)
       assert_select "a[href=?]", new_account_mcp_server_path(@second)
       assert_select ".n-workspace-header a[href=?]", new_chat_path(account_id: @second.id)
       assert_select "[data-mcp-row]", count: 1

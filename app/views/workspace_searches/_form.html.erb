@@ -1,0 +1,10 @@
+<%# locals: (account:, query:) %>
+<%= form_with url: account_search_path(account), method: :get, class: "n-workspace-search ds-search", html: { role: "search" } do |form| %>
+  <%= form.label :q, t("nosia.workspace_search.title"), class: "sr-only" %>
+  <%= icon("search") %>
+  <%= form.search_field :q, value: query, class: "ds-input", placeholder: t("nosia.workspace_search.placeholder"),
+                        maxlength: Account::Search::MAX_QUERY_LENGTH, autocomplete: "off" %>
+  <button type="submit" class="ds-btn ds-btn-ghost ds-btn-icon" aria-label="<%= t("nosia.nav.search") %>" title="<%= t("nosia.nav.search") %>">
+    <%= icon("arrow-right") %>
+  </button>
+<% end %>

@@ -22,9 +22,12 @@ class SourcesController < ApplicationController
     )
     @has_more = offset + @rows.size < @total
 
-    respond_to do |format|
-      format.html
-      format.turbo_stream # Load more (added in a later task)
+    # "Load more" asks for /sources.turbo_stream explicitly. Any other request, such as the
+    # redirect Turbo follows after switching account, gets the full page even if it accepts streams.
+    if params[:format] == "turbo_stream"
+      render formats: :turbo_stream
+    else
+      render formats: :html
     end
   end
 

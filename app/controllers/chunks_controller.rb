@@ -2,10 +2,10 @@ class ChunksController < ApplicationController
   include ChatAccountScoped
 
   def show
-    chat = authorized_chat(params[:chat_id]) if params.key?(:chat_id)
-    account = chat ? chat.account : required_chat_account
-    include_notes = if chat
-      Chat::NoteRetrieval.web.allowed?(chat)
+    @chat = authorized_chat(params[:chat_id]) if params.key?(:chat_id)
+    account = @chat ? @chat.account : required_chat_account
+    include_notes = if @chat
+      Chat::NoteRetrieval.web.allowed?(@chat)
     else
       AccountUser.uncached { AccountUser.exists?(account_id: account.id, user_id: Current.user.id) }
     end

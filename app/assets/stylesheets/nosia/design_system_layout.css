@@ -1,0 +1,118 @@
+/* Nosia design system — page structure: app frame, page header, panels, card grids, navigation cards, list rows.
+   Only tokens are used. Screens keep their n-* classes as hooks and for column placement; the look comes from here.
+   Specimens: /design#design-layout and /design#design-frame. */
+
+/* 19. App frame: rail, canvas, navigation panel ----------------------------------------------- */
+.ds-frame { background: var(--ds-frame); color: var(--ds-text); }
+.ds-canvas { border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); background: var(--ds-surface); box-shadow: var(--ds-elevation-1); }
+.ds-rail-item {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-inline-size: 2.75rem; min-block-size: 2.75rem; padding: .5rem; border: 0; border-radius: var(--ds-radius-sm);
+  background: transparent; color: var(--ds-text-muted); text-decoration: none; cursor: pointer;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard), color var(--ds-duration-fast) var(--ds-ease-standard), transform var(--ds-duration-spring-snappy) var(--ds-spring-snappy);
+}
+.ds-rail-item:hover { background: var(--ds-surface-sunken); color: var(--ds-text); }
+.ds-rail-item:active { transform: scale(.94); transition-duration: var(--ds-duration-instant); }
+.ds-rail-item[aria-current="page"] { background: var(--ds-surface-sunken); color: var(--ds-accent); }
+.ds-rail-item:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.ds-rail-item svg { inline-size: 1.25rem; block-size: 1.25rem; flex: none; }
+.ds-nav-panel { border: 1px solid var(--ds-control); border-radius: var(--ds-radius-md); background: var(--ds-surface); color: var(--ds-text); box-shadow: var(--ds-shadow-3); }
+
+/* 20. Page header ---------------------------------------------------------------------------- */
+.ds-page-header { display: grid; gap: .5rem; min-inline-size: 0; margin-block: 0 .75rem; }
+.ds-page-heading-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; min-inline-size: 0; }
+.ds-page-heading { flex: 1 1 16rem; min-inline-size: 0; }
+.ds-page-title {
+  margin: 0; font: 700 clamp(1.5rem, 1.25rem + .8vw, 1.875rem)/1.15 var(--font-display); letter-spacing: -.025em;
+  text-wrap: balance; overflow-wrap: anywhere;
+}
+.ds-page-context { display: grid; gap: .25rem; min-inline-size: 0; margin-block-start: .375rem; }
+.ds-page-context > * { max-inline-size: 65ch; overflow-wrap: anywhere; }
+.ds-page-description { margin: 0; color: var(--ds-text-muted); font-size: .875rem; line-height: 1.6; }
+.ds-page-scope {
+  /* 6 px corners: a fully rounded pill would leave its own corners unclickable. */
+  justify-self: start; max-inline-size: 100%; margin: 0; padding: .1875rem .625rem; border-radius: 6px;
+  background: var(--ds-surface-sunken); color: var(--ds-text); font-size: .8125rem; font-weight: 500; overflow-wrap: anywhere;
+}
+.ds-page-trail { color: var(--ds-text-muted); font-size: .8125rem; }
+.ds-page-trail ol { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin: 0; padding: 0; list-style: none; }
+.ds-page-trail li { min-inline-size: 0; overflow-wrap: anywhere; }
+/* Links keep a 44 px target even in the small trail. */
+.ds-page-trail a { display: inline-flex; align-items: center; min-block-size: 2.75rem; color: inherit; font-size: inherit; font-weight: 400; text-decoration: none; }
+.ds-page-trail a:hover { color: var(--ds-text); text-decoration: underline; text-underline-offset: 3px; }
+.ds-page-trail [aria-current="page"] { color: var(--ds-text); font-weight: 500; }
+.ds-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+/* 21. Panel and card grid --------------------------------------------------------------------- */
+.ds-panel {
+  min-inline-size: 0; padding: 1.25rem; border: 1px solid var(--ds-hairline); border-radius: var(--ds-radius-md);
+  background: var(--ds-surface-raised); box-shadow: var(--ds-elevation-1);
+}
+@media (min-width: 40rem) { .ds-panel { padding: 1.5rem; } }
+.ds-panel-flush { padding: 0; overflow: hidden; }
+.ds-panel-sunken { border-color: transparent; background: var(--ds-surface-sunken); box-shadow: none; }
+.ds-panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-block-end: 1rem; }
+.ds-panel-title { margin: 0; font: 600 1rem/1.4 var(--font-sans); }
+.ds-panel-description { margin: .25rem 0 0; color: var(--ds-text-muted); font-size: .875rem; line-height: 1.6; }
+.ds-card-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+
+/* 22. Navigation card: the whole card is the link. Hover tints the surface and nudges the chevron; the card itself
+      does not move (a list of destinations stays still under the pointer). */
+.ds-navcard {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: .25rem .875rem;
+  min-inline-size: 0; block-size: 100%; padding: 1rem 1.125rem; border: 1px solid var(--ds-hairline); border-radius: var(--ds-radius-md);
+  background: var(--ds-surface-raised); color: var(--ds-text); text-decoration: none; box-shadow: var(--ds-elevation-1); overflow-wrap: anywhere;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard), border-color var(--ds-duration-fast) var(--ds-ease-standard), box-shadow var(--ds-duration-base) var(--ds-ease-out);
+}
+.ds-navcard-icon {
+  display: grid; place-items: center; grid-row: span 2; inline-size: 2.5rem; block-size: 2.5rem; border-radius: var(--ds-radius-sm);
+  background: color-mix(in oklab, var(--ds-accent) 12%, transparent); color: var(--ds-accent);
+}
+.ds-navcard-icon svg { inline-size: 1.25rem; block-size: 1.25rem; }
+.ds-navcard-title { margin: 0; font: 600 1rem/1.4 var(--font-sans); overflow-wrap: anywhere; }
+.ds-navcard-description { grid-column: 2 / -1; margin: 0; color: var(--ds-text-muted); font-size: .875rem; line-height: 1.55; overflow-wrap: anywhere; }
+.ds-navcard-chevron { inline-size: 1.125rem; block-size: 1.125rem; color: var(--ds-text-muted); transition: transform var(--ds-duration-base) var(--ds-ease-out), color var(--ds-duration-fast) var(--ds-ease-standard); }
+@media (hover: hover) {
+  .ds-navcard:hover { border-color: color-mix(in oklab, var(--ds-accent) 35%, transparent); background: var(--ds-surface-hover); box-shadow: var(--ds-elevation-2); }
+  .ds-navcard:hover .ds-navcard-title { text-decoration: underline; text-underline-offset: 4px; }
+  .ds-navcard:hover .ds-navcard-chevron { color: var(--ds-accent); transform: translateX(3px); }
+}
+.ds-navcard:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+/* Stacked: compact tiles (dashboard shortcuts) put the icon above the words and drop the chevron. */
+.ds-navcard-stacked { grid-template-columns: minmax(0, 1fr); align-content: start; gap: .5rem; padding: 1rem; font-size: .875rem; }
+.ds-navcard-stacked .ds-navcard-icon { grid-row: auto; inline-size: 2.25rem; block-size: 2.25rem; }
+.ds-navcard-stacked .ds-navcard-title { font-size: .875rem; }
+.ds-navcard-stacked .ds-navcard-description { grid-column: auto; font-size: .8125rem; }
+
+/* 23. List rows: icon, title + metadata, actions ------------------------------------------------ */
+/* A screen sets its own columns with --ds-row-columns (and --ds-row-columns-wide from 80rem) instead of overriding the grid. */
+.ds-rows { margin: 0; padding: 0; list-style: none; }
+.ds-row {
+  display: grid; grid-template-columns: var(--ds-row-columns, minmax(0, 1fr) auto); align-items: center; gap: .75rem 1rem; min-inline-size: 0;
+  padding: var(--ds-row-padding, .875rem 1rem); border-block-end: 1px solid var(--ds-line); background: var(--ds-surface-raised);
+}
+@media (min-width: 80rem) { .ds-row { grid-template-columns: var(--ds-row-columns-wide, var(--ds-row-columns, minmax(0, 1fr) auto)); } }
+.ds-rows > :last-child, .ds-row:last-child { border-block-end: 0; }
+.ds-row-top { align-items: start; }
+.ds-row-identity { display: flex; align-items: flex-start; gap: .75rem; min-inline-size: 0; }
+.ds-row-icon {
+  display: grid; place-items: center; flex: none; inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface-sunken); color: var(--ds-accent);
+}
+.ds-row-icon svg { inline-size: 1.125rem; block-size: 1.125rem; }
+.ds-row-main { display: grid; gap: .125rem; min-inline-size: 0; }
+.ds-row-title { color: var(--ds-text); font-weight: 600; overflow-wrap: anywhere; }
+a.ds-row-title { text-decoration: none; }
+a.ds-row-title:hover { color: var(--ds-accent); text-decoration: underline; text-underline-offset: 3px; }
+.ds-row-detail { margin: 0; color: var(--ds-text-muted); font-size: .875rem; line-height: 1.55; overflow-wrap: anywhere; }
+.ds-row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .875rem; color: var(--ds-text-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.ds-row-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; }
+/* Destructive action that should not shout in every row: ghost button with danger text. */
+.ds-btn-danger-text { color: var(--color-red-700); }
+.dark .ds-btn-danger-text { color: var(--color-red-300); }
+@media (max-width: 39.99rem) { .ds-row { grid-template-columns: minmax(0, 1fr); } .ds-row-actions { justify-content: flex-start; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.ds-rail-item, .ds-navcard, .ds-navcard-chevron) { transition: none; }
+  :is(.ds-rail-item:active, .ds-navcard:hover .ds-navcard-chevron) { transform: none; }
+}

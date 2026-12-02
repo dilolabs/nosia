@@ -10,6 +10,7 @@ en:
       prompt_title: System prompt
       prompt_edit: Edit system prompt
       prompt_open: Open prompt
+      prompt_open_named: "Open %{kind} for %{account}"
       prompt_edit_action: Edit prompt
       account_default: Account default
       user_specific: User-specific
@@ -44,6 +45,7 @@ en:
       create_token: Create a token
       token_name: Token name
       default_account: Default account
+      token_meta_html: "Default account: %{account} · created %{time}"
       account_help: Choose the default account for requests using this token.
       generate: Generate
       generating: Generating…

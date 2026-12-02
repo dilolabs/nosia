@@ -1,32 +1,35 @@
 <%# locals: (row:, account_name: nil, **_broadcast_locals) %>
 <% record = row.to_model %>
-<div id="<%= dom_id(record, :source_row) %>" class="n-source-row" data-source-id="<%= row.id %>" data-source-type="<%= row.source_type_key %>">
-  <div class="n-source-identity">
-    <span data-source-type-icon><%= source_type_icon(row.source_type_key) %></span>
-    <div class="min-w-0">
-      <%= link_to source_workspace_title(record), source_show_path(record), class: "n-source-title n-main-focus" %>
-      <p class="n-source-subtitle"><%= row.source_subtitle %></p>
+<div id="<%= dom_id(record, :source_row) %>" class="n-source-row ds-row" data-source-id="<%= row.id %>" data-source-type="<%= row.source_type_key %>">
+  <div class="n-source-identity ds-row-identity">
+    <span class="ds-row-icon" data-source-type-icon><%= source_type_icon(row.source_type_key) %></span>
+    <div class="ds-row-main">
+      <%= link_to source_workspace_title(record), source_show_path(record), class: "n-source-title ds-row-title n-main-focus" %>
+      <p class="n-source-subtitle ds-row-detail"><%= row.source_subtitle %></p>
       <% if record.failed? %>
-        <p class="n-source-subtitle"><%= record.failure_reason.presence || t("nosia.sources_workspace.failed_help") %></p>
+        <p class="n-source-subtitle ds-row-detail"><%= record.failure_reason.presence || t("nosia.sources_workspace.failed_help") %></p>
       <% end %>
     </div>
   </div>
-  <div class="n-source-metadata">
+  <div class="n-source-metadata ds-row-meta">
     <span data-source-type-label><%= row.source_type_label %></span>
     <%= render "sources/status", row: row %>
     <% value = record.pending? && row.chunks_count.zero? ? "—" : number_with_delimiter(row.chunks_count) %>
     <span data-source-chunks data-value="<%= row.chunks_count %>"><%= t("nosia.sources_workspace.chunk_value", value: value) %></span>
     <time datetime="<%= row.created_at.iso8601 %>"><%= t("nosia.sources_workspace.added", time: t("nosia.time.ago", duration: time_ago_in_words(row.created_at))) %></time>
   </div>
-  <div class="n-source-row-actions">
-    <%= link_to t("nosia.actions.edit"), source_edit_path(record), class: "n-workspace-button", data: { source_edit: true } %>
+  <div class="n-source-row-actions ds-row-actions">
+    <%= link_to source_edit_path(record), class: "ds-btn ds-btn-ghost ds-btn-icon", title: t("nosia.actions.edit"),
+          aria: { label: t("nosia.actions.edit") }, data: { source_edit: true } do %>
+      <%= icon("edit") %><span class="sr-only"><%= t("nosia.actions.edit") %></span>
+    <% end %>
     <% if record.failed? %>
-      <%= button_to source_retry_path(record), method: :post, aria: { label: t("nosia.actions.retry") }, class: "n-workspace-button n-main-focus-tertiary", form: { data: { source_retry: true } } do %>
-        <span aria-hidden="true"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg></span><%= t("nosia.actions.retry") %>
+      <%= button_to source_retry_path(record), method: :post, aria: { label: t("nosia.actions.retry") }, class: "n-workspace-button ds-btn ds-btn-secondary n-main-focus-tertiary", form: { data: { source_retry: true } } do %>
+        <%= icon("refresh") %><%= t("nosia.actions.retry") %>
       <% end %>
     <% end %>
-    <%= link_to source_show_path(record), aria: { label: t("nosia.actions.delete") }, class: "n-workspace-button n-workspace-danger n-main-focus-danger", data: { turbo_method: :delete, turbo_confirm: source_delete_confirmation(record, account_name: account_name) } do %>
-      <%= inline_svg "svg/trash-bin.svg", aria_hidden: true, class: "h-4 w-4" %><%= t("nosia.actions.delete") %>
+    <%= link_to source_show_path(record), title: t("nosia.actions.delete"), aria: { label: t("nosia.actions.delete"), haspopup: "dialog" }, class: "n-workspace-danger ds-btn ds-btn-ghost ds-btn-icon n-main-focus-danger", data: { turbo_method: :delete, turbo_confirm: source_delete_confirmation(record, account_name: account_name) } do %>
+      <%= icon("trash-bin") %><span class="sr-only"><%= t("nosia.actions.delete") %></span>
     <% end %>
   </div>
 </div>

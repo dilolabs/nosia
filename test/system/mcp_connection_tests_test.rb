@@ -21,7 +21,7 @@ class McpConnectionTestsSystemTest < ApplicationSystemTestCase
     fill_in "email", with: @user.email
     fill_in "password", with: ChatAccountFixtures::PASSWORD
     click_on "Sign in"
-    assert_selector "select[name='chat[account_id]']"
+    assert_selector "[data-dashboard]"
   end
 
   teardown do

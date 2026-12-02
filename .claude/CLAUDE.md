@@ -937,3 +937,9 @@ end
 - [Skinny Controllers, Skinny Models](https://thoughtbot.com/blog/skinny-controllers-skinny-models)
 - [The Testing Pyramid for Rails](https://semaphore.io/blog/test-pyramid-ruby-on-rails)
 - [ViewComponent Documentation](https://viewcomponent.org/)
+
+## Design system (mandatory for every user-facing change)
+
+The rules live in [`docs/design-system.md`](../docs/design-system.md) ("Sauge Atelier", aligned with nosia.ai). The live catalogue is the local style guide at `/design` (development and test only).
+
+Before writing any view or CSS: read `docs/design-system.md`, open `/design`, and reuse the closest component as it is. Never add a raw colour, font, shadow, radius, duration or easing curve outside the tokens; never a second action green; Signal green (`--color-signal`) only for Nosia thinking/live states; no `transition: all`, no animated `width`/`height`/`top`/`left`/`margin`; every motion has a reduced-motion behaviour; every user-facing word lives in the locale files. Use the helpers instead of markup by hand: `DesignSystemFormBuilder` (`f.field`, `f.switch`, `f.submit`), `status_badge(object, status)`, `icon(name, label:)`, `format_date`, `format_relative_time`, and the `ds-` components. A missing pattern is added to the stylesheet, to `/design` and to the doc in the same change. `test/design_system/conformance_test.rb` enforces this; its legacy baseline may only go down.

@@ -4,8 +4,17 @@ class ChatResponseJob < ApplicationJob
   # Transient provider/network failures deserve another shot. Anything else
   # propagates: Solid Queue marks the execution failed and Mission Control
   # surfaces it, instead of a swallow-rescue hiding dead chats as successes.
+  # Once retries are exhausted, the conversation shows the failure instead of going quiet.
   retry_on Faraday::TimeoutError, Faraday::ConnectionFailed,
-    wait: :polynomially_longer, attempts: 3
+    wait: :polynomially_longer, attempts: 3 do |job, error|
+    if (chat = Chat.find_by(id: job.arguments.first))
+      ActsAsTenant.with_tenant(chat.account) do
+        chat.fail_generation!(job.arguments.second, error)
+        chat.finish_generation!
+      end
+    end
+    raise error
+  end
 
   around_perform do |job, operation|
     chat = Chat.find(job.arguments.first)
@@ -40,6 +49,11 @@ class ChatResponseJob < ApplicationJob
       result = chat.complete_with_nosia(content, user_message: user_message, excluded_sources: excluded, note_access:)
     end
     Rails.logger.info "=== ChatResponseJob completed. Result: #{result&.id} ==="
+  rescue Faraday::TimeoutError, Faraday::ConnectionFailed
+    raise # retried above
+  rescue StandardError => error
+    chat&.fail_generation!(content, error)
+    raise
   ensure
     # Unlock the composer and clear any stuck thinking animation, whether the
     # completion succeeded or raised. The controller set generating=true on submit.

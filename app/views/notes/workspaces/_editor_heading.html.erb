@@ -7,12 +7,16 @@
   <div class="n-notes-editor-toolbar">
     <%= link_to account_notes_workspace_path(account, **options), class: "n-notes-button n-notes-back n-notes-icon-button",
                 aria: { label: back_label }, title: back_label, data: { notes_back: true } do %>
-      <%= inline_svg "svg/chevron-left.svg", aria_hidden: true, class: "n-notes-icon" %>
+      <%= icon("chevron-left", class: "n-notes-icon") %>
       <span class="sr-only"><%= back_label %></span>
     <% end %>
-    <p class="n-notes-meta n-notes-editor-context" title="<%= folder_path %>"><%= folder_path %></p>
-    <% if note.persisted? %>
-      <div class="n-notes-editor-actions">
+    <p class="n-notes-meta n-notes-editor-context ds-page-scope" title="<%= folder_path %>"><%= folder_path %></p>
+    <div class="n-notes-editor-actions">
+      <%# Wide screens open the docked formatting toolbar from here; note-autosave wires it after Lexxy loads. %>
+      <button type="button" class="n-notes-button n-notes-icon-button n-notes-formatting-shortcut" aria-expanded="false"
+              aria-controls="notes-formatting" aria-label="<%= t("nosia.notes.formatting") %>" title="<%= t("nosia.notes.formatting") %>"
+              data-notes-formatting-shortcut><span aria-hidden="true"><%= t("nosia.notes.formatting_glyph") %></span></button>
+      <% if note.persisted? %>
         <%= render layout: "notes/workspaces/dropdown",
               locals: { id: "note-actions-#{note.id}", label: t("nosia.notes.note_actions"), icon: "ellipsis", close_on_focus_leave: true } do %>
           <%= button_to t(note.pin ? "nosia.notes.unpin" : "nosia.notes.pin"), account_note_pin_path(account, note, **options),
@@ -20,7 +24,7 @@
           <%= render("notes/workspaces/move_picker", account:, note:, options:, folders:) %>
           <%= button_to t("nosia.notes.trash_note"), account_note_trashing_path(account, note), class: "n-notes-menu-item n-notes-menu-danger" %>
         <% end %>
-      </div>
-    <% end %>
+      <% end %>
+    </div>
   </div>
 </div>

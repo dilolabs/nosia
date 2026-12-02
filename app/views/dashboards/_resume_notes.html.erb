@@ -1,0 +1,34 @@
+<%# locals: (notes:, account:) %>
+<section class="n-dashboard-section n-dashboard-reveal" aria-labelledby="dashboard-notes-title">
+  <div class="n-dashboard-section-heading">
+    <h2 id="dashboard-notes-title"><%= t("nosia.dashboard.recent_notes") %></h2>
+    <%= link_to account_notes_workspace_path(account), class: "ds-link ds-link-more" do %>
+      <%= t("nosia.notes.all_notes") %><%= icon("arrow-right") %>
+    <% end %>
+  </div>
+  <% if notes.any? %>
+    <ul class="n-dashboard-note-cards">
+      <% notes.each do |note| %>
+        <li data-dashboard-note="<%= note.id %>">
+          <%= link_to account_note_path(account, note), class: "ds-navcard ds-navcard-stacked n-dashboard-note" do %>
+            <span class="ds-navcard-icon" aria-hidden="true"><%= note.icon.presence || icon("note") %></span>
+            <span class="ds-navcard-title"><%= note.display_title %></span>
+            <% if note.body_text.present? %>
+              <span class="ds-navcard-description n-dashboard-note-excerpt"><%= truncate(note.body_text.squish, length: 120) %></span>
+            <% end %>
+            <span class="n-dashboard-note-meta">
+              <span><%= notes_folder_name(note.note_folder) %></span>
+              <%= format_relative_time(note.content_updated_at) %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="ds-empty n-dashboard-empty">
+      <%= icon("note-pen") %>
+      <p class="ds-empty-title"><%= t("nosia.dashboard.empty_notes_title") %></p>
+      <p><%= t("nosia.dashboard.empty_notes") %></p>
+    </div>
+  <% end %>
+</section>

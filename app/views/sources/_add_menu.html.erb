@@ -1,12 +1,14 @@
-<details class="n-source-add-menu">
-  <summary class="n-workspace-button n-workspace-primary"><%= t("nosia.sources.add") %></summary>
-  <ul class="n-source-add-options !list-none">
+<div class="n-source-add-menu">
+  <button type="button" class="n-workspace-primary ds-btn ds-btn-primary" popovertarget="source-add-options">
+    <%= icon("plus") %><%= t("nosia.sources.add") %>
+  </button>
+  <ul id="source-add-options" class="n-source-add-options ds-menu" popover>
     <% { document: :upload_documents, website: :add_website, text: :paste_text, qna: :add_qna }.each do |type, label| %>
       <li>
-        <%= link_to source_new_path(type), class: "n-source-add-option" do %>
+        <%= link_to source_new_path(type), class: "n-source-add-option ds-menu-item" do %>
           <%= source_type_icon(type.to_s) %><%= t("nosia.sources.#{label}") %>
         <% end %>
       </li>
     <% end %>
   </ul>
-</details>
+</div>

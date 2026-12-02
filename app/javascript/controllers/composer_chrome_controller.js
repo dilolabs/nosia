@@ -1,3 +1,4 @@
+// Attach to the composer with editor and formatting targets to show its formatting controls.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

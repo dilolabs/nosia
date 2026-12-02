@@ -115,7 +115,9 @@ class NotesMarkdownImportTest < ApplicationSystemTestCase
     click_link "Review unfinished upload"
     assert_current_path account_note_import_path(@account, receipt)
     hold_import_response(account_note_import_cancellation_path(@account, receipt))
-    accept_confirm(/discard/i) { click_button "Discard upload" }
+    click_button "Discard upload"
+    assert_selector "#app-confirmation:modal p", text: /discard/i
+    within("#app-confirmation") { click_button "Confirm" }
     wait_for_browser_gate "releaseImportResponse"
     assert_predicate receipt.reload, :failed?
 
@@ -200,7 +202,7 @@ class NotesMarkdownImportTest < ApplicationSystemTestCase
     assert_current_path new_account_note_import_path(@account)
     page.go_forward
     assert_selector "[data-note-import-report]", text: "Import report: Coffre"
-    click_link "Accueil"
+    within("[data-notes-main]") { click_link "Accueil" }
     assert_selector "lexxy-editor[connected]"
     link = find(".lexxy-editor__content a", text: "la réunion")
     first_destination = link[:href]
@@ -213,7 +215,7 @@ class NotesMarkdownImportTest < ApplicationSystemTestCase
     second = import_vault
     assert_text "Import report: Coffre (2)"
     refute_equal first.root_note_folder_id, second.root_note_folder_id
-    click_link "Accueil"
+    within("[data-notes-main]") { click_link "Accueil" }
     assert_selector "lexxy-editor[connected]"
     second_destination = find(".lexxy-editor__content a", text: "la réunion")[:href]
     refute_equal first_destination, second_destination
@@ -265,9 +267,12 @@ class NotesMarkdownImportTest < ApplicationSystemTestCase
         assert_no_enqueued_jobs only: NoteImport::PublishJob
         click_link "Review unfinished upload"
         assert_current_path account_note_import_path(@account, receipt)
-        dismiss_confirm(/discard/i) { click_button "Discard upload" }
+        click_button "Discard upload"
+        within("#app-confirmation:modal") { click_button "Cancel" }
         assert_predicate receipt.reload, :uploading?
-        accept_confirm(/discard/i) { click_button "Discard upload" }
+        click_button "Discard upload"
+        assert_selector "#app-confirmation:modal p", text: /discard/i
+        within("#app-confirmation") { click_button "Confirm" }
         assert_selector "[role=status]", text: /Upload discarded/
       end
 

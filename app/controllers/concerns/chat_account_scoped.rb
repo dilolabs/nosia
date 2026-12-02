@@ -21,7 +21,7 @@ module ChatAccountScoped
       if account_id.present?
         Current.user.accounts.find(account_id)
       else
-        Current.user.first_account
+        Current.account
       end
     end
 

@@ -1,0 +1,28 @@
+<%# The editor template stays empty: note-editor chooses the item and applies the block. %>
+<% items = [
+     { key: "heading", icon: "H", search: "heading titre h2", command: "setFormatHeadingLarge" },
+     { key: "subheading", icon: "H₃", search: "subheading sous-titre h3", command: "setFormatHeadingMedium" },
+     { key: "todo", glyph: "square-check", search: "to-do todo checklist tâche tache case", html: %(<ul><li aria-checked="false"><br></li></ul>) },
+     { key: "bulleted", icon: "•", search: "bulleted bullet liste puces", command: "insertUnorderedList" },
+     { key: "numbered", icon: "1.", search: "numbered numérotée ordered", command: "insertOrderedList" },
+     { key: "quote", glyph: "double-quote", search: "quote citation", command: "insertQuoteBlock" },
+     { key: "code", icon: "</>", search: "code", command: "insertCodeBlock" },
+     { key: "divider", icon: "—", search: "divider séparateur ligne hr", command: "insertHorizontalDivider" }
+   ] %>
+<lexxy-prompt trigger="/" insert-editable-text name="notes-slash" empty-results="<%= t("nosia.notes.slash.empty") %>">
+  <% items.each do |item| %>
+    <lexxy-prompt-item search="<%= [ t("nosia.notes.slash.#{item[:key]}.label"), item[:search] ].join(" ") %>">
+      <template type="menu">
+        <span class="n-notes-slash-item" data-notes-prompt="block" data-trigger="/"
+              <%= tag.attributes(data: { command: item[:command], html: item[:html] }.compact) %>>
+          <span class="n-notes-slash-icon" aria-hidden="true"><%= item[:glyph] ? icon(item[:glyph]) : item[:icon] %></span>
+          <span class="n-notes-slash-text">
+            <span class="n-notes-slash-label"><%= t("nosia.notes.slash.#{item[:key]}.label") %></span>
+            <span class="n-notes-slash-hint"><%= t("nosia.notes.slash.#{item[:key]}.hint") %></span>
+          </span>
+        </span>
+      </template>
+      <template type="editor"></template>
+    </lexxy-prompt-item>
+  <% end %>
+</lexxy-prompt>

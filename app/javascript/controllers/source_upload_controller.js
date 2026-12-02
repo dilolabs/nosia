@@ -1,3 +1,4 @@
+// Attach to the Sources upload control with its file input and translated labels.
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {

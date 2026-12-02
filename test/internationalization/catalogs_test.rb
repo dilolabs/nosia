@@ -8,19 +8,29 @@ class CatalogsTest < ActiveSupport::TestCase
     nosia.account_experience.processing
     nosia.account_experience.sources_count
     nosia.chat.sources
+    nosia.chunks.words
     nosia.sources.pasted_words
     nosia.sources.types.document
     nosia.sources.types.text
     nosia.sources.types.qna
     nosia.sources.types.website
+    nosia.sources_workspace.result_count
     nosia.mcp.errors
     nosia.notes.imports.report.examples
     nosia.notes.imports.report.unresolved
     nosia.settings_tools.errors
+    nosia.settings.stats.skills
+    nosia.settings.stats.prompts
+    nosia.settings.stats.mcp
+    nosia.settings.stats.tokens
     nosia.skills.errors
     nosia.skills_workspace.counts
     nosia.usage.token_unit
     nosia.usage.token_quantity
+    relative_time.minutes
+    relative_time.hours
+    relative_time.days
+    nosia.design.layout.row_chunks
   ].freeze
 
   test "application catalogs have identical nonempty string leaves including owned Rails keys" do
@@ -68,7 +78,7 @@ class CatalogsTest < ActiveSupport::TestCase
       PLURAL_PATHS.each do |key|
         [ 0, 1, 2, 1_000_000 ].each do |count|
           branch = (locale == :fr ? count < 2 : count == 1) ? "one" : "other"
-          interpolations = { count: count, formatted_count: count.to_s, total: count.to_s, enabled: [ count, 1 ].min.to_s }
+          interpolations = { count: count, formatted_count: count.to_s, total: count.to_s, enabled: [ count, 1 ].min.to_s, ready: [ count, 1 ].min.to_s }
           expected = catalog.dig(*key.split("."), branch) % interpolations
           actual = I18n.t(key, locale: locale, **interpolations, fallback: false, raise: true)
 

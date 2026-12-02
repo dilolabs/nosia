@@ -22,7 +22,7 @@ fr:
       ago: "il y a %{duration}"
     sources:
       title: "Sources"
-      add: "+ Ajouter une source"
+      add: "Ajouter une source"
       upload_documents: "Importer des documents"
       add_website: "Ajouter un site web"
       paste_text: "Coller du texte"
@@ -44,7 +44,7 @@ fr:
       empty_pending: "Aucun traitement en cours."
       first: "Ajoutez votre première source"
       first_help: "Déposez des fichiers ci-dessus ou utilisez « Ajouter une source » pour les sites web, les textes et les questions-réponses."
-      drop_hint: "Déposez vos fichiers pour ajouter des documents"
+      drop_hint: "Déposez vos fichiers sur la liste"
       load_more: "Charger plus"
       title_label: "Titre"
       file_label: "Fichier"

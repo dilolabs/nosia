@@ -9,18 +9,18 @@
 <%= tag.div id: dom_id(chat, :token_totals), class: "n-chat-token-layout" do %>
   <div class="n-chat-token-breakdown">
     <div class="n-chat-token-summary">
-      <dl class="n-chat-values">
-        <div><dt><span class="n-chat-token-key" aria-hidden="true"></span><%= t("nosia.usage.input") %></dt> <dd data-chat-total-input><%= number_with_delimiter(input_tokens) %></dd></div>
-        <div><dt><span class="n-chat-token-key n-chat-token-key--output" aria-hidden="true"></span><%= t("nosia.usage.output") %></dt> <dd data-chat-total-output><%= number_with_delimiter(output_tokens) %></dd></div>
+      <dl class="n-chat-values ds-values">
+        <div><dt><span class="n-chat-token-key ds-meter-key" aria-hidden="true"></span><%= t("nosia.usage.input") %></dt> <dd data-chat-total-input><%= number_with_delimiter(input_tokens) %></dd></div>
+        <div><dt><span class="n-chat-token-key n-chat-token-key--output ds-meter-key ds-meter-key-alt" aria-hidden="true"></span><%= t("nosia.usage.output") %></dt> <dd data-chat-total-output><%= number_with_delimiter(output_tokens) %></dd></div>
       </dl>
       <p class="n-workspace-help n-chat-token-total"><%= t("nosia.usage.total") %> <strong data-chat-total-tokens><%= number_with_delimiter(total_tokens) %></strong> <%= t("nosia.usage.token_unit", count: total_tokens) %></p>
     </div>
-    <%= tag.div class: "n-chat-token-bar", aria: { hidden: true }, data: { chat_token_bar: true, empty: total_tokens.zero? } do %>
+    <%= tag.div class: "n-chat-token-bar ds-meter", aria: { hidden: true }, data: { chat_token_bar: true, empty: total_tokens.zero? } do %>
       <% if input_tokens.positive? %>
-        <%= tag.span class: "n-chat-token-segment n-chat-token-segment--input", style: "flex-grow: #{input_tokens}", data: { chat_token_part: "input" } %>
+        <%= tag.span class: "n-chat-token-segment n-chat-token-segment--input ds-meter-segment", style: "--share: #{input_tokens}", data: { chat_token_part: "input" } %>
       <% end %>
       <% if output_tokens.positive? %>
-        <%= tag.span class: "n-chat-token-segment n-chat-token-segment--output", style: "flex-grow: #{output_tokens}", data: { chat_token_part: "output" } %>
+        <%= tag.span class: "n-chat-token-segment n-chat-token-segment--output ds-meter-segment ds-meter-segment-alt", style: "--share: #{output_tokens}", data: { chat_token_part: "output" } %>
       <% end %>
     <% end %>
     <p class="n-workspace-help n-chat-token-caption"><%= t(total_tokens.zero? ? "nosia.usage.none" : "nosia.chat_workspace.token_distribution") %></p>

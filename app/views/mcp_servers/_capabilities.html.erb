@@ -8,7 +8,7 @@
   <% else %>
     <ul class="n-mcp-rows !list-none" role="list">
       <% result.items.each do |item| %>
-        <li class="n-workspace-panel">
+        <li class="n-workspace-panel ds-panel">
           <% if kind == :resources %>
             <h3 class="n-workspace-section-title"><%= item.uri %></h3>
             <p class="n-workspace-help"><%= item.description %></p>
@@ -19,9 +19,9 @@
             <h3 class="n-workspace-section-title"><%= item.respond_to?(:server_name) ? item.server_name : item.name %></h3>
             <p class="n-workspace-help"><%= item.description %></p>
             <% if kind == :tools && (schema = mcp_tool_schema(item)) %>
-              <details>
+              <details class="ds-disclosure">
                 <summary><%= t("nosia.mcp_workspace.schema") %></summary>
-                <pre><%= JSON.pretty_generate(schema) %></pre>
+                <div class="ds-code"><pre><%= JSON.pretty_generate(schema) %></pre></div>
               </details>
             <% end %>
             <% if kind == :prompts %>

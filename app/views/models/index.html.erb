@@ -1,15 +1,13 @@
-<p style="color: green"><%= notice %></p>
-
 <% content_for :title, t("nosia.models.title") %>
 
-<h1><%= t("nosia.models.title") %></h1>
+<h1 class="ds-page-title"><%= t("nosia.models.title") %></h1>
 
 <p>
-  <%= button_to t("nosia.models.refresh"), refresh_models_path, method: :post %>
+  <%= button_to t("nosia.models.refresh"), refresh_models_path, method: :post, class: "ds-btn ds-btn-primary" %>
 </p>
 
-<div id="models">
-  <table>
+<div id="models" class="ds-table-wrap">
+  <table class="ds-table">
     <thead>
       <tr>
         <th><%= t("nosia.models.provider") %></th>

@@ -30,55 +30,51 @@ class OrbiteNavigationRefinementsSystemTest < ApplicationSystemTestCase
         orbite_theme(dark)
         assert_selector "html[lang=#{locale}]"
         assert_selector "lexxy-editor[connected]" unless route_key == :accounts
-        states = width >= 1280 && route_key != :accounts ? [ true, false ] : [ false ]
-        states.each do |expanded|
-          if width >= 1280 && route_key != :accounts && page.evaluate_script("document.querySelector('#chat-history').open") != expanded
-            find("#workspace-history-rail-trigger").click
-          end
-          opener = refinement_trigger(width)
-          before = refinement_history
-          orbite_tab_to(opener)
-          page.driver.browser.action.send_keys(:enter).perform
-          assert_selector "#dropdown:popover-open"
-          assert_selector "#{opener}[aria-expanded=true]"
-          assert_selector "#dropdown a[href='#{profile_path}']:focus"
-          assert_selector "#dropdown", count: 1, visible: :all
-          assert_selector "#dropdownUser", count: 1, visible: :all
-          sample = refinement_menu_geometry(opener)
-          label = "direct-user-menu-#{locale}-#{dark ? 'dark' : 'light'}-#{width}x#{height}-#{route_key}-#{expanded}"
-          orbite_record(label, sample.merge(historyBefore: before), screenshot: true)
-          assert_equal 1, sample.fetch("menuCount")
-          assert sample.fetch("modalContainsMenu"), sample.to_json
-          menu, button = sample.values_at("menu", "opener")
-          assert_operator menu.fetch("bottom"), :<=, button.fetch("top") - 7, sample.to_json
-          assert_operator menu.fetch("left"), :>=, 8, sample.to_json
-          assert_operator menu.fetch("right"), :<=, width - 8, sample.to_json
-          assert_operator menu.fetch("top"), :>=, 8, sample.to_json
-          assert_operator menu.fetch("bottom"), :<=, height - 8, sample.to_json
-          # Opening already focused Profile. Traverse forward then back rather
-          # than cycling through the background page to reach it again.
-          orbite_tab_to("#dropdown a[href='#{settings_path}']")
-          [ profile_path, settings_path, logout_path ].each_with_index do |destination, index|
-            hit = orbite_tab_to("#dropdown a[href='#{destination}']", reverse: index.zero?)
-            assert_operator hit.fetch("height"), :>=, 44
-            assert_operator hit.fetch("width"), :>=, 44
-          end
-          orbite_tab_to("#dropdown a[href='#{settings_path}']", reverse: true)
-          page.driver.browser.action.send_keys(:escape).perform
-          assert_no_selector "#dropdown:popover-open"
-          assert_selector "#{opener}[aria-expanded=false]:focus"
-          orbite_assert_reachable(opener)
-          assert_equal before, refinement_history
-          if width < 768
-            assert_selector "#chat-history:modal", count: 1
-            assert_selector "dialog:modal", count: 1
-            page.driver.browser.action.send_keys(:escape).perform
-            assert_no_selector "#chat-history:modal"
-          else
-            assert_no_selector "dialog:modal"
-          end
-          orbite_record("#{label}-dismissed", refinement_menu_geometry(opener).merge(historyAfter: refinement_history))
+        # The History palette is closed on load and never stays open beside the page.
+        assert_no_selector "#chat-history[open]", visible: :all
+        opener = refinement_trigger(width)
+        before = refinement_history
+        orbite_tab_to(opener)
+        page.driver.browser.action.send_keys(:enter).perform
+        assert_selector "#dropdown:popover-open"
+        assert_selector "#{opener}[aria-expanded=true]"
+        assert_selector "#dropdown a[href='#{profile_path}']:focus"
+        assert_selector "#dropdown", count: 1, visible: :all
+        assert_selector "#dropdownUser", count: 1, visible: :all
+        sample = refinement_menu_geometry(opener)
+        label = "direct-user-menu-#{locale}-#{dark ? 'dark' : 'light'}-#{width}x#{height}-#{route_key}"
+        orbite_record(label, sample.merge(historyBefore: before), screenshot: true)
+        assert_equal 1, sample.fetch("menuCount")
+        assert sample.fetch("modalContainsMenu"), sample.to_json
+        menu, button = sample.values_at("menu", "opener")
+        assert_operator menu.fetch("bottom"), :<=, button.fetch("top") - 7, sample.to_json
+        assert_operator menu.fetch("left"), :>=, 8, sample.to_json
+        assert_operator menu.fetch("right"), :<=, width - 8, sample.to_json
+        assert_operator menu.fetch("top"), :>=, 8, sample.to_json
+        assert_operator menu.fetch("bottom"), :<=, height - 8, sample.to_json
+        # Opening already focused Profile. Traverse forward then back rather
+        # than cycling through the background page to reach it again.
+        orbite_tab_to("#dropdown a[href='#{settings_path}']")
+        [ profile_path, settings_path, logout_path ].each_with_index do |destination, index|
+          hit = orbite_tab_to("#dropdown a[href='#{destination}']", reverse: index.zero?)
+          assert_operator hit.fetch("height"), :>=, 44
+          assert_operator hit.fetch("width"), :>=, 44
         end
+        orbite_tab_to("#dropdown a[href='#{settings_path}']", reverse: true)
+        page.driver.browser.action.send_keys(:escape).perform
+        assert_no_selector "#dropdown:popover-open"
+        assert_selector "#{opener}[aria-expanded=false]:focus"
+        orbite_assert_reachable(opener)
+        assert_equal before, refinement_history
+        if width < 768
+          assert_selector "#chat-history:modal", count: 1
+          assert_selector "dialog:modal", count: 1
+          page.driver.browser.action.send_keys(:escape).perform
+          assert_no_selector "#chat-history:modal"
+        else
+          assert_no_selector "dialog:modal"
+        end
+        orbite_record("#{label}-dismissed", refinement_menu_geometry(opener).merge(historyAfter: refinement_history))
       end
       assert_no_enqueued_jobs only: ChatResponseJob
     end
@@ -238,7 +234,7 @@ class OrbiteNavigationRefinementsSystemTest < ApplicationSystemTestCase
     end
 
     def refinement_history
-      page.evaluate_script("({open: document.querySelector('#chat-history').open, expanded: document.querySelector('#orbite-shell').dataset.orbiteHistoryExpanded})")
+      page.evaluate_script("({open: document.querySelector('#chat-history').open, modal: document.querySelector('#chat-history').matches(':modal')})")
     end
 
     def refinement_menu_geometry(opener)

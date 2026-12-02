@@ -1,0 +1,434 @@
+fr:
+  statuses:
+    source: { pending: Indexation, indexed: Indexée, failed: Échec }
+    note_index: { empty: Sans texte, pending: Indexation, ready: Consultable, failed: Indexation échouée }
+    mcp_server: { disabled: Désactivé, disconnected: Déconnecté, connecting: Connexion, ready: Connecté, error: Erreur }
+    skill_run: { pending: En cours, completed: Terminé, failed: Échec, timed_out: Délai dépassé }
+    note_import: { uploading: Envoi, sealed: Reçu, queued: En attente, running: Import en cours, succeeded: Importé, failed: Échec, expired: Expiré }
+  forms:
+    optional: (facultatif)
+  relative_time:
+    now: à l'instant
+    minutes: { one: il y a 1 min, other: "il y a %{count} min" }
+    hours: { one: il y a 1 h, other: "il y a %{count} h" }
+    days: { one: hier, other: "il y a %{count} jours" }
+  nosia:
+    design:
+      title: Design system
+      eyebrow: Sauge Atelier · guide de style local
+      intro: Les briques de Nosia, alignées sur nosia.ai. Réutilisez-les telles quelles ; s'il manque quelque chose, ajoutez-le ici et dans docs/design-system.md.
+      toc: Sur cette page
+      sections:
+        colours: Couleurs
+        typography: Typographie
+        shape: Formes et profondeur
+        motion: Mouvement
+        components: Composants
+        signature: Moments signature
+      colours:
+        help: Les palettes neutral et green de Tailwind parlent la charte sauge. Le mode sombre suit nosia.ai.
+        light: Clair
+        dark: Sombre
+        groups:
+          neutrals: Neutres sauge
+          action: Vert d'action
+          signal: Signal
+        uses:
+          frame: Cadre de l'appli, survol
+          paper: Papier, champs en creux
+          soft: Surfaces douces
+          muted: Texte secondaire (4,9:1)
+          surface_dark: Cartes en mode sombre
+          paper_dark: Page en mode sombre
+          tint: Teinte de sélection
+          soft_action: Action pâle, liens en sombre
+          action_dark: Action principale en sombre
+          action: Action principale, liens, focus
+          action_hover: Survol de l'action
+          signal: Nosia réfléchit — jamais en fond
+      typography:
+        display: Raleway — titres
+        ui: Inter — interface et texte
+        mono: JetBrains Mono — dates, raccourcis, tags
+        display_sample: Votre IA. Vos documents. Vous gardez la main.
+        heading_sample: Trouvez une réponse dans vos sources
+        body_sample: Nosia cherche dans vos notes et vos documents, les cite et n'envoie jamais vos fichiers plus loin que les fournisseurs que vous avez choisis.
+        small_sample: Enregistré il y a 2 minutes · Première équipe
+        mono_sample: "26 nov. · ⌘K · #recherche"
+      shape:
+        radii: Rayons
+        depth: Profondeur
+        radius_sm: Contrôles
+        radius_md: Cartes
+        radius_lg: Page, dialogues
+        elevation_1: Surface au repos
+        elevation_2: Soulèvement au survol
+        shadow_3: Dialogues, menus
+      motion:
+        help: Appuyez, puis observez chaque courbe. Tout se pose en moins d'une demi-seconde et respecte la réduction des animations.
+        replay: Rejouer
+        progress: "Navigation : la page change en fondu, le cadre reste en place. La barre de progression apparaît si une page tarde plus de 250 ms."
+        names:
+          press: Appui — instantané
+          snappy: Relâchement — ressort vif
+          smooth: Dialogue — ressort doux
+          pop: Succès — ressort rebond
+          enter: Entrée — ease out
+          reveal: Révélation — ease out expo
+          page: Page — sortie rapide, entrée ease out expo
+      components:
+        buttons: Boutons
+        primary: Nouvelle note
+        secondary: Importer
+        disabled: Enregistrement…
+        fields: Champs
+        field_label: E-mail professionnel
+        field_placeholder: nom@entreprise.fr
+        field_hint: Appuyez sur Entrée pour vérifier l'adresse.
+        field_error: Saisissez une adresse e-mail valide.
+        field_ok: Parfait.
+        cards: Cartes
+        card_title: Sources
+        card_text: 12 documents indexés
+        card_title_2: Notes
+        card_text_2: 14 notes dans 3 dossiers
+        panel: Panneau
+        panel_title: Consommation de tokens
+        panel_text: 30 derniers jours, tous vos comptes.
+        overlays: Dialogue et notification
+        open_dialog: Ouvrir un dialogue
+        show_toast: Enregistrer
+        dialog_title: Mettre cette note à la corbeille ?
+        dialog_text: Elle reste récupérable 30 jours dans la corbeille de l'équipe.
+        dialog_cancel: Annuler
+        dialog_confirm: Mettre à la corbeille
+        toast_saved: Note enregistrée
+      signature:
+        thinking: Nosia réfléchit
+        thinking_help: Pendant qu'une réponse se prépare, une orbite vert Signal tourne lentement autour du champ. Avec la réduction des animations, un bord vert fixe la remplace.
+        composer_placeholder: Posez une question sur vos sources…
+        ask: Demander
+        thinking_status: Nosia parcourt 3 notes et 12 sources…
+        answer_ready: Réponse prête · 3 notes citées
+      groups:
+        foundations: Fondations
+        components: Composants
+        pages: Pages
+      more_sections:
+        charts: "Graphiques"
+        files: "Dépôt de fichiers"
+        secrets: "Secrets et code"
+        trees: "Arborescences et sélecteurs"
+        auth: "Connexion"
+        layout: "Structure"
+        frame: "Cadre de l’application"
+        chat: Conversation
+        icons: Icônes
+        buttons: Boutons
+        forms: Formulaires
+        navigation: Navigation
+        badges: Badges de statut
+        data: Données
+        feedback: Retours
+        popups: Fenêtres
+        editorial: Éditorial
+        density: Densité
+        errors: Pages d'erreur
+        emails: E-mails
+      icons:
+        help: Un seul jeu, trait de 1,5 px, couleur du texte. Appelez icon("nom") ; ajoutez un label uniquement pour les boutons sans texte.
+      buttons:
+        variant: Variante
+        rest: Repos
+        busy: En cours
+        disabled: Désactivé
+        primary: Principal
+        secondary: Secondaire
+        ghost: Discret
+        danger: Danger
+        action: Enregistrer
+        sizes: Tailles
+        small: Petit
+        medium: Moyen
+        large: Grand
+        block: Pleine largeur
+        with_icon: Chercher dans les sources
+        icon_only: Supprimer
+        links: Liens
+        inline_link: un lien dans le texte
+        inline_sentence: Lisez le guide sur
+        more: Voir toutes les sources
+      forms:
+        states: États des champs
+        selects: Listes de choix
+        selects_help: "Chaque liste est un .ds-select avec le contrôleur ds-select (le form builder ajoute les deux). La liste ouverte est toujours celle de Nosia : stylée en CSS quand le navigateur le permet, dessinée par le contrôleur ailleurs."
+        select_label: Modèle par défaut
+        select_invalid: Avec une erreur
+        select_quiet: Compacte et discrète (.ds-select-sm.ds-select-quiet)
+        select_options:
+          first: Mistral Small
+          second: Llama 3.1 8B
+          third: Qwen 2.5 14B
+        builder: Form builder (vraie erreur de validation)
+        builder_help: Construit avec f.field — l'erreur vient du modèle.
+        name_label: Nom complet
+        email_label: E-mail professionnel
+        email_hint: Il sert uniquement à vous connecter.
+        scope_label: Compte
+        scope_first: Première équipe
+        scope_second: Équipe recherche
+        notes_label: Notes
+        notify_label: M'écrire quand l'indexation est finie
+        submit: Envoyer
+        disabled_label: Espace de travail
+        disabled_value: Première équipe
+        choices: Choix
+        choice_account: Ce compte uniquement
+        choice_all: Tous mes comptes
+        choice_cite: Citer les sources dans les réponses
+        choice_switch: Suggestions en direct
+        search: Recherche
+        search_placeholder: Rechercher dans les notes…
+        search_label: Rechercher dans les notes
+        shortcut: "⌘K"
+      navigation:
+        breadcrumb: Fil d'Ariane
+        trail_home: Accueil
+        trail_notes: Notes
+        trail_current: Notes de terrain
+        tabs: Onglets
+        tab_documents: Documents
+        tab_websites: Sites web
+        tab_qas: Questions-réponses
+        segmented: Contrôle segmenté
+        segment_day: Jour
+        segment_week: Semaine
+        segment_month: Mois
+        pagination: Pagination
+        previous: Précédent
+        next: Suivant
+      badges:
+        help: Chaque statut du vocabulaire fermé (StatusHelper::STATUSES), avec sa clé au survol. Les vues appellent status_badge(objet, statut).
+        objects:
+          source: Sources
+          note_index: Indexation des notes
+          mcp_server: Serveurs MCP
+          skill_run: Exécutions de skills
+          note_import: Imports de notes
+      data:
+        stats: Tuiles de chiffres
+        stat_tokens: Tokens ce mois-ci
+        stat_tokens_value: "48 210"
+        stat_tokens_trend: +12 % par rapport au mois dernier
+        stat_sources: Sources indexées
+        stat_sources_value: "128"
+        stat_notes: Notes
+        stat_notes_value: "342"
+        table: Tableau
+        col_name: Nom
+        col_status: Statut
+        col_size: Pages
+        col_added: Ajout
+        row_contract: Contrat-cadre 2026.pdf
+        row_handbook: Manuel d'équipe.pdf
+        row_minutes: Compte rendu du CA.pdf
+        kv: Liste de description
+        kv_model: Modèle
+        kv_model_value: Mistral Small 3
+        kv_embeddings: Embeddings
+        kv_embeddings_value: nomic-embed-text
+        kv_account: Compte
+        kv_account_value: Première équipe
+        timeline: Chronologie
+        event_indexed: Contrat-cadre 2026.pdf a été indexé
+        event_note: Camille a modifié Notes de terrain
+        event_import: 14 notes importées depuis Markdown
+      feedback:
+        alerts: Alertes
+        info_title: Indexation en cours
+        info_text: Les réponses citeront cette source d'ici quelques minutes.
+        success_title: Source indexée
+        success_text: 42 pages sont maintenant consultables.
+        warning_title: Fournisseur non configuré
+        warning_text: Ajoutez un modèle d'embeddings dans les réglages pour indexer les notes.
+        danger_title: Échec de l'indexation
+        danger_text: Le fichier est protégé par un mot de passe. Envoyez une copie déverrouillée.
+        loading: Chargement
+        progress_label: Import des notes
+        skeleton: Squelette
+        empty: État vide
+        empty_title: Aucune source pour l'instant
+        empty_text: Ajoutez un document, un site ou une question-réponse et Nosia le citera dans ses réponses.
+        empty_action: Ajouter une source
+        tooltip: Infobulle
+        tooltip_trigger: Survolez-moi
+        tooltip_text: Indexé il y a 2 minutes
+      popups:
+        help: Choisissez la fenêtre la plus légère qui fait le travail.
+        col_type: Type
+        col_when: Quand l'utiliser
+        col_try: Essayer
+        menu: Menu
+        menu_when: Quelques actions sur un objet.
+        menu_open: Actions de la note
+        menu_pin: Épingler
+        menu_move: Déplacer vers…
+        menu_delete: Mettre à la corbeille
+        dialog: Dialogue
+        dialog_when: Une décision qui bloque la tâche (confirmation, formulaire court).
+        sheet: Panneau latéral
+        sheet_when: Détails ou filtres à côté du contenu, sans le quitter.
+        sheet_open: Ouvrir le panneau
+        sheet_title: Détails de la source
+        sheet_close: Fermer
+        toast: Notification
+        toast_when: Confirmer quelque chose qui a déjà eu lieu.
+      chat:
+        help: "Tout ce qui compose une conversation : messages, réponse de l’IA et ses sources, étapes pendant que Nosia travaille, zone de saisie et ses menus, consommation et historique. Les écrans de chat sont construits uniquement avec ces composants."
+        conversation: "Question et réponse"
+        question: "Qu’est-ce qui change dans le contrat 2026 ?"
+        assistant: "Nosia"
+        tool_name: "search_sources"
+        tool_arguments: "(query: \"contrat 2026\", limit: 5)"
+        answer_intro: "Le renouvellement garde le même périmètre et modifie deux clauses :"
+        answer_code_intro: "La clé d’API de l’archive garde son nom :"
+        inline_code: "ARCHIVE_TOKEN"
+        code_block: "curl https://example.com/api/contracts/2026 \\\n  -H \"Authorization: Bearer $ARCHIVE_TOKEN\""
+        table_clause: "Clause"
+        table_before: "2025"
+        table_after: "2026"
+        table_notice: "Préavis"
+        table_notice_before: "30 jours"
+        table_notice_after: "60 jours"
+        table_price: "Révision de prix"
+        table_price_before: "Libre"
+        table_price_after: "Plafonnée à 3 %"
+        sources: "2 sources"
+        source_document: "Document · page 4"
+        source_note_title: "Notes de l’appel de négociation"
+        source_note: "Note"
+        reasoning: "Raisonnement"
+        reasoning_text: "Comparaison des versions 2025 et 2026 clause par clause, puis seules les clauses dont la formulation change sont gardées."
+        details: "Détails de la réponse"
+        input: "Entrée"
+        output: "Sortie"
+        impact: "Estimations : 0,000412 kWh · 0,02 gCO₂e"
+        states: "Pendant que Nosia travaille, et en cas d’échec"
+        error: "Le modèle n’a pas répondu à temps. Votre question est conservée."
+        composer: "Zone de saisie"
+        composer_error: "Écrivez une question ou joignez un PDF."
+        composer_account: "Compte : Studio Martin"
+        composer_menus: "Menus de la zone de saisie : outils et skills"
+        tool_drive: "Drive partagé"
+        tool_calendar: "Agenda"
+        tool_crm: "CRM"
+        tool_offline: "Ancienne archive (hors ligne)"
+        skill_summary: "/resume"
+        skill_summary_detail: "Résumer le document joint en cinq points"
+        skill_compare: "/compare"
+        skill_compare_detail: "Comparer deux versions d’un contrat"
+        skill_translate: "/traduire"
+        skill_translate_detail: "Traduire la réponse en anglais"
+        usage: "Consommation"
+        history: "Historique"
+        history_open: "Ouvrir l’historique des conversations"
+        history_contract: "Changements du contrat 2026"
+        history_onboarding: "Checklist d’arrivée"
+        history_pricing: "Questions tarifaires"
+        history_account: "Studio Martin"
+      layout:
+        help: "La structure de chaque écran : en-tête de page, panneaux, grilles de cartes, cartes de navigation et lignes de liste. Les écrans gardent leur propre disposition en colonnes ; l’apparence vient d’ici."
+        page_header: "En-tête de page"
+        page_title: "Sources"
+        page_scope: "Studio Martin"
+        page_description: "Les documents, sites et notes à partir desquels Nosia répond."
+        crumb_accounts: "Comptes"
+        add_source: "Ajouter une source"
+        panels: "Panneaux"
+        panel_title: "Compte"
+        panel_description: "Qui peut utiliser ces sources, et avec quel modèle."
+        panel_model: "Modèle"
+        panel_model_value: "Mistral Small"
+        panel_members: "Membres"
+        panel_sunken: "Panneau en creux"
+        panel_sunken_description: "Pour du contexte dans une autre surface : consommation, aide, résumés."
+        navcards: "Cartes de navigation"
+        navcard_mcp: "Serveurs MCP"
+        navcard_mcp_description: "Connecter les outils que Nosia peut appeler."
+        navcard_tokens: "Jetons d’API"
+        navcard_tokens_description: "Utiliser Nosia depuis d’autres applications."
+        navcard_usage: "Consommation"
+        navcard_usage_description: "Tokens, énergie et CO₂ par compte."
+        rows: "Lignes de liste"
+        row_contract: "Contrat de service 2026.pdf"
+        row_site: "docs.example.com"
+        row_scan: "Facture scannée.pdf"
+        row_chunks:
+          one: "%{count} passage"
+          other: "%{count} passages"
+      frame:
+        help: "Le cadre de l’application : un fond sauge, un rail de liens icônes (le lien courant est teinté), le canevas papier, et le panneau de navigation qui s’ouvre par-dessus sur petit écran."
+        rail: "Navigation principale"
+        chat: "Chat"
+        notes: "Notes"
+        sources: "Sources"
+        account: "Menu du compte"
+        canvas: "Canevas"
+        canvas_help: "Chaque page repose sur cette surface papier."
+        panel: "Historique"
+      charts:
+        help: "Les courbes de consommation se dessinent une fois ; les barres de répartition grandissent depuis la gauche. Chaque graphique a ses chiffres dans un tableau ou une liste à côté."
+        trend: "Tokens par jour"
+        trend_window: "30 derniers jours"
+        breakdown: "Tokens par modèle"
+      files:
+        help: "Une zone de dépôt en pointillés qui devient pleine quand un fichier la survole, et la liste des envois avec leur progression."
+        drop: "Déposez des PDF ici ou parcourez"
+        drop_now: "Relâchez pour ajouter les fichiers"
+        percent: "%{value} %"
+        done: "Indexé"
+      secrets:
+        help: "Un secret s’affiche une seule fois, en lecture seule, avec un bouton copier qui confirme par une coche qui se dessine. Le code et le JSON sont dans un bloc sombre avec le même bouton."
+        sample: "nosia_sk_live_7f3a…c91e"
+        code_label: "capabilities.json"
+        code: "{\n  \"tools\": [\"search_sources\", \"read_note\"],\n  \"resources\": 12\n}"
+      trees:
+        help: "Arborescences de dossiers (Notes) avec dépliage et compteurs, et la grille pour choisir l’icône d’une note."
+        folders: "Dossiers"
+        clients: "Clients"
+        archive: "Archives"
+        collapse: "Replier"
+        expand: "Déplier"
+        icons: "Icônes de note"
+        icon: "Icône %{number}"
+      auth:
+        help: "Connexion et premier lancement : une seule carte calme sur le fond sauge, la marque, une action principale."
+        brand: "Nosia"
+        title: "Se connecter à Nosia"
+        lede: "Vos sources, vos notes, votre assistant privé."
+        email: "Adresse e-mail"
+        password: "Mot de passe"
+        submit: "Se connecter"
+        footnote: "Mot de passe oublié ? Demandez à votre administrateur."
+      editorial:
+        help: Les réponses du chat, les aperçus de notes et les pages d'aide utilisent .ds-prose ; les citations renvoient à leurs sources.
+        heading: Ce qui change dans le contrat 2026
+        intro: "Le renouvellement garde le même périmètre mais modifie trois clauses :"
+        item_1: Le préavis passe de 30 à 60 jours.
+        item_2: Les révisions de prix sont plafonnées à 3 % par an.
+        item_3: Les données restent hébergées dans l'UE.
+        subheading: Prochaines étapes
+        quote: Les deux parties doivent signer avant le 15 décembre.
+        closing: Demandez à Nosia de rédiger l'e-mail de relance quand vous êtes prêt.
+      density:
+        help: Les mêmes composants, plus serrés, pour l'administration et les écrans chargés en données. Ajoutez la classe density-compact sur un conteneur.
+        default: Standard
+        compact: Compact
+      errors:
+        help: Pages statiques servies même quand l'appli est arrêtée. Autonomes, avec les jetons du design system en ligne.
+        page_404: Page introuvable
+        page_422: Modification refusée
+        page_500: Un problème est survenu
+        page_406: Navigateur non pris en charge
+      emails:
+        help: Nosia n'envoie aucun e-mail aujourd'hui, il n'y a donc pas encore de mise en page d'e-mail. Le jour où c'en est, ajoutez une mise en page en tableaux avec les jetons en ligne, une version texte et un aperçu ici.

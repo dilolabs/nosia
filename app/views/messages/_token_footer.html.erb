@@ -6,9 +6,9 @@
   total_out = message.tokens.output || 0
   energy = GreenIt.energy_kwh(tokens: total_in + total_out, model_id: message.model, kind: :completion)
 %>
-<details id="<%= dom_id(message, :response_details) %>" data-chat-detail data-response-details class="n-chat-details">
+<details id="<%= dom_id(message, :response_details) %>" data-chat-detail data-response-details class="n-chat-details ds-disclosure">
   <summary id="<%= dom_id(message, :response_summary) %>"><%= t("nosia.chat_workspace.response_details") %></summary>
-  <dl class="n-chat-values">
+  <dl class="n-chat-values ds-values">
     <div><dt><%= t("nosia.usage.input") %></dt> <dd><%= number_with_delimiter(total_in) %></dd></div>
     <div><dt><%= t("nosia.usage.output") %></dt> <dd><%= number_with_delimiter(total_out) %></dd></div>
   </dl>

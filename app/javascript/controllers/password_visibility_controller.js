@@ -1,3 +1,4 @@
+// Attach to a password field and visibility button with translated show and hide values.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

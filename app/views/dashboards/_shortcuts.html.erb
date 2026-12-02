@@ -1,13 +1,13 @@
-<%# locals: (shortcuts:) %>
-<section aria-labelledby="dashboard-shortcuts-title">
-  <h2 id="dashboard-shortcuts-title" class="text-base font-semibold"><%= t("nosia.dashboard.shortcuts_title") %></h2>
-  <nav class="n-dashboard-shortcuts" aria-labelledby="dashboard-shortcuts-title">
-    <% shortcuts.each do |shortcut| %>
-      <%= link_to shortcut.fetch(:path), class: "n-dashboard-shortcut", data: { dashboard_destination: shortcut.fetch(:key) } do %>
-        <%= inline_svg "svg/#{shortcut.fetch(:icon)}.svg", aria_hidden: true %>
-        <strong><%= t("nosia.dashboard.destinations.#{shortcut.fetch(:key)}") %></strong>
-        <span class="n-dashboard-help"><%= shortcut.fetch(:scope) %></span>
-      <% end %>
+<%# locals: (account:) %>
+<section class="ds-panel n-dashboard-pulse n-dashboard-reveal" aria-labelledby="dashboard-shortcuts-title">
+  <h2 id="dashboard-shortcuts-title" class="ds-stat-label"><%= t("nosia.dashboard.shortcuts") %></h2>
+  <%= render "workspace_searches/form", account: account, query: nil %>
+  <div class="n-dashboard-shortcuts">
+    <%= link_to new_account_note_path(account), class: "ds-btn ds-btn-secondary" do %>
+      <%= icon("edit") %><%= t("nosia.notes.new_note") %>
     <% end %>
-  </nav>
+    <%= link_to new_account_sources_document_path(account), class: "ds-btn ds-btn-secondary" do %>
+      <%= icon("plus") %><%= t("nosia.dashboard.add_source") %>
+    <% end %>
+  </div>
 </section>

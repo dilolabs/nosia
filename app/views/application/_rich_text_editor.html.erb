@@ -1,0 +1,5 @@
+<%# locals: (form:, field:, options: {}, content: nil) %>
+<%= form.lexxy_rich_text_area field,
+      **options.merge(attachments: "false", class: class_names("ds-rich-editor", options[:class])) do %>
+  <%= content %>
+<% end %>

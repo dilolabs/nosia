@@ -1,3 +1,4 @@
+// Attach to the Note indexing frame with message, outcome, and actions targets for polling and retries.
 import { Controller } from "@hotwired/stimulus"
 
 const POLL_MS = 5000
@@ -126,10 +127,10 @@ export default class extends Controller {
         cache: "no-store", redirect: "error", signal: poll.signal,
         headers: { Accept: "text/html", "Turbo-Frame": this.element.id }
       })
-      if (!response.ok) throw new Error("Status request failed")
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
       const frame = this.#frameFrom(await response.text())
-      if (!frame) throw new Error("Status frame missing")
+      if (!frame) throw new Error("turbo-frame")
       if (this.poll !== poll || !this.#visible) return
 
       this.#apply(frame)

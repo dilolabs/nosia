@@ -8,13 +8,11 @@
 
   <div class="n-source-field">
     <%= form.label :answer, t("nosia.sources.answer_label"), class: "n-label" %>
-    <%# attachments: "false" hides both toolbar upload buttons (image + file)
-        and disables uploads -- source editors are text-only. %>
-    <%= form.lexxy_rich_text_area :answer,
-          **source_field_options(form, :answer,
+    <%= render "application/rich_text_editor", form: form, field: :answer,
+          options: source_field_options(form, :answer,
             value: Commonmarker.to_html(qna.answer.to_s.encode("UTF-8")),
-            class: "n-textarea n-source-editor",
-            attachments: "false") %>
+            placeholder: t("nosia.sources_workspace.write_answer"),
+            class: "n-source-editor") %>
     <%= render "sources/field_error", form: form, attribute: :answer %>
   </div>
 

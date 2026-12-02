@@ -39,7 +39,7 @@ class LocalizedPagesTest < ActionDispatch::IntegrationTest
     assert_select 'details a[href="https://comparia.beta.gouv.fr/ranking"][target="_blank"][rel="noopener"]', text: "Jeu de données Comparia sur l’énergie des modèles"
     assert_select "main script", count: 0
     assert_select "li span", text: "<script>Original model</script>"
-    css_select("[style]").each { |element| assert_match(/\Awidth: \d+%\z/, element["style"]) }
+    css_select("[style]").each { |element| assert_match(/\A--value: \d+%\z/, element["style"]) }
     css_select("polygon, polyline").each { |element| assert_match(/\A\d+(?:\.\d+)?,\d+(?:\.\d+)?(?: \d+(?:\.\d+)?,\d+(?:\.\d+)?)*\z/, element["points"]) }
     assert_equal original, @first.token_usages.order(:id).pluck(:kind, :model_id, :input_tokens, :output_tokens)
   end
@@ -703,11 +703,11 @@ class LocalizedPagesTest < ActionDispatch::IntegrationTest
       text = texts(:picker_second_text)
       { "indexed" => "Indexé", "failed" => "En échec", "pending" => "Traitement…" }.each do |status, label|
         text.index_status = status
-        assert_equal label, ApplicationController.helpers.source_status_display(text).last
+        assert_equal label, Nokogiri::HTML.fragment(ApplicationController.helpers.source_status_badge(SourceRow.new(text, chunks_count: 0))).text
       end
       website = websites(:picker_second_website)
       website.index_status = "pending"
-      assert_equal "Exploration…", ApplicationController.helpers.source_status_display(website).last
+      assert_equal "Exploration…", Nokogiri::HTML.fragment(ApplicationController.helpers.source_status_badge(SourceRow.new(website, chunks_count: 0))).text
     end
   end
 
@@ -769,7 +769,7 @@ class LocalizedPagesTest < ActionDispatch::IntegrationTest
   test "French new chat keeps the selected account and translates the composer" do
     sign_in_picker_user
 
-    [ new_chat_url(account_id: @second.id), user_root_url(account_id: @second.id) ].each do |url|
+    [ new_chat_url(account_id: @second.id) ].each do |url|
       get url, headers: { "Accept-Language" => "fr" }
 
       assert_response :success

@@ -1,0 +1,8 @@
+<%# locals: (id:, specimen: false) %>
+<div class="ds-palette-search">
+  <%= icon("search") %>
+  <label class="sr-only" for="<%= id %>"><%= t("nosia.chat_workspace.history_search") %></label>
+  <input id="<%= id %>" type="search" class="ds-palette-input" autocomplete="off" <%= specimen ? "autofocus" : "data-chat-dialog-initial-focus" %>
+         placeholder="<%= t("nosia.chat_workspace.history_search_placeholder") %>"
+         data-history-palette-target="query" data-action="input->history-palette#filter keydown->history-palette#navigate">
+</div>

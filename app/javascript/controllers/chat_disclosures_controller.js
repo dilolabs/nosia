@@ -1,3 +1,4 @@
+// Attach to the chat workspace to retain open details when Turbo replaces message content.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

@@ -1,4 +1,6 @@
-<% if message.response_content.present? %>
+<% if message.error? %>
+  <p class="ds-message-error"><%= icon("circle-alert") %><span><%= t("nosia.chat.generation_errors.#{message.generation_error}", default: t("nosia.chat.generation_errors.failed")) %></span></p>
+<% elsif message.response_content.present? %>
   <%== sanitized_markdown(message.response_content) %>
 <% else %>
   <%= render "messages/thinking_animation", phase: "generating" %>

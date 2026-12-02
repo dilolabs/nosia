@@ -1,11 +1,10 @@
-<%# locals: (path:, title:, description:, icon:) %>
+<%# locals: (path:, title:, description:, icon:, stat: nil) %>
 <li class="min-w-0">
-  <%= link_to path, class: "n-settings-card", data: { settings_card: true } do %>
-    <span class="n-settings-card-icon"><%= inline_svg icon, aria_hidden: true, class: "h-6 w-6" %></span>
-    <div class="n-settings-card-heading">
-      <h2 class="n-workspace-section-title"><%= title %></h2>
-      <%= inline_svg "svg/chevron-right.svg", aria_hidden: true, class: "n-settings-card-chevron h-5 w-5 shrink-0" %>
-    </div>
-    <p class="n-workspace-help"><%= description %></p>
+  <%= link_to path, class: "n-settings-card ds-navcard", data: { settings_card: true } do %>
+    <span class="n-settings-card-icon ds-navcard-icon"><%= icon(icon) %></span>
+    <h3 class="ds-navcard-title"><%= title %></h3>
+    <%= icon("chevron-right", class: "n-settings-card-chevron ds-navcard-chevron") %>
+    <p class="ds-navcard-description"><%= description %></p>
+    <% if stat %><span class="n-settings-card-stat" data-settings-stat><%= stat %></span><% end %>
   <% end %>
 </li>

@@ -1,7 +1,16 @@
 <div id="<%= dom_id document %>" data-source-document-preview>
   <% if document.file.attached? %>
     <% file_path = account_sources_document_file_path(document.account_id, document) %>
-    <%= link_to document.file.filename.to_s, file_path, target: "_blank", rel: "noopener", class: "n-workspace-link", data: { source_file_link: true } %>
+    <div class="n-source-attachment">
+      <span class="ds-row-icon"><%= icon("file-lines") %></span>
+      <div class="n-source-attachment-name">
+        <%= link_to document.file.filename.to_s, file_path, target: "_blank", rel: "noopener", class: "ds-link", data: { source_file_link: true } %>
+        <span class="ds-row-detail"><%= number_to_human_size(document.file.byte_size) %></span>
+      </div>
+      <%= link_to file_path, download: document.file.filename.to_s, class: "ds-btn ds-btn-secondary ds-btn-sm" do %>
+        <%= icon("download") %><%= t("nosia.sources_workspace.download_file") %>
+      <% end %>
+    </div>
     <% case document.file.blob.content_type %>
     <% when "application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document" %>
       <iframe class="n-source-file-frame" src="<%= file_path %>" title="<%= document.display_title %>"></iframe>
@@ -9,6 +18,6 @@
       <img class="n-source-file-image" src="<%= file_path %>" alt="<%= document.display_title %>">
     <% end %>
   <% else %>
-    <p class="n-workspace-help"><%= t("nosia.sources_workspace.no_file") %></p>
+    <p class="ds-page-description"><%= t("nosia.sources_workspace.no_file") %></p>
   <% end %>
 </div>

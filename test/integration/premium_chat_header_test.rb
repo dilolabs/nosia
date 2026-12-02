@@ -16,12 +16,12 @@ class PremiumChatHeaderTest < ActionDispatch::IntegrationTest
       assert_select ".n-chat-toolbar h1.n-chat-title", count: 1
       assert_select ".n-chat-toolbar [data-chat-account-label]", count: 0
       assert_select ".n-chat-header [data-chat-account-label]", text: @second.name, count: 1
-      assert_select "section#chat-usage-details[aria-labelledby=chat-usage-summary]", count: 1
-      assert_select "#chat-usage-details > h2#chat-usage-summary:not([tabindex])", count: 1
+      assert_select "details#chat-usage-details[data-chat-detail]:not([open])", count: 1
+      assert_select "#chat-usage-details > summary#chat-usage-summary:not([tabindex])", count: 1
       assert_select ".n-chat-header a[href='#{new_chat_path}'], .n-chat-header .n-workspace-actions", count: 0
       assert_select "#chat-history > .n-orbite-navigation-actions > a.n-workspace-button[href='#{new_chat_path}']",
         text: I18n.t("nosia.chat_workspace.new_chat", locale: locale), count: 1
-      assert_select "#chat-history > .n-orbite-navigation-actions > #workspace-navigation-close[type=button][data-chat-dialog-initial-focus][data-action='workspace-navigation#close']", count: 1 do |buttons|
+      assert_select "#chat-history > .n-orbite-navigation-actions > #workspace-navigation-close[type=button][data-action='workspace-navigation#close']", count: 1 do |buttons|
         assert_equal I18n.t("nosia.chat_workspace.close", locale: locale), buttons.first["aria-label"]
       end
       assert_select "#chat-history .n-orbite-panel-content .n-orbite-navigation-actions", count: 0
@@ -49,7 +49,7 @@ class PremiumChatHeaderTest < ActionDispatch::IntegrationTest
         assert_response :success
         assert_select "#chat-history > .n-orbite-navigation-actions", count: 1 do
           assert_select "a", count: 0
-          assert_select "#workspace-navigation-close[data-chat-dialog-initial-focus][data-action='workspace-navigation#close']", count: 1
+          assert_select "#workspace-navigation-close[data-action='workspace-navigation#close']", count: 1
         end
       end
       assert_no_enqueued_jobs only: ChatResponseJob
@@ -117,7 +117,7 @@ class PremiumChatHeaderTest < ActionDispatch::IntegrationTest
         selector = "#{root} [data-chat-token-part='#{part}']"
         assert_select fragment, selector, count: count.positive? ? 1 : 0
         if count.positive?
-          assert_equal "flex-grow: #{count}", fragment.at_css(selector)["style"]
+          assert_equal "--share: #{count}", fragment.at_css(selector)["style"]
         end
       end
       assert_select fragment, "#{root} table, #{root} details, #{root} summary, #{root} [hidden], #{root} [role=progressbar], #{root} canvas", count: 0

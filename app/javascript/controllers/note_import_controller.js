@@ -1,3 +1,4 @@
+// Attach to the folder import form to preview and upload selected files.
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { fillMessage, previewFolder } from "controllers/note_import_preview"

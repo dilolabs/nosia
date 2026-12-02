@@ -1,9 +1,10 @@
+<% full_question = @qna.question.present? && @qna.question.to_s != source_workspace_title(@qna) %>
 <% content = capture do %>
-  <% if @qna.question.present? && @qna.question.to_s != source_workspace_title(@qna) %>
-    <h2 class="mb-2 font-semibold"><%= t("nosia.sources.question_label") %></h2>
+  <% if full_question %>
+    <h2 class="ds-panel-title n-source-detail-heading"><%= t("nosia.sources.question_label") %></h2>
     <div class="n-source-plain-content" data-source-full-question><%= @qna.question %></div>
-    <h2 class="mb-2 mt-5 font-semibold"><%= t("nosia.sources.answer_label") %></h2>
+    <h2 class="ds-panel-title n-source-detail-heading"><%= t("nosia.sources.answer_label") %></h2>
   <% end %>
   <div class="n-source-plain-content" data-source-answer><%= @qna.answer %></div>
 <% end %>
-<%= render "sources/detail", record: @qna, content: content %>
+<%= render "sources/detail", record: @qna, content: content, content_title: (t("nosia.sources.answer_label") unless full_question) %>

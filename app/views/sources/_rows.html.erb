@@ -2,7 +2,6 @@
 <% if rows.empty? %>
   <%= render "sources/empty", type: type, status: status, query: query %>
 <% else %>
-  <%= render "sources/drop_hint" %>
   <% rows.each do |row| %>
     <%= render "sources/source", row: row, account_name: source_account.name %>
   <% end %>

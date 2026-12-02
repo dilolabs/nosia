@@ -22,8 +22,8 @@ class ChatWorkspaceTest < ActionDispatch::IntegrationTest
     assert_workspace_shell
     assert_select "#chat-workspace-#{@chat.id}.n-chat-workspace--saved", count: 1
     assert_select ".n-chat-header h1", text: "What are the key findings in this report?"
-    assert_select "section#chat-usage-details > h2#chat-usage-summary", text: "Usage details", count: 1
-    assert_select "#chat-usage-details summary, .n-header-details", count: 0
+    assert_select "details#chat-usage-details > summary#chat-usage-summary", text: "Usage details", count: 1
+    assert_select "#chat-usage-details[open], .n-header-details", count: 0
   end
 
   test "history includes only personal root chats in accessible accounts" do
@@ -118,7 +118,9 @@ class ChatWorkspaceTest < ActionDispatch::IntegrationTest
       assert_select "main.n-chat-main", count: 1
       assert_select ".n-chat-header #workspace-history-trigger, .n-chat-header [aria-controls=chat-history], .n-chat-header a[href='#{user_root_path}']", count: 0
       assert_select "#workspace-history-rail-trigger[aria-controls=chat-history], [data-orbite-composer-navigation][aria-controls=chat-history]", count: 2
-      assert_select "#workspace-mobile-trigger", count: 0
+      # Phones open the history from the top bar; conversations have no tab bar.
+      assert_select "[data-mobile-topbar] #workspace-mobile-trigger[aria-controls=chat-history]", count: 1
+      assert_select "[data-mobile-tabbar]", count: 0
       assert_select "dialog#chat-history:not([open])", count: 1
       assert_select "#accordion-right-actions, #drawer-right", count: 0
       assert_select ".n-chat-composer", count: 1

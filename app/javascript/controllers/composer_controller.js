@@ -166,19 +166,19 @@ export default class extends Controller {
 
     this.items.forEach((skill, index) => {
       const item = document.createElement("div")
-      item.className = "n-skill-item"
+      item.className = "n-skill-item ds-option"
       if (index === this.activeIndex) item.classList.add("n-skill-item-active")
       item.setAttribute("role", "option")
       item.setAttribute("aria-selected", index === this.activeIndex)
 
       const name = document.createElement("span")
-      name.className = "n-skill-item-name"
+      name.className = "n-skill-item-name ds-option-name"
       name.textContent = `/${skill.name}`
       item.appendChild(name)
 
       if (skill.description) {
         const desc = document.createElement("span")
-        desc.className = "n-skill-item-desc"
+        desc.className = "n-skill-item-desc ds-option-detail"
         desc.textContent = skill.description
         item.appendChild(desc)
       }

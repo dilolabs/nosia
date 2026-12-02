@@ -3,3 +3,8 @@
   <%= render "chats/history_items", chat: chat, conversations: conversations, titles: titles %>
 <% end %>
 <% content_for :orbite_history_empty, "true" if conversations.empty? %>
+<% if conversations.any? %>
+  <%= render "application/confirmation_dialog", id: "history-delete-confirmation",
+        title: t("nosia.chat_workspace.delete_title"), cancel_label: t("nosia.actions.cancel"),
+        confirm_label: t("nosia.actions.delete") %>
+<% end %>

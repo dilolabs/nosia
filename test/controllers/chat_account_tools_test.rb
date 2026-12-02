@@ -38,7 +38,8 @@ class ChatAccountToolsTest < ActionDispatch::IntegrationTest
 
     assert_select "details[data-composer-tools]" do
       assert_select "summary", text: /Tools\s+0/
-      assert_select "a[href=?]", account_mcp_servers_path(@second)
+      # The composer is a Turbo frame: the link must leave it, or the frame shows "Content missing".
+      assert_select "a[href=?][data-turbo-frame=_top]", account_mcp_servers_path(@second)
       assert_select "input[type=checkbox]", count: 0
     end
   end

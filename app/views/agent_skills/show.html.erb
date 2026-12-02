@@ -1,7 +1,7 @@
 <div class="n-workspace n-skills-workspace" data-skills-workspace data-skill-detail>
   <%= render "agent_skills/header", title: @agent_skill.name, current: @agent_skill.name, back_path: skill_workspace_index_path, primary: link_to(t("nosia.skills.edit"), skill_workspace_edit_path(@agent_skill), class: "n-workspace-button n-workspace-primary") %>
   <%= render "agent_skills/feedback" %>
-  <section class="n-workspace-panel n-skills-detail">
+  <section class="n-workspace-panel ds-panel n-skills-detail">
     <div class="n-skills-actions">
       <span class="n-skills-badge" data-skill-enabled="<%= @agent_skill.enabled? %>"><%= t(@agent_skill.enabled? ? "nosia.skills.enabled" : "nosia.skills.disabled") %></span>
       <%= render "agent_skills/state_action", skill: @agent_skill %>
@@ -12,11 +12,11 @@
     <%= render "agent_skills/settings", skill: @agent_skill %>
     <p class="n-workspace-help"><%= t("nosia.skills_workspace.availability_note") %></p>
   </section>
-  <section class="n-workspace-panel" aria-labelledby="skill-source-title">
+  <section class="n-workspace-panel ds-panel" aria-labelledby="skill-source-title">
     <h2 id="skill-source-title" class="n-workspace-section-title"><%= t("nosia.skills.content") %></h2>
     <pre data-skill-source class="n-skills-source"><%= "\n#{@agent_skill.skill_content_text}" %></pre>
   </section>
-  <section class="n-workspace-panel n-skills-danger" data-skill-delete-section aria-labelledby="skill-delete-title">
+  <section class="n-workspace-panel ds-panel n-skills-danger" data-skill-delete-section aria-labelledby="skill-delete-title">
     <h2 id="skill-delete-title" class="n-workspace-section-title"><%= t("nosia.skills.delete") %></h2>
     <p class="n-workspace-help"><%= t("nosia.skills_workspace.delete_help") %></p>
     <%= button_to t("nosia.skills.delete"), skill_workspace_path(@agent_skill), method: :delete, class: "n-workspace-button n-workspace-danger", data: { skill_delete: true, turbo_submits_with: t("nosia.skills_workspace.deleting") }, form: { data: { skill_delete: true, turbo_confirm: skill_workspace_delete_confirmation(@agent_skill), controller: "html-form", action: "turbo:before-fetch-request->html-form#requestHTML" } } %>

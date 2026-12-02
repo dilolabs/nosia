@@ -36,6 +36,36 @@ class NoteTest < ActiveSupport::TestCase
     assert_empty note.note_tags
   end
 
+  test "checklist state survives canonicalization" do
+    html = %(<ul><li aria-checked="true" value="1">Send devis</li><li aria-checked="false" value="2">Call Karim</li></ul>)
+    body = Note::Body.new(html)
+
+    assert_includes body.html, %(<li aria-checked="true" value="1">Send devis</li>)
+    assert_includes body.html, %(aria-checked="false")
+    assert_equal "Send devis\nCall Karim", body.text
+    assert_not_includes Note::Body.new(%(<p aria-checked="true">x</p>)).html, "aria-checked"
+    assert_not_includes Note::Body.new(%(<ul><li aria-checked="maybe">x</li></ul>)).html, "aria-checked"
+  end
+
+  test "icon is metadata validated as one emoji" do
+    revision, updated_at = @note.content_revision, @note.content_updated_at
+
+    @note.change_icon!("📞")
+    assert_equal "📞", @note.reload.icon
+    assert_equal [ revision, updated_at ], [ @note.content_revision, @note.content_updated_at ]
+    assert_raises(ActiveRecord::RecordInvalid) { @note.change_icon!("ab") }
+    assert_raises(ActiveRecord::RecordInvalid) { @note.change_icon!("📞📄") }
+    assert_equal "📞", @note.reload.icon
+
+    @note.change_icon!(nil)
+    assert_nil @note.reload.icon
+  end
+
+  test "an inactive note cannot change its icon" do
+    @note.trash
+    assert_raises(Note::Unavailable) { @note.reload.change_icon!("📄") }
+  end
+
   test "literal search matches escaped characters without searching markup or destinations" do
     note = save_draft(title: "code_42\\notes", body_html: '<p><a href="/hidden-path">Visible text</a></p>')
 

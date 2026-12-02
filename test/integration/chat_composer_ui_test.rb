@@ -9,8 +9,8 @@ class ChatComposerUiTest < ActionDispatch::IntegrationTest
 
   setup { sign_in_picker_user }
 
-  test "both new-chat entry points share selected-account composer controls" do
-    [ user_root_url, new_chat_url ].each do |url|
+  test "new chat uses selected-account composer controls" do
+    [ new_chat_url ].each do |url|
       get url, params: { account_id: @second.id, model: "picker-test-model" }
 
       assert_response :success

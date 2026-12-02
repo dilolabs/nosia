@@ -1,9 +1,9 @@
 <div class="n-workspace n-settings-tool" data-settings-tool data-settings-screen="members">
-  <%= render "settings_tools/header", title: t("nosia.settings_tools.members_title"), description: t("nosia.settings_tools.members_description"), scope_label: t("nosia.workspace.account", name: @account.name), trail: settings_tool_trail(resource: t("nosia.settings_tools.members_title"), path: account_account_users_path(@account)) %>
+  <%= render "settings_tools/header", title: t("nosia.settings_tools.members_title"), description: t("nosia.settings_tools.members_description"), scope_label: account_scope_label(@account), trail: settings_tool_trail(resource: t("nosia.settings_tools.members_title"), path: account_account_users_path(@account)) %>
   <%= render "settings_tools/feedback" %>
   <%= render "form" %>
 
-  <ul class="n-settings-tool-rows !list-none" role="list">
+  <ul class="ds-rows ds-panel ds-panel-flush" role="list">
     <%= render partial: "member", collection: @account_users, as: :membership %>
   </ul>
   <% if @account_users.all? { |membership| membership.user_id == @account.owner_id } %>

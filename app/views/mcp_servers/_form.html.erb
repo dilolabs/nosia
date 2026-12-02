@@ -7,7 +7,7 @@
   <% if mcp_server.persisted? && !mcp_server.local? %>
     <%= f.hidden_field :editing_auth_mode, value: @editing_auth_mode || mcp_server.auth_mode_in_database %>
   <% end %>
-  <section class="n-workspace-panel space-y-4">
+  <section class="n-workspace-panel ds-panel space-y-4">
     <h2 class="n-workspace-section-title"><%= t("nosia.mcp.configuration") %></h2>
     <%= render "mcp_workspace/field", form: f, attribute: :name, label: t("nosia.mcp.name"), required: true %>
     <% if mcp_server.local? %>
@@ -38,7 +38,7 @@
   <% fields = mcp_server.workspace_configuration_fields(auth_mode: "static") %>
   <% engine = mcp_server.metadata&.[]("engine") if mcp_server.local? %>
   <% if mcp_server.oauth? && fields.any? %>
-    <details class="n-workspace-panel" data-mcp-form-target="staticFields">
+    <details class="n-workspace-panel ds-panel" data-mcp-form-target="staticFields">
       <summary><%= mcp_oauth_text(:static_credentials) %></summary>
       <div class="space-y-4">
         <p class="n-workspace-help"><%= mcp_oauth_text(:static_credentials_help) %></p>
@@ -46,19 +46,19 @@
       </div>
     </details>
   <% elsif fields.any? %>
-    <%= tag.section class: "n-workspace-panel space-y-4", data: (mcp_server.local? ? {} : { mcp_form_target: "staticFields" }) do %>
+    <%= tag.section class: "n-workspace-panel ds-panel space-y-4", data: (mcp_server.local? ? {} : { mcp_form_target: "staticFields" }) do %>
       <h2 class="n-workspace-section-title"><%= t(mcp_server.local? ? "nosia.mcp_workspace.authentication" : "nosia.mcp.authentication") %></h2>
       <%= render "mcp_catalog/fields", fields: fields, values: mcp_server.workspace_public_values, record: mcp_server, catalog: false, template: (McpCatalog.find(engine) if mcp_server.local?) %>
     <% end %>
   <% elsif mcp_server.local? && !Engines::Registry[engine] %>
-    <section class="n-workspace-panel"><p class="n-workspace-help"><%= t("nosia.mcp_workspace.missing_registration") %></p></section>
+    <section class="n-workspace-panel ds-panel"><p class="n-workspace-help"><%= t("nosia.mcp_workspace.missing_registration") %></p></section>
   <% end %>
 
-  <section class="n-workspace-panel">
+  <section class="n-workspace-panel ds-panel">
     <h2 class="n-workspace-section-title"><%= t("nosia.mcp_workspace.availability") %></h2>
     <label class="n-mcp-check"><%= f.check_box :enabled %><span><%= t("nosia.mcp_workspace.enabled") %></span></label>
   </section>
-  <%= tag.details class: "n-workspace-panel", open: mcp_server.errors.include?(:tags) || mcp_server.errors.include?(:notes) do %>
+  <%= tag.details class: "n-workspace-panel ds-panel", open: mcp_server.errors.include?(:tags) || mcp_server.errors.include?(:notes) do %>
     <summary><%= t("nosia.mcp_workspace.organization") %></summary>
     <div class="space-y-4">
       <%= render "mcp_workspace/field", form: f, attribute: :tags, label: t("nosia.mcp.tags_input") %>

@@ -93,7 +93,7 @@
   }
 
   if (mode === "contrast") {
-    const rows = Array.from(root.querySelectorAll("h1,h2,h3,p,label,a,button,input:not([type=hidden]),select,textarea,svg,.n-settings-tool-badge,[data-prompt-content]"))
+    const rows = Array.from(root.querySelectorAll("h1,h2,h3,p,label,a,button,input:not([type=hidden]),select,textarea,svg,.ds-badge,[data-prompt-content]"))
       .filter(visible).map(e => row(e, "color", e.matches("svg") ? 3 : 4.5));
     root.querySelectorAll(".n-workspace-button,.n-settings-tool-input").forEach(e => {
       if (!visible(e)) return;

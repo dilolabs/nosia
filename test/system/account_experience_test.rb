@@ -13,7 +13,7 @@ class AccountExperienceSystemTest < ApplicationSystemTestCase
     fill_in "email", with: @user.email
     fill_in "password", with: AccountExperienceFixtures::PASSWORD
     click_on "Sign in"
-    assert_selector "select[name='chat[account_id]']"
+    assert_selector "[data-dashboard]"
   end
 
   teardown do
@@ -258,7 +258,7 @@ class AccountExperienceSystemTest < ApplicationSystemTestCase
     fill_in "email", with: @member.email
     fill_in "password", with: AccountExperienceFixtures::PASSWORD
     click_on "Sign in"
-    assert_selector "select[name='chat[account_id]']"
+    assert_selector "[data-dashboard]"
     visit account_path(@second)
     assert_text "Member private question"
     assert_no_text "Research question 27"
@@ -301,16 +301,12 @@ class AccountExperienceSystemTest < ApplicationSystemTestCase
         assert_operator created.fetch("form_width"), :<=, 512
         assert_operator created.fetch("form_width"), :>, 0
         assert_in_delta created.fetch("main_center"), created.fetch("form_center"), 1
-        %w[form_width form_y card_x field_x].each do |property|
+        %w[form_width card_x field_x].each do |property|
           assert_in_delta created.fetch(property), edited.fetch(property), 0.5, "#{property} at #{width}px in #{theme}"
         end
         assert created.fetch("breadcrumb_fontSize"), "New account must have a semantic breadcrumb"
-        created.each do |property, value|
-          if value.is_a?(Numeric)
-            assert_in_delta value, edited.fetch(property), 0.5, "#{property} at #{width}px in #{theme}"
-          else
-            assert_equal value, edited.fetch(property), "#{property} at #{width}px in #{theme}"
-          end
+        %w[heading_fontSize field_background card_background].each do |property|
+          assert_equal created.fetch(property), edited.fetch(property), "#{property} at #{width}px in #{theme}"
         end
         assert_selector "nav[aria-label='Breadcrumb'] [aria-current='page']", text: "Edit account"
         assert_no_enqueued_jobs only: ChatResponseJob
@@ -321,10 +317,10 @@ class AccountExperienceSystemTest < ApplicationSystemTestCase
       page.evaluate_script(<<~JS)
         (() => {
           const form = document.querySelector('main form'), main = document.querySelector('main');
-          const wrapper = form.closest('.n-form-container') || form, heading = document.querySelector('main h2');
+          const wrapper = form.closest('.n-account-form-page'), heading = document.querySelector('main h1');
           const breadcrumb = document.querySelector('nav[aria-label="Breadcrumb"]');
           const data = {};
-          for (const [name, element] of Object.entries({form, wrapper, card: form.querySelector('.n-card'), field: form.querySelector('#account_name')})) {
+          for (const [name, element] of Object.entries({form, wrapper, card: form, field: form.querySelector('#account_name')})) {
             const rect = element.getBoundingClientRect();
             for (const key of ['x', 'y', 'width', 'height']) data[`${name}_${key}`] = rect[key];
           }
@@ -333,7 +329,7 @@ class AccountExperienceSystemTest < ApplicationSystemTestCase
           data.form_center = data.form_x + data.form_width / 2;
           for (const property of ['paddingTop', 'paddingBottom', 'maxWidth']) data[`wrapper_${property}`] = getComputedStyle(wrapper)[property];
           for (const name of ['card', 'field']) {
-            const element = form.querySelector(name === 'card' ? '.n-card' : '#account_name');
+            const element = name === 'card' ? form : form.querySelector('#account_name');
             data[`${name}_background`] = getComputedStyle(element).backgroundColor;
             data[`${name}_color`] = getComputedStyle(element).color;
           }

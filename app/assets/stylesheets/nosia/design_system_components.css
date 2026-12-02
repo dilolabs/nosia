@@ -1,0 +1,154 @@
+/* Nosia design system — shared component layer ("Sauge Atelier").
+   Imported last and unlayered so it refines the per-screen stylesheets without touching their
+   markup. Only design tokens are used here (design_system.css and the @theme block). */
+
+/* 1. Surfaces (screens not yet on .ds-panel): cards sit on a hairline and a soft, sage-tinted layered shadow
+      instead of a heavy border. Border width is kept so layout does not move. */
+:is(.n-card, .n-source-dropzone, .n-account-source) {
+  border-color: var(--ds-hairline);
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-elevation-1);
+}
+
+/* 2. Interactive cards lift on hover and settle on press (transform and shadow only). */
+:is(a.n-card, a.n-account-source) {
+  transition:
+    transform var(--ds-duration-base) var(--ds-ease-out),
+    box-shadow var(--ds-duration-base) var(--ds-ease-out),
+    background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+@media (hover: hover) {
+  :is(a.n-card, a.n-account-source):hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ds-elevation-2);
+  }
+}
+:is(a.n-card, a.n-account-source):active {
+  transform: translateY(0) scale(.985);
+  transition-duration: var(--ds-duration-instant);
+}
+
+/* 3. Buttons: instant press, spring release, one action green. */
+:is(.n-workspace-button, .n-btn, .n-btn-primary, .n-btn-secondary, .n-notes-button, .n-orbite-control) {
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    color var(--ds-duration-fast) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-spring-snappy) var(--ds-ease-out);
+  transition-timing-function: var(--ds-ease-standard), var(--ds-ease-standard), var(--ds-ease-standard), var(--ds-ease-standard), var(--ds-spring-snappy);
+}
+:is(.n-workspace-button, .n-btn, .n-btn-primary, .n-btn-secondary, .n-notes-button, .n-orbite-control):not(:disabled):active {
+  transform: scale(.97);
+  transition-duration: var(--ds-duration-instant);
+}
+:is(.n-workspace-primary, .n-btn-primary) {
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-white) 14%, transparent), 0 1px 2px color-mix(in oklab, var(--color-green-950) 16%, transparent);
+}
+.n-btn-primary {
+  border-color: var(--color-green-700);
+  background-color: var(--color-green-700);
+  color: var(--color-white);
+}
+.n-btn-primary:hover { background-color: var(--color-green-800); }
+.dark .n-btn-primary { border-color: var(--color-green-200); background-color: var(--color-green-200); color: var(--color-green-950); }
+.dark .n-btn-primary:hover { background-color: var(--color-green-100); }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(a.n-card, a.n-account-source):hover,
+  :is(.n-workspace-button, .n-btn, .n-btn-primary, .n-btn-secondary, .n-notes-button, .n-orbite-control):active { transform: none; }
+}
+
+/* 4. Fields: a soft well that focuses with an action-green ring; errors shake once. */
+.ds-input {
+  min-block-size: 2.75rem;
+  inline-size: 100%;
+  padding: 0 .75rem;
+  border: 1px solid var(--ds-control);
+  border-radius: var(--ds-radius-sm);
+  background: var(--color-white);
+  color: inherit;
+  transition: border-color var(--ds-duration-fast) var(--ds-ease-standard), box-shadow var(--ds-duration-fast) var(--ds-ease-out);
+}
+.dark .ds-input { background: var(--color-neutral-800); }
+.ds-input:focus { outline: none; border-color: var(--color-green-700); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-green-500) 20%, transparent); }
+.dark .ds-input:focus { border-color: var(--color-green-300); }
+.ds-input[aria-invalid="true"] { border-color: var(--color-red-700); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-red-700) 14%, transparent); animation: ds-shake var(--ds-duration-slow) var(--ds-ease-out); }
+@keyframes ds-shake { 20% { transform: translateX(-4px); } 45% { transform: translateX(3px); } 70% { transform: translateX(-2px); } }
+
+/* 5. Dialog: spring in from slightly below, quicker exit, blurred sage scrim. */
+.ds-dialog {
+  /* Tailwind's reset zeroes margins; native modal dialogs centre themselves with margin: auto. */
+  margin: auto;
+  inline-size: min(26rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--ds-radius-lg);
+  background: var(--orbite-paper, var(--color-neutral-50));
+  color: inherit;
+  box-shadow: var(--ds-shadow-3);
+  opacity: 0;
+  transform: translateY(8px) scale(.96);
+  transition: opacity var(--ds-duration-base) var(--ds-ease-in), transform var(--ds-duration-base) var(--ds-ease-in),
+    overlay var(--ds-duration-base) allow-discrete, display var(--ds-duration-base) allow-discrete;
+}
+.ds-dialog[open] { opacity: 1; transform: none; transition-duration: var(--ds-duration-spring-smooth); transition-timing-function: var(--ds-spring-smooth); }
+@starting-style { .ds-dialog[open] { opacity: 0; transform: translateY(8px) scale(.96); } }
+.ds-dialog::backdrop { background: color-mix(in oklab, var(--color-neutral-950) 0%, transparent); transition: background-color var(--ds-duration-base) var(--ds-ease-out), overlay var(--ds-duration-base) allow-discrete, display var(--ds-duration-base) allow-discrete; }
+.ds-dialog[open]::backdrop { background: color-mix(in oklab, var(--color-neutral-950) 36%, transparent); backdrop-filter: blur(3px); }
+@starting-style { .ds-dialog[open]::backdrop { background: color-mix(in oklab, var(--color-neutral-950) 0%, transparent); } }
+
+.ds-confirmation { inline-size: min(29rem, calc(100vw - 2rem)); }
+.ds-confirmation-icon {
+  display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem;
+  margin-block-end: 1rem; border-radius: var(--ds-radius-md);
+  background: var(--color-red-50); color: var(--color-red-800);
+}
+.dark .ds-confirmation-icon { background: var(--color-red-950); color: var(--color-red-200); }
+.ds-confirmation-icon svg { inline-size: 1.25rem; block-size: 1.25rem; }
+.ds-confirmation h2 { margin: 0; font: 750 1.375rem/1.2 var(--font-display); letter-spacing: -.03em; }
+.ds-confirmation p { margin-block: .625rem 0; color: var(--ds-text-muted); font-size: .9375rem; line-height: 1.6; overflow-wrap: anywhere; }
+.ds-confirmation-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-block-start: 1.5rem; }
+.ds-confirmation-actions :focus-visible { outline-offset: 2px; }
+
+/* 6. Toast: rises from the edge on a snappy spring; the check pops and draws itself. */
+.ds-toasts { position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 60; display: grid; gap: .5rem; max-inline-size: min(24rem, calc(100% - 2.5rem)); }
+.ds-toast {
+  display: flex; align-items: center; gap: .625rem; padding: .75rem .875rem;
+  border-radius: var(--ds-radius-md); background: var(--color-neutral-900); color: var(--color-neutral-50);
+  box-shadow: var(--ds-shadow-3); font-size: .875rem;
+  animation: ds-toast-in var(--ds-duration-spring-snappy) var(--ds-spring-snappy) both;
+}
+.ds-toast.hidden { display: none; }
+.dark .ds-toast { background: var(--color-neutral-700); }
+.ds-toast.is-leaving { animation: ds-toast-out var(--ds-duration-fast) var(--ds-ease-in) forwards; }
+.ds-toast-check, .ds-toast-error { display: grid; place-items: center; inline-size: 1.375rem; block-size: 1.375rem; border-radius: 999px; flex: none; }
+.ds-toast-check { background: var(--color-signal); color: var(--color-green-950); animation: ds-pop var(--ds-duration-spring-pop) var(--ds-spring-pop) both; }
+.ds-toast-error { color: var(--color-red-200); }
+.ds-toast .ds-toast-close { flex: none; color: inherit; }
+.ds-toast .ds-toast-close:hover { background: color-mix(in oklab, currentColor 14%, transparent); }
+.ds-toast .ds-toast-close:focus-visible { outline-color: currentColor; }
+.ds-toast-check svg { inline-size: .75rem; block-size: .75rem; }
+.ds-toast-check path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ds-draw var(--ds-duration-slow) var(--ds-ease-out) var(--ds-delay-draw) forwards; }
+@keyframes ds-toast-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes ds-toast-out { to { opacity: 0; transform: scale(.96); } }
+@keyframes ds-pop { from { transform: scale(.6); } }
+@keyframes ds-draw { to { stroke-dashoffset: 0; } }
+
+/* 7. Signature — Nosia thinking: a slow signal-green orbit around the surface. */
+@property --ds-orbit-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.ds-thinking { position: relative; }
+:is(.ds-thinking.is-thinking, form[data-generation-busy="true"] .ds-thinking, form[aria-busy="true"] .ds-thinking)::before {
+  content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--ds-orbit-angle), transparent 0 68%, var(--color-signal) 86%, transparent 100%);
+  mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+  animation: ds-orbit var(--ds-duration-loop) var(--ds-ease-linear) infinite;
+}
+@keyframes ds-orbit { to { --ds-orbit-angle: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.ds-thinking.is-thinking, form[data-generation-busy="true"] .ds-thinking, form[aria-busy="true"] .ds-thinking)::before { animation: none; background: var(--color-signal); }
+  .ds-input[aria-invalid="true"] { animation: none; }
+  :is(.ds-toast, .ds-toast.is-leaving, .ds-toast-check, .ds-toast-check path) { animation: none; }
+  .ds-toast-check path { stroke-dashoffset: 0; }
+}

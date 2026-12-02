@@ -1,0 +1,42 @@
+<%# locals: (chats:, titles:, account:) %>
+<section class="n-dashboard-section n-dashboard-reveal" aria-labelledby="dashboard-recent-chats-title">
+  <div class="n-dashboard-section-heading">
+    <h2 id="dashboard-recent-chats-title"><%= t("nosia.dashboard.recent_chats") %></h2>
+    <%= link_to account_chats_path(account), class: "ds-link ds-link-more" do %>
+      <%= t("nosia.chat_workspace.history") %><%= icon("arrow-right") %>
+    <% end %>
+  </div>
+  <% if chats.any? %>
+    <% latest, *others = chats %>
+    <div data-dashboard-chat="<%= latest.id %>">
+      <%= link_to chat_path(latest), class: "n-dashboard-feature" do %>
+        <span class="n-dashboard-feature-kicker"><%= icon("chats") %><%= t("nosia.dashboard.latest_chat") %></span>
+        <span class="n-dashboard-feature-title"><%= chat_workspace_title(latest, titles: titles) %></span>
+        <span class="n-dashboard-feature-meta">
+          <%= format_relative_time(latest.updated_at) %>
+          <span class="n-dashboard-feature-cta"><%= t("nosia.dashboard.continue") %><%= icon("arrow-right") %></span>
+        </span>
+      <% end %>
+    </div>
+    <% if others.any? %>
+      <ul class="n-dashboard-rows">
+        <% others.each do |chat| %>
+          <li data-dashboard-chat="<%= chat.id %>">
+            <%= link_to chat_path(chat), class: "n-dashboard-row" do %>
+              <span class="n-dashboard-row-icon"><%= icon("chats") %></span>
+              <span class="n-dashboard-row-title"><%= chat_workspace_title(chat, titles: titles) %></span>
+              <%= format_relative_time(chat.updated_at, class: "n-dashboard-row-meta") %>
+              <%= icon("chevron-right", class: "n-dashboard-row-chevron") %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% else %>
+    <div class="ds-empty n-dashboard-empty">
+      <%= icon("chats") %>
+      <p class="ds-empty-title"><%= t("nosia.dashboard.empty_chats_title") %></p>
+      <p><%= t("nosia.chat_workspace.no_history") %></p>
+    </div>
+  <% end %>
+</section>

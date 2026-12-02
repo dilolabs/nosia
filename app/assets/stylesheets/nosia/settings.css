@@ -1,8 +1,20 @@
 .n-settings-grid { @apply grid min-w-0 grid-cols-1 items-stretch gap-4 md:grid-cols-2; }
-.n-settings-card { @apply block h-full min-w-0 rounded-xl border border-neutral-500 bg-white p-5 text-neutral-900 hover:bg-neutral-50 focus:outline-2 focus:outline-offset-2 focus:outline-green-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-900 dark:focus:outline-green-300 sm:p-6; }
-.n-settings-card-icon { @apply mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-200; }
-.n-settings-card-heading { @apply mb-2 flex min-w-0 items-start justify-between gap-3; }
-.n-settings-card-heading h2 { overflow-wrap: anywhere; @apply min-w-0; }
-.n-settings-card-chevron { @apply text-neutral-600 dark:text-neutral-300; }
-.n-settings-card:hover h2 { @apply underline underline-offset-4; }
+/* Settings cards are .ds-navcard (design_system_layout.css). */
 main:has([data-settings-workspace]) { min-width: 0; scroll-padding-block-end: 6rem; }
+
+/* Hub: two groups of navigation cards, each card with a live count. */
+.n-settings-workspace { display: grid; gap: clamp(1.5rem, 3vw, 2.25rem); }
+.n-settings-group { display: grid; gap: .875rem; min-inline-size: 0; }
+.n-settings-group-heading { display: grid; gap: .25rem; }
+.n-settings-group-heading h2 { margin: 0; font: 650 1.125rem/1.3 var(--font-display); letter-spacing: -.01em; }
+.n-settings-group-heading p { margin: 0; color: var(--ds-text-muted); font-size: .875rem; }
+.n-settings-card { block-size: 100%; align-content: start; padding: 1.25rem; }
+.n-settings-card-stat {
+  grid-column: 2 / -1; justify-self: start; margin-block-start: .5rem; padding: .125rem .5rem;
+  border-radius: 999px; background: var(--ds-surface-sunken); color: var(--ds-text-muted);
+  font-size: .75rem; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+.n-settings-empty { padding-block: clamp(2rem, 6vw, 3.5rem); }
+.n-settings-empty p { max-inline-size: 46ch; margin: 0; color: var(--ds-text-muted); font-size: .875rem; }
+.n-settings-empty .ds-btn { margin-block-start: .5rem; }
+.n-settings-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }

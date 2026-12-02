@@ -1,16 +1,16 @@
 <div class="n-workspace n-settings-tool" data-settings-tool data-settings-screen="<%= @account ? 'account-tokens' : 'tokens' %>">
-  <%= render "settings_tools/header", title: t("nosia.tokens.title"), description: t("nosia.settings_tools.tokens_description"), scope_label: @account ? t("nosia.workspace.account", name: @account.name) : nil, trail: settings_tool_trail(resource: t("nosia.tokens.title"), path: @account ? account_api_tokens_path(@account) : api_tokens_path) %>
+  <%= render "settings_tools/header", title: t("nosia.tokens.title"), description: t("nosia.settings_tools.tokens_description"), scope_label: @account ? account_scope_label(@account) : nil, trail: settings_tool_trail(resource: t("nosia.tokens.title"), path: @account ? account_api_tokens_path(@account) : api_tokens_path) %>
   <%= render "settings_tools/feedback" %>
   <% if @created_api_token %><%= render "created", token: @created_api_token, plain: flash[:created_api_token] %><% end %>
   <div class="n-settings-tool-token-layout">
     <% if @account || Current.user.accounts.exists? %>
       <%= render "form", api_token: @api_token %>
     <% else %>
-      <section class="n-workspace-panel" data-token-setup><h2 class="n-workspace-section-title"><%= t("nosia.settings_tools.setup_account") %></h2><p class="n-workspace-help"><%= t("nosia.settings_tools.setup_account_help") %></p><%= link_to t("nosia.settings_tools.setup_account"), new_account_path, class: "n-workspace-link" %></section>
+      <section class="n-workspace-panel ds-panel" data-token-setup><h2 class="n-workspace-section-title"><%= t("nosia.settings_tools.setup_account") %></h2><p class="n-workspace-help"><%= t("nosia.settings_tools.setup_account_help") %></p><%= link_to t("nosia.settings_tools.setup_account"), new_account_path, class: "n-workspace-link" %></section>
     <% end %>
-    <section class="min-w-0 space-y-4"><h2 class="n-workspace-section-title"><%= t("nosia.settings_tools.personal_tokens") %></h2>
-      <% if @api_tokens.any? %><ul class="n-settings-tool-rows !list-none" role="list"><%= render partial: "token", collection: @api_tokens, as: :token %></ul>
-      <% else %><p class="n-settings-tool-message" data-token-empty><%= t(@account ? "nosia.settings_tools.tokens_empty_account" : "nosia.settings_tools.tokens_empty") %></p><% end %>
+    <section class="min-w-0 space-y-4"><div class="n-token-list-heading"><h2 class="n-workspace-section-title"><%= t("nosia.settings_tools.personal_tokens") %></h2><p class="ds-page-description" data-token-security><%= t("nosia.settings_tools.token_security") %></p></div>
+      <% if @api_tokens.any? %><ul class="ds-rows ds-stagger ds-panel ds-panel-flush" role="list"><%= render partial: "token", collection: @api_tokens, as: :token %></ul>
+      <% else %><div class="ds-empty" data-token-empty-state><%= icon("key") %><p data-token-empty><%= t(@account ? "nosia.settings_tools.tokens_empty_account" : "nosia.settings_tools.tokens_empty") %></p></div><% end %>
     </section>
   </div>
 </div>

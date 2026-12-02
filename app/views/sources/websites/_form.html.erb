@@ -2,24 +2,14 @@
   <%= render "sources/form_errors", form: form, fields: [ :url, :data ] %>
   <div class="n-source-field">
     <%= form.label :url, t("nosia.sources.url_label"), class: "n-label" %>
-    <%= form.url_field :url, **source_field_options(form, :url, class: "n-field") %>
+    <%= form.url_field :url, **source_field_options(form, :url, class: "n-field", placeholder: "https://") %>
     <%= render "sources/field_error", form: form, attribute: :url %>
   </div>
 
   <div class="n-source-field">
-    <%= form.label :data, t("nosia.sources.data_label"), class: "n-label" %>
-    <%# website.to_html renders the body only (page_body strips the crawl's
-        --- frontmatter --- block). Saving the edited body therefore writes
-        body-only markdown back to data, dropping the frontmatter. That's
-        intended: nothing reads the frontmatter (Website#title comes from the
-        H1, to_html strips it), and a re-crawl regenerates it.
-        attachments: "false" hides both toolbar upload buttons and disables
-        uploads -- source editors are text-only. %>
-    <%= form.lexxy_rich_text_area :data,
-          **source_field_options(form, :data,
-            value: source_website_editor_value(website),
-            class: "n-textarea n-source-editor",
-            attachments: "false") %>
+    <%= form.label :data, t("nosia.sources_workspace.website_content"), class: "n-label" %>
+    <%= render "application/rich_text_editor", form: form, field: :data,
+          options: source_field_options(form, :data, value: source_website_editor_value(website), class: "n-source-editor") %>
     <%= render "sources/field_error", form: form, attribute: :data %>
   </div>
 

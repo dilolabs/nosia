@@ -1,8 +1,8 @@
 <% phase = "thinking" unless %w[preparing indexing searching retrieving generating using_tool thinking].include?(phase) %>
-<div class="n-chat-phase" data-phase="<%= phase %>">
-  <span class="n-chat-phase-indicator" aria-hidden="true"></span>
-  <div>
-    <p class="n-chat-phase-title"><%= t("nosia.chat.phases.#{phase}.title") %></p>
-    <p class="n-workspace-help"><%= t("nosia.chat.phases.#{phase}.subtitle") %></p>
+<div class="n-chat-phase ds-phase" data-phase="<%= phase %>">
+  <span class="n-chat-phase-indicator ds-phase-indicator" aria-hidden="true"></span>
+  <div class="ds-phase-copy">
+    <p class="n-chat-phase-title ds-phase-title"><%= t("nosia.chat.phases.#{phase}.title") %></p>
+    <p class="n-workspace-help ds-phase-detail"><%= t("nosia.chat.phases.#{phase}.subtitle") %></p>
   </div>
 </div>

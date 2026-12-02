@@ -2,6 +2,14 @@ fr:
   nosia:
     orbite:
       navigation: Navigation
+      tabbar: "Sections principales"
+      more: "Plus"
+      tabs:
+        home: "Accueil"
+        chat: "Discuter"
+        notes: "Notes"
+        sources: "Sources"
       utilities: Apparence et profil
-      collapse_history: Replier l’historique
+      history: "Historique"
+      collapse_history: "Réduire l’historique des conversations"
       expand_history: Afficher l’historique

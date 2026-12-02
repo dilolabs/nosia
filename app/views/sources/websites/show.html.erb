@@ -1,11 +1,14 @@
 <% content = capture do %>
-  <p class="n-workspace-help"><%= @website.url %></p>
   <% if @website.data.present? %>
-    <div class="n-source-markdown"><%= sanitize @website.to_html,
+    <div class="ds-prose n-source-markdown"><%= sanitize @website.to_html,
           tags: ApplicationHelper::SANITIZED_MARKDOWN_TAGS,
           attributes: ApplicationHelper::SANITIZED_MARKDOWN_ATTRIBUTES %></div>
   <% else %>
-    <p class="n-workspace-help"><%= t("nosia.sources.no_content") %></p>
+    <p class="ds-page-description"><%= t("nosia.sources.no_content") %></p>
   <% end %>
 <% end %>
-<%= render "sources/detail", record: @website, content: content %>
+<% details = capture do %>
+  <dt><%= t("nosia.sources_workspace.url_label") %></dt>
+  <dd><%= link_to @website.url, @website.url, class: "ds-link", target: "_blank", rel: "noopener noreferrer", data: { source_website_link: true } %></dd>
+<% end %>
+<%= render "sources/detail", record: @website, content: content, details: details %>

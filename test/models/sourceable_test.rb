@@ -45,6 +45,15 @@ class SourceableTest < ActiveSupport::TestCase
     assert_not_includes results, other
   end
 
+  test "search treats LIKE wildcards as literal text" do
+    literal = @account.texts.create!(data: "Growth of 100% this year")
+    other   = @account.texts.create!(data: "plain words")
+
+    assert_equal [ literal ], @account.texts.search("%").to_a
+    assert_empty @account.texts.search("_lain").to_a
+    assert_includes @account.texts.search("plain"), other
+  end
+
   test "search with blank query returns all" do
     @account.texts.create!(data: "alpha")
     @account.texts.create!(data: "beta")

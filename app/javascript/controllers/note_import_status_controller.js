@@ -1,3 +1,4 @@
+// Attach to the import progress view to poll until the import reaches a terminal state.
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { fillMessage } from "controllers/note_import_preview"

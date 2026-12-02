@@ -9,7 +9,7 @@ class Text < ApplicationRecord
   belongs_to :account
 
   scope :search, ->(query) {
-    query.present? ? where("data ILIKE :q OR title ILIKE :q", q: "%#{query}%") : all
+    query.present? ? where("data ILIKE :q OR title ILIKE :q", q: "%#{sanitize_sql_like(query.to_s)}%") : all
   }
 
   def context

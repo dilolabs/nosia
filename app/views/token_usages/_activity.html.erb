@@ -1,5 +1,5 @@
 <%# locals: (daily_totals:, scoped:, starts_at: nil, ends_at: nil) %>
-<section class="n-workspace-panel n-usage-activity" aria-labelledby="usage-activity-title">
+<section class="n-workspace-panel ds-panel n-usage-activity" aria-labelledby="usage-activity-title">
   <h2 id="usage-activity-title" class="n-workspace-section-title"><%= t("nosia.usage_workspace.recent") %></h2>
   <% if scoped %>
     <p class="n-workspace-help"><%= t("nosia.usage_workspace.account_window") %></p>
@@ -12,14 +12,7 @@
   <% if daily_totals.values.all?(&:zero?) %>
     <p class="n-workspace-help" data-usage-no-recent><%= t("nosia.usage_workspace.no_recent") %></p>
   <% end %>
-  <svg viewBox="0 0 300 40" class="n-usage-chart" preserveAspectRatio="none" role="img" aria-labelledby="usage-trend-title usage-trend-description">
-    <title id="usage-trend-title"><%= t("nosia.usage_workspace.trend_title") %></title>
-    <desc id="usage-trend-description"><%= t("nosia.dashboard.trend_description") %></desc>
-    <polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="<%= usage_trend_points(daily_totals) %>"></polyline>
-    <% if daily_totals.one? %>
-      <circle cx="0" cy="<%= usage_trend_points(daily_totals).split(',').last %>" r="2" fill="currentColor"></circle>
-    <% end %>
-  </svg>
+  <%= usage_sparkline(daily_totals, css_class: "n-usage-chart", title: t("nosia.usage_workspace.trend_title"), title_id: "usage-trend-title") %>
   <details class="n-usage-disclosure" data-usage-daily>
     <summary><%= t("nosia.dashboard.daily_data") %></summary>
     <table>

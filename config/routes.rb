@@ -8,6 +8,7 @@ Rails.application.routes.draw do
 
   # Authentication routes
   resources :users, only: [ :create ]
+  get "login", to: "sessions#new", as: :new_session
   post "login", to: "sessions#create"
   delete "logout", to: "sessions#destroy"
 
@@ -40,6 +41,7 @@ Rails.application.routes.draw do
     post "/rails/active_storage/direct_uploads", to: "document_uploads#create", as: :rails_direct_uploads
     get "/document_uploads/:signed_id/*filename", to: "document_uploads#show", as: :rails_service_blob
 
+    resource :workspace_account, only: :update
     resource :notes_entry, path: "notes", only: :show, controller: "notes/entries"
     resources :accounts, only: [ :index, :show, :new, :edit, :create, :update ] do
       resources :account_users, only: [ :index, :create, :destroy ], module: :accounts
@@ -59,16 +61,19 @@ Rails.application.routes.draw do
         resources :note_folders, path: "note-folders", controller: "folders", only: %i[ new create edit update ] do
           resource :trashing, only: %i[ create destroy ], controller: "folder_trashings"
           resource :purge, only: :destroy, controller: "folder_purges"
+          resource :tree_notes, only: :show, controller: "folder_tree_notes"
         end
         resources :notes, only: %i[ new create show update ] do
           resource :index_status, only: :show
           resource :index_retry, only: :create
           resource :movement, only: :create
           resource :pin, only: %i[ create destroy ]
+          resource :icon, only: :update, controller: "note_icons"
           resource :trashing, only: %i[ create destroy ], controller: "note_trashings"
           resource :purge, only: :destroy, controller: "note_purges"
         end
       end
+      resource :search, only: :show, controller: "workspace_searches"
       resources :sources, only: :index
       resource :token_usage, only: :show, controller: "token_usages"
       resources :agent_skills do
@@ -159,6 +164,11 @@ Rails.application.routes.draw do
     end
 
     root to: "dashboards#show", as: :user_root
+  end
+
+  # Living style guide of the design system: local development and tests only.
+  if Rails.env.local?
+    resource :design, only: :show, controller: "design_system"
   end
 
   root "static#index"

@@ -1,6 +1,28 @@
 en:
   nosia:
     settings:
+      groups:
+        assistant: "Assistant"
+        assistant_help: "How Nosia answers: reusable skills and the instructions it follows."
+        connections: "Connections"
+        connections_help: "What Nosia can reach: external tools over MCP and access through the API."
+      stats:
+        skills_none: "No skills yet"
+        prompts_none: "No instructions yet"
+        mcp_none: "No servers yet"
+        tokens_none: "No tokens yet"
+        skills:
+          one: "1 skill · %{enabled} enabled"
+          other: "%{count} skills · %{enabled} enabled"
+        prompts:
+          one: "1 set of instructions"
+          other: "%{count} sets of instructions"
+        mcp:
+          one: "1 server · %{ready} connected"
+          other: "%{count} servers · %{ready} connected"
+        tokens:
+          one: "1 active token"
+          other: "%{count} active tokens"
       description: "Configure assistant behavior and integrations."
       skills_description: "Manage reusable instructions and how they are triggered."
       tokens_description: "Create and revoke your personal API access tokens."

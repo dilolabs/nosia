@@ -224,7 +224,7 @@ class LocalizationSystemTest < ApplicationSystemTestCase
     click_button "Se connecter"
     assert_selector "select[name='chat[account_id]']"
 
-    visit user_root_url(account_id: @second.id)
+    visit new_chat_url(account_id: @second.id)
     assert_selector "lexxy-editor[connected]"
 
     filenames = [ "huge.pdf", "cost$&.pdf", "cost$$.pdf", "cost$`.pdf", "cost$'.pdf" ]

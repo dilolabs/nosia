@@ -1,11 +1,11 @@
-<section class="n-account-panel">
+<section class="n-account-panel ds-panel">
   <h2><%= t("nosia.account_experience.prompt") %></h2>
   <p class="n-account-help"><%= t("nosia.account_experience.default_prompt") %></p>
   <p class="n-account-prompt"><%= truncate(@shared_prompt.to_s, length: 240) %></p>
   <%= link_to t("nosia.account_experience.view_prompt"), account_system_prompt_path(@account), class: "n-account-link" %>
 </section>
 
-<section class="n-account-panel">
+<section class="n-account-panel ds-panel">
   <div class="n-account-conversation">
     <h2><%= t("nosia.account_experience.users") %></h2>
     <span><%= @users_count %></span>
@@ -23,12 +23,12 @@
   <%= link_to t("nosia.account_experience.manage_tokens"), account_api_tokens_path(@account), class: "n-account-link" %>
 </section>
 
-<section class="n-account-panel">
+<section class="n-account-panel ds-panel">
   <h2><%= t("nosia.skills.title") %></h2>
   <%= link_to t("nosia.skills.manage"), account_agent_skills_path(@account), class: "n-account-link" %>
 </section>
 
-<section class="n-account-panel">
+<section class="n-account-panel ds-panel">
   <h2><%= t("nosia.mcp.title") %></h2>
   <%= link_to t("nosia.mcp_workspace.manage_many"), account_mcp_servers_path(@account), class: "n-account-link" %>
 </section>

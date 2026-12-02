@@ -13,6 +13,8 @@
         position is kept. %>
     <meta name="turbo-refresh-method" content="morph">
     <meta name="turbo-refresh-scroll" content="preserve">
+    <%# Every visit cross-fades the page; the frame stays in place (nosia/motion.css). %>
+    <meta name="view-transition" content="same-origin">
 
     <%= yield :head %>
 
@@ -32,6 +34,11 @@
   <body data-controller="dark-mode" class="h-dvh flex flex-col overflow-hidden bg-neutral-100 dark:bg-neutral-900 dark:text-white">
     <% if Current.user %>
       <%= render "application/orbite_shell", page: capture { yield } %>
+      <%= render "application/confirmation_dialog", id: "app-confirmation",
+            title: t("nosia.actions.confirm_title"), cancel_label: t("nosia.actions.cancel"),
+            confirm_label: t("nosia.actions.confirm") %>
+    <% elsif content_for?(:standalone_auth) %>
+      <main id="application-scroll" class="n-application-scroll" data-application-scroll><%= yield %></main>
     <% else %>
       <div id="application-scroll" class="n-application-scroll" data-application-scroll>
         <%= render "flash" unless agent_skills_workspace_page? || mcp_workspace_page? || settings_tool_workspace_page? %>

@@ -30,6 +30,31 @@
   --lexxy-editor-rows: 3lh;
 }
 
+.ds-rich-editor {
+  --lexxy-color-canvas: var(--ds-surface-raised);
+  --lexxy-color-text: var(--ds-text);
+  --lexxy-color-text-subtle: var(--ds-text-muted);
+  --lexxy-focus-ring-color: var(--ds-accent);
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--lexxy-color-canvas);
+  color: var(--lexxy-color-text);
+}
+.ds-rich-editor lexxy-toolbar {
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+  border-block-end-color: var(--ds-line);
+}
+.ds-rich-editor .lexxy-editor__content {
+  padding: .875rem 1rem;
+  color: var(--lexxy-color-text);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
 :root {
   --lexxy-toolbar-button-size: 1.75lh;
 

@@ -1,23 +1,36 @@
 <%# locals: (entry:) %>
 <% added = @added_servers.fetch(entry[:id], []); blocked = entry[:transport_type] == "stdio" && !McpServer.stdio_enabled? %>
 <% admin_required = entry[:transport_type] == "stdio" && McpServer.stdio_enabled? && !Current.user.admin? %>
-<li class="n-mcp-card" data-mcp-entry="<%= entry[:id] %>">
-  <span class="n-mcp-icon"><%= inline_svg mcp_icon(entry[:id]), aria_hidden: true, class: "h-6 w-6" %></span>
-  <h3 class="n-workspace-section-title"><%= link_to entry[:name], mcp_template_path(entry[:id]), class: "n-workspace-link" %></h3>
-  <p class="n-workspace-help"><%= catalog_entry_description(entry) %></p>
-  <p class="n-workspace-help"><%= Array(entry[:capabilities]).map { |value| catalog_capability_label(value) }.join(" · ") %></p>
-  <% if added.any? %><p class="n-workspace-help"><%= t("nosia.mcp_workspace.added") %></p><% end %>
-  <div class="n-workspace-actions">
-    <% if admin_required %>
-      <p class="n-workspace-help"><%= t("nosia.mcp_workspace.stdio_admin_required") %></p>
-    <% elsif added.any? %>
-      <%= link_to t(added.one? ? "nosia.mcp_workspace.manage" : "nosia.mcp_workspace.manage_many"), added.one? ? mcp_record_path(added.first) : mcp_index_path, class: "n-workspace-button" %>
+<li class="n-mcp-card ds-panel" data-mcp-entry="<%= entry[:id] %>" data-mcp-blocked="<%= blocked %>">
+  <div class="n-mcp-card-head">
+    <span class="n-mcp-icon"><%= inline_svg mcp_icon(entry[:id]), aria_hidden: true, class: "h-6 w-6" %></span>
+    <% if added.any? %>
+      <span class="ds-badge ds-badge-success"><%= icon("check") %><%= t("nosia.mcp_workspace.added") %></span>
     <% elsif blocked %>
-      <p class="n-workspace-help"><%= t("nosia.mcp_workspace.stdio_unavailable") %></p>
+      <span class="ds-badge" title="<%= t("nosia.mcp_workspace.stdio_unavailable") %>"><%= t("nosia.mcp_workspace.stdio_unavailable_short") %></span>
+    <% elsif admin_required %>
+      <span class="ds-badge" title="<%= t("nosia.mcp_workspace.stdio_admin_required") %>"><%= t("nosia.mcp_workspace.stdio_admin_required_short") %></span>
+    <% end %>
+  </div>
+  <h3 class="n-mcp-card-title"><%= link_to entry[:name], mcp_template_path(entry[:id]), class: "n-mcp-card-link" %></h3>
+  <p class="n-mcp-card-description"><%= catalog_entry_description(entry) %></p>
+  <% capabilities = Array(entry[:capabilities]) %>
+  <% if capabilities.any? %>
+    <ul class="n-mcp-capabilities !list-none" aria-label="<%= t("nosia.mcp_workspace.capabilities_label") %>">
+      <% capabilities.each do |value| %><li><%= catalog_capability_label(value) %></li><% end %>
+    </ul>
+  <% end %>
+  <div class="n-workspace-actions n-mcp-card-actions">
+    <% if admin_required %>
+      <p class="n-mcp-card-description"><%= t("nosia.mcp_workspace.stdio_admin_required") %></p>
+    <% elsif added.any? %>
+      <%= link_to t(added.one? ? "nosia.mcp_workspace.manage" : "nosia.mcp_workspace.manage_many"), added.one? ? mcp_record_path(added.first) : mcp_index_path, class: "ds-btn ds-btn-secondary ds-btn-block" %>
+    <% elsif blocked %>
+      <p class="sr-only"><%= t("nosia.mcp_workspace.stdio_unavailable") %></p>
     <% elsif Array(entry[:requires_config]).any? %>
-      <%= link_to t("nosia.mcp_workspace.configure"), mcp_template_path(entry[:id]), class: "n-workspace-button n-workspace-primary" %>
+      <%= link_to t("nosia.mcp_workspace.configure"), mcp_template_path(entry[:id]), class: "ds-btn ds-btn-secondary ds-btn-block" %>
     <% else %>
-      <%= button_to t("nosia.mcp_workspace.add"), mcp_catalog_list_path, params: { id: entry[:id] }, class: "n-workspace-button n-workspace-primary", data: { turbo_submits_with: t("nosia.mcp_workspace.adding") } %>
+      <%= button_to t("nosia.mcp_workspace.add"), mcp_catalog_list_path, params: { id: entry[:id] }, class: "ds-btn ds-btn-secondary ds-btn-block", form_class: "n-mcp-card-form", data: { turbo_submits_with: t("nosia.mcp_workspace.adding") } %>
     <% end %>
   </div>
 </li>

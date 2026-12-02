@@ -38,6 +38,15 @@ class Chat < ApplicationRecord
       .to_h { |message| [ message.chat_id, message.question ] }
   end
 
+  # Chats whose user questions contain the literal query, ignoring the retrieved
+  # <context> block stored inside each question.
+  scope :with_matching_questions, ->(query) do
+    questions = Message.user.where("messages.chat_id = chats.id").where(
+      "regexp_replace(messages.content, :context_pattern, '', 'gis') ILIKE :pattern",
+      context_pattern: "<context>.*?</context>", pattern: "%#{sanitize_sql_like(query)}%")
+    where(questions.arel.exists)
+  end
+
   # Recompute cached token counters from the token_usages event log (drift repair).
   # Rails 8's sum takes a single column, so two queries (small, indexed).
   def recount!
@@ -157,6 +166,16 @@ class Chat < ApplicationRecord
   # remove (no-op on success where broadcast_created already removed it; cleans up the
   # error-before-bubble case). update_column skips the broadcasts_localized_to
   # auto-replace; the two explicit broadcasts are synchronous so the unlock is immediate.
+  # Errors that mean the model cannot be reached at all, as opposed to a failed answer.
+  UNAVAILABLE_ERRORS = [ RubyLLM::ConfigurationError, Faraday::ConnectionFailed, Faraday::TimeoutError ].freeze
+
+  # A turn that could not be answered leaves a visible, retryable notice instead of vanishing.
+  # The notice has no content, so the next turn purges it from the history sent to the model.
+  def fail_generation!(question, error)
+    kind = UNAVAILABLE_ERRORS.any? { |klass| error.is_a?(klass) } ? "unavailable" : "failed"
+    messages.create!(role: "assistant", content: "", metadata: { "generation_error" => kind, "original_question" => question.to_s })
+  end
+
   def finish_generation!
     update_column(:generating, false)
     broadcast_localized_to :replace, self, "messages",

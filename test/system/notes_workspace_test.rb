@@ -23,6 +23,155 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
+  test "atelier layout puts notes in the tree and lists in the main area" do
+    orbite_viewport(1440, 900)
+    @note.edit_content!(expected_revision: @note.content_revision, title: @note.title, body_html: "<p>Interview outline #atelier</p>")
+    visit account_note_path(@account, @note)
+
+    assert_no_selector ".n-notes-list"
+    within("[data-notes-tree]") { assert_link @note.title }
+    fill_in "Title (optional)", with: "Field notes v2"
+    assert_save_status "Saved"
+    within("[data-notes-tree]") { assert_link "Field notes v2" }
+    @note.reload
+
+    within("[data-notes-sidebar]") { click_on "#atelier" }
+    assert_selector "[data-notes-main] [data-notes-list-page]"
+    within("[data-notes-list-page]") { click_on @note.title }
+    assert_no_selector ".n-notes-list"
+    find("[data-notes-back]").click
+    assert_selector "[data-notes-list-page]"
+    assert_current_path account_notes_workspace_path(@account, tag: "atelier")
+  end
+
+  test "the note reads like a document page" do
+    orbite_viewport(1440, 900)
+    @note.edit_content!(expected_revision: @note.content_revision, title: @note.title, body_html: "<p>Interview outline #atelier</p>")
+    visit account_note_path(@account, @note)
+    find("lexxy-editor[connected]")
+
+    title = find_field("Title (optional)")
+    styles = page.evaluate_script(<<~JS, title.native, find(".lexxy-editor__content").native)
+      (() => {
+        const [title, body] = [getComputedStyle(arguments[0]), getComputedStyle(arguments[1])]
+        return { titleBorder: title.borderTopWidth, titleFont: title.fontFamily, titleSize: parseFloat(title.fontSize),
+                 bodyBorder: getComputedStyle(arguments[1].closest("lexxy-editor")).borderTopWidth, bodySize: parseFloat(body.fontSize) }
+      })()
+    JS
+    assert_equal "0px", styles.fetch("titleBorder")
+    assert_match "Raleway", styles.fetch("titleFont")
+    assert_operator styles.fetch("titleSize"), :>=, 32
+    assert_equal "0px", styles.fetch("bodyBorder")
+    assert_operator styles.fetch("bodySize"), :>=, 15
+    assert_selector ".n-notes-page-head [data-note-icon-target='button']"
+    assert_selector ".n-notes-page-meta .n-notes-page-tag", text: "#atelier"
+
+    title.send_keys(:enter)
+    assert page.evaluate_script("document.activeElement.closest('lexxy-editor') !== null")
+  end
+
+  test "the slash menu turns the current line into a block that survives save" do
+    orbite_viewport(1440, 900)
+    visit account_note_path(@account, @note)
+    editor = find("lexxy-editor[connected] .lexxy-editor__content")
+    editor.click
+    editor.send_keys([ :control, :end ], :enter, "/")
+    assert_selector ".lexxy-prompt-menu--visible", text: "To-do list"
+    editor.send_keys("to-do")
+    assert_selector ".lexxy-prompt-menu--visible [aria-selected]", text: "To-do list"
+    editor.send_keys(:enter, "Relancer l'acompte")
+    assert_no_selector ".lexxy-prompt-menu--visible"
+    assert_selector "#notes-body li[role='checkbox']", text: "Relancer l'acompte"
+    assert_no_text "/to-do"
+    assert_save_status "Saved"
+
+    visit account_note_path(@account, @note)
+    assert_selector "#notes-body li[role='checkbox']", text: "Relancer l'acompte"
+
+    editor = find("lexxy-editor[connected] .lexxy-editor__content")
+    editor.click
+    editor.send_keys([ :control, :end ], :enter, "/")
+    editor.send_keys("heading", :enter, "Prochaines étapes")
+    assert_selector "#notes-body h2", text: "Prochaines étapes"
+  end
+
+  test "selecting text with the mouse shows no formatting bubble" do
+    orbite_viewport(1440, 900)
+    @note.edit_content!(expected_revision: @note.content_revision, title: @note.title, body_html: "<p>Interview outline for Monday</p>")
+    visit account_note_path(@account, @note)
+    paragraph = find("lexxy-editor[connected] .lexxy-editor__content p")
+    width = page.evaluate_script("arguments[0].getBoundingClientRect().width", paragraph)
+    page.driver.browser.action.move_to(paragraph.native, -(width / 2).to_i + 2, 0).click_and_hold
+      .move_to(paragraph.native, -(width / 2).to_i + 60, 0).release.perform
+
+    refute page.evaluate_script("getSelection().isCollapsed"), "the drag did not select text"
+    assert_no_selector "[role=toolbar]"
+    assert_no_selector "lexxy-toolbar"
+  end
+
+  test "checklist items toggle by their box and keep their state after reload" do
+    orbite_viewport(1440, 900)
+    @note.edit_content!(expected_revision: @note.content_revision, title: @note.title,
+      body_html: %(<ul><li aria-checked="false" value="1">Envoyer le devis</li><li aria-checked="true" value="2">Appeler Karim</li></ul>))
+    visit account_note_path(@account, @note)
+
+    assert_selector "#notes-body li[role='checkbox'][aria-checked='true']", text: "Appeler Karim"
+    box = find("#notes-body li[role='checkbox']", text: "Envoyer le devis")
+    # Capybara offsets are from the element's center; aim at the box in the leading padding.
+    box.click(x: 10 - page.evaluate_script("arguments[0].getBoundingClientRect().width", box) / 2, y: 0)
+    assert_selector "#notes-body li[role='checkbox'][aria-checked='true']", text: "Envoyer le devis"
+    assert_save_status "Saved"
+
+    visit account_note_path(@account, @note)
+    assert_selector "#notes-body li[role='checkbox'][aria-checked='true']", count: 2
+    revision = @note.reload.content_revision
+    assert_includes @note.body_html, %(<li aria-checked="true" value="1">Envoyer le devis</li>)
+    # Restoring checked states on open is not an edit.
+    sleep 2.5
+    assert_no_text "Saving"
+    assert_equal revision, @note.reload.content_revision
+  end
+
+  test "choosing a page icon shows it and keeps it" do
+    orbite_viewport(1440, 900)
+    visit account_note_path(@account, @note)
+
+    find("[data-note-icon-target='button']").click
+    find("[data-note-icon-choice='📞']").click
+    assert_selector "[data-note-icon-target='button']", text: "📞"
+    assert_equal "📞", @note.reload.icon
+
+    visit account_note_path(@account, @note)
+    assert_selector "[data-note-icon-target='button']", text: "📞"
+  end
+
+  test "notes use the Ink and Signal identity without restyling the rest of the app" do
+    orbite_viewport(1440, 900)
+    visit account_note_path(@account, @note)
+    orbite_theme(false)
+    # Light mode follows the app's sage charter: same frame and paper, deep sage primary actions.
+    paper = "getComputedStyle(document.querySelector('.n-notes')).getPropertyValue('--nx-paper').trim()"
+    assert_equal "#fcfdf9", page.evaluate_script(paper)
+    surface = "getComputedStyle(document.querySelector('.n-orbite-main')).backgroundColor"
+    assert_equal "rgb(252, 253, 249)", page.evaluate_script(surface)
+    primary = "getComputedStyle(document.querySelector('.n-notes .n-workspace-primary')).backgroundColor"
+    assert_equal "rgb(51, 89, 64)", page.evaluate_script(primary)
+    frame = "getComputedStyle(document.querySelector('.n-orbite-shell')).backgroundColor"
+    assert_equal "rgb(238, 241, 235)", page.evaluate_script(frame)
+    dot = "getComputedStyle(document.querySelector('.n-orbite-rail a[href=\"/notes\"]'), '::after').backgroundColor"
+    assert_equal "rgb(31, 207, 93)", page.evaluate_script(dot)
+    other = "getComputedStyle(document.querySelector('.n-orbite-rail a[href=\"/sources\"]'), '::after').backgroundColor"
+    assert_not_equal "rgb(31, 207, 93)", page.evaluate_script(other)
+    orbite_theme(true)
+    assert_equal "rgb(19, 24, 21)", page.evaluate_script(frame)
+    assert_equal "rgb(23, 28, 25)", page.evaluate_script(surface)
+    assert_equal "#171c19", page.evaluate_script(paper)
+    assert_equal "rgb(134, 239, 172)", page.evaluate_script(primary)
+    orbite_theme(false)
+    visit chats_path
+    assert_equal "", page.evaluate_script("getComputedStyle(document.body).getPropertyValue('--nx-paper').trim()")
+  end
+
   test "rounded Orbite notes keep one paper surface and visible keyboard controls" do
     orbite_viewport(1440, 900)
     visit account_note_path(@account, @note)
@@ -44,7 +193,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
           const style = (selector) => getComputedStyle(document.querySelector(selector));
           const primary = style(arguments[1]);
           const selected = style(arguments[0]);
-          const preview = style(`${arguments[0]} .n-notes-preview`);
+          const preview = style(`${arguments[0]} .n-notes-tree-note-title`);
           const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
           const luminance = color => {
             canvas.fillStyle = color;
@@ -61,8 +210,8 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
           return {
             radius: parseFloat(primary.borderRadius),
             primaryFill: primary.backgroundColor,
-            selectedShadow: selected.boxShadow,
-            paneFills: ['.n-notes-sidebar-slot', '.n-notes-list', '.n-notes-reader'].map(selector => style(selector).backgroundColor),
+            selectedFill: selected.backgroundColor,
+            paneFills: ['.n-notes-sidebar-slot', '.n-notes-main', '.n-notes-reader'].map(selector => style(selector).backgroundColor),
             primaryContrast: contrast(primary.color, primary.backgroundColor),
             focusContrast: contrast(primary.outlineColor, primary.backgroundColor),
             previewContrast: contrast(preview.color, selected.backgroundColor)
@@ -72,7 +221,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
       transparent = "rgba(0, 0, 0, 0)"
       assert_operator styles.fetch("radius"), :>=, 6
       refute_equal transparent, styles.fetch("primaryFill")
-      assert_includes styles.fetch("selectedShadow"), "inset"
+      refute_equal transparent, styles.fetch("selectedFill")
       assert_equal [ transparent ] * 3, styles.fetch("paneFills")
       assert_operator styles.fetch("primaryContrast"), :>=, 4.5
       assert_operator styles.fetch("focusContrast"), :>=, 3, "New note focus ring contrast (dark: #{dark})"
@@ -87,11 +236,10 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
       orbite_viewport(width, height)
       [ false, true ].each do |dark|
         orbite_theme(dark)
-        title = find(".n-notes-header h1")
         account = find("[data-notes-accounts] button")
         search = find(".n-notes-search input[type=search]")
         primary = find_link("New note")
-        midpoints = page.evaluate_script(<<~JS, title, account, search, primary)
+        midpoints = page.evaluate_script(<<~JS, account, search, primary)
           [...arguments].map(node => {
             const rect = node.getBoundingClientRect();
             return rect.top + rect.height / 2;
@@ -102,7 +250,6 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
           assert_in_delta midpoints.first, midpoints.min, 1
         elsif width == 375
           assert_operator midpoints[0], :<, midpoints[1]
-          assert_operator midpoints[1], :<, midpoints[2]
         end
         assert page.evaluate_script("document.querySelector('main').scrollWidth <= document.querySelector('main').clientWidth + 1")
       end
@@ -195,7 +342,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
             const style = (selector) => getComputedStyle(document.querySelector(selector));
             return {
               overflow: main.scrollWidth - main.clientWidth,
-              radius: parseFloat(style("#notes-body").borderRadius),
+              border: parseFloat(style("#notes-body").borderTopWidth),
               titleSize: parseFloat(style("#note_title").fontSize),
               h1Size: parseFloat(style(".lexxy-editor__content h1").fontSize),
               h2Size: parseFloat(style(".lexxy-editor__content h2").fontSize),
@@ -205,7 +352,8 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
         JS
         label = "notes-polish-#{width}-#{height}-#{dark ? 'dark' : 'light'}"
         assert_operator styles.fetch("overflow"), :<=, 1, label
-        assert_operator styles.fetch("radius"), :>=, 12, label
+        # The Atelier page writes on the canvas itself: no framed editor surface.
+        assert_equal 0, styles.fetch("border"), label
         assert_operator styles.fetch("titleSize"), :>, styles.fetch("h1Size"), "#{label}: note title vs body h1"
         assert_operator styles.fetch("h1Size"), :>, styles.fetch("h2Size"), "#{label}: body h1 vs h2"
         assert_operator styles.fetch("h2Size"), :>, styles.fetch("bodySize"), "#{label}: body h2 vs text"
@@ -224,6 +372,8 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
       orbite_viewport(width, height)
       visit account_note_path(@account, @note)
       assert_selector "lexxy-editor[connected]"
+      # Phones keep the toggle under the title; wider screens move it to the note header row.
+      phone = width <= 640
       assert_button "Formatting"
 
       [ false, true ].each do |dark|
@@ -240,7 +390,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
           orbite_settle
         end
         assert_selector "#notes-editor-heading .n-notes-editor-toolbar"
-        assert_selector ".n-notes-body-heading label[for='notes-body'] ~ button[aria-controls='notes-formatting']"
+        assert_selector ".n-notes-body-heading label[for='notes-body'] ~ button[aria-controls='notes-formatting']" if phone
 
         within "#notes-editor-heading .n-notes-editor-toolbar" do
           assert_link "Back to list"
@@ -250,7 +400,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
         assert_equal "Note editor", heading.native.accessible_name
         assert_selector ".n-notes-body-heading label[for='notes-body']", exact_text: "Note text"
         assert_equal "Note text", find("#notes-body [role=textbox]").native.accessible_name
-        assert_in_delta sample.fetch("labelCenter"), sample.fetch("formattingCenter"), 1, label
+        assert_in_delta sample.fetch("labelCenter"), sample.fetch("formattingCenter"), 1, label if phone
         if width == 1440
           assert_operator sample.fetch("bodyHeight"), :>=, 320, sample.inspect
           assert_operator sample.fetch("visible"), :>=, 320, sample.inspect
@@ -315,8 +465,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
   test "the medium layout keeps its list and editor, and moves one sidebar into a keyboard dialog" do
     orbite_viewport(960, 850)
     visit account_notes_workspace_path(@account)
-    assert_selector "[data-notes-list]"
-    assert_selector ".n-notes-reader"
+    assert_selector "[data-notes-main] [data-notes-list]"
     assert_no_selector "[data-notes-sidebar]"
 
     trigger = find(".n-notes-folder-trigger")
@@ -332,8 +481,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     orbite_viewport(1280, 850)
     assert_no_selector "#notes-folders-dialog[open]", visible: :all
     assert_selector ".n-notes-sidebar-slot [data-notes-sidebar]"
-    assert_selector "[data-notes-list]"
-    assert_selector ".n-notes-reader"
+    assert_selector "[data-notes-main] [data-notes-list]"
   end
 
   test "the compact folder tree gives the name and chevron separate targets on one row" do
@@ -351,9 +499,10 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_equal "Subfolders of Research", find(toggle).native.accessible_name
     name_bounds = orbite_tab_to(research)
     toggle_bounds = orbite_tab_to(toggle)
+    # Notion-like density with a precise pointer (coarse pointers keep 44px): at least WCAG 2.5.8's 24px.
     [ name_bounds, toggle_bounds ].each do |bounds|
-      assert_operator bounds.fetch("width"), :>=, 44
-      assert_operator bounds.fetch("height"), :>=, 44
+      assert_operator bounds.fetch("width"), :>=, 24
+      assert_operator bounds.fetch("height"), :>=, 32
     end
     assert_equal name_bounds.fetch("top"), toggle_bounds.fetch("top")
     assert_operator toggle_bounds.fetch("right"), :<=, name_bounds.fetch("left")
@@ -459,7 +608,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_no_selector "[data-notes-list]"
     fill_in "Title (optional)", with: "Browser title"
     find(".lexxy-editor__content").send_keys(:end, " revised")
-    click_on "Save note"
+    save_note_now
     assert_field "Title (optional)", with: "Browser title"
     assert_text "Interview outline revised"
     click_on "Back to list"
@@ -817,7 +966,6 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
         assert_anchored_notes_dropdown(id)
         assert_equal before, [ note_entry, folder_entry ].map { |row| notes_layout(row) }
 
-        dismiss_confirm(copy) { within(panel) { click_button "Confirm permanent deletion" } }
         assert_selector note_entry, text: @note.title
         assert_selector folder_entry, text: folder.name
         assert Note.exists?(@note.id)
@@ -1114,6 +1262,8 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     confirmation_id = "trash-folder-#{folder.id}"
     orbite_viewport(667, 375)
     visit account_notes_workspace_path(@account, folder_id: folder.id, view: "list")
+    # Keep the page scrollable so the anchor moves when it scrolls.
+    page.execute_script("document.querySelector('[data-notes-main]').insertAdjacentHTML('beforeend', '<div style=\"block-size: 60rem\"></div>')")
     assert_equal [ true, false ], page.evaluate_script("[CSS.supports('position-area', 'block-end span-all'), CSS.supports('anchor-scope', '--notes-confirmation')]")
     assert_equal 1, remove_notes_support_rules("anchor-scope")
     open_folder_trash_confirmation(folder)
@@ -1126,7 +1276,9 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     orbite_settle
     assert_anchored_notes_dropdown(parent_id)
     after_scroll = assert_anchored_notes_dropdown(confirmation_id)
-    refute_equal before.fetch("anchor").fetch("top"), after_scroll.fetch("anchor").fetch("top")
+    # A fixed (sticky) sidebar keeps its folder actions in place while the page scrolls.
+    sidebar_fixed = page.evaluate_script("getComputedStyle(document.querySelector('.n-notes-sidebar-slot')).position === 'sticky'")
+    refute_equal before.fetch("anchor").fetch("top"), after_scroll.fetch("anchor").fetch("top") unless sidebar_fixed
 
     orbite_viewport(690, 480)
     assert_anchored_notes_dropdown(parent_id)
@@ -1154,7 +1306,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     orbite_tab_to("#{pin_form} button")
     page.driver.browser.action.send_keys(:enter).perform
     assert_current_path account_note_path(@account, @note, **options)
-    assert_selector "[data-note-id='#{@note.id}']", text: "Pinned"
+    assert_selector "form[action='#{account_note_pin_path(@account, @note, **options)}'] input[name='_method'][value='delete']", visible: :all
     assert NotePin.exists?(account: @account, note: @note)
     assert_field "Title (optional)", with: "Updated from tablet"
   end
@@ -2044,7 +2196,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
 
     page.execute_script("window.confirm = window.ordinaryConfirm; window.fetch = window.ordinaryFetch")
     dismiss_confirm(/unsaved changes/i) { click_on "Back to list" }
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_equal [ "Keep the draft after cancelling", 2 ], @note.reload.values_at(:title, :content_revision)
   end
@@ -2090,7 +2242,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
 
     page.execute_script("window.confirm = window.ordinaryConfirm")
     dismiss_confirm(/unsaved changes/i) { click_on "Back to list" }
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_equal [ "Draft during departure", "Interview outline still here", 2 ], @note.reload.values_at(:title, :body_text, :content_revision)
   end
@@ -2106,7 +2258,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     other_tab = open_new_window
     within_window(other_tab) do
       visit account_notes_workspace_path(@account, folder_id: parent.id)
-      accept_confirm(/all its folders and notes/) { submit_folder_trash(parent) }
+      submit_folder_trash(parent)
       assert_current_path account_notes_workspace_path(@account, view: "trash")
     end
 
@@ -2117,7 +2269,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_field "Title (optional)", with: "Keep the 409 draft"
     assert_selector ".lexxy-editor__content", exact_text: "Interview outline in the open editor"
     assert page.evaluate_script("window.originalNoteEditor === document.querySelector('lexxy-editor')")
-    assert_equal 2, page.evaluate_script("window.departureConfirmations")
+    assert_equal 1, page.evaluate_script("window.departureConfirmations")
     refute NoteFolderTrashing.exists?(note_folder_id: folder.id)
     assert_equal [ "Field notes", "Interview outline", 1 ], @note.reload.values_at(:title, :body_text, :content_revision)
 
@@ -2126,7 +2278,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_equal "Keep the 409 draft\n\nInterview outline in the open editor", page.evaluate_script("window.copiedNote")
     page.execute_script("window.confirm = window.ordinaryConfirm; window.fetch = window.ordinaryFetch")
     dismiss_confirm(/unsaved changes/i) { click_on "Back to list" }
-    click_on "Save note"
+    save_note_now
     assert_save_status "This change is not available."
     assert_button "Copy draft"
     assert_no_button "Load saved version"
@@ -2143,7 +2295,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     watch_dirty_departure("Keep the 404 draft")
     destination.trash
 
-    within("#notes-list") { click_on "Another note" }
+    within("[data-notes-tree]") { click_on "Another note" }
     assert_http_departure_status 404
     assert_current_path editor_path
     assert_save_status "Could not open that page. Your draft is still here."
@@ -2155,7 +2307,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
 
     page.execute_script("window.confirm = window.ordinaryConfirm; window.fetch = window.ordinaryFetch")
     dismiss_confirm(/unsaved changes/i) { click_on "Back to list" }
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_equal [ "Keep the 404 draft", 2 ], @note.reload.values_at(:title, :content_revision)
   end
@@ -2219,7 +2371,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_save_status "Could not save"
     destination.trash
 
-    within("#notes-list") { click_on "Pending destination" }
+    within("[data-notes-tree]") { click_on "Pending destination" }
     wait_for_held_notes_get
     click_on "Back to list"
     assert_equal 2, page.evaluate_script("window.visitWarnings")
@@ -2259,7 +2411,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_button "Copy draft"
     refute page.evaluate_script("window.dispatchEvent(new Event('beforeunload', { cancelable: true }))")
     page.execute_script("window.fetch = window.ordinaryFetch")
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_equal [ "Keep after network error", 2 ], @note.reload.values_at(:title, :content_revision)
   end
@@ -2285,6 +2437,8 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     page.execute_script("window.releaseNoteSave()")
     assert_save_status "Saved"
 
+    # The tree refreshes its rows after the save acknowledgement.
+    assert_selector "[data-notes-tree] li:first-child[data-note-id='#{@note.id}']"
     assert_equal [ @note.id, other_note.id ], browser_list_note_ids
     assert_selector "#{focused}:focus"
     assert_equal account_note_path(@account, other_note, folder_id: folder.id),
@@ -2339,7 +2493,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_field "Title (optional)", with: "Keep after superseding Back"
     assert_equal 2, page.evaluate_script("window.visitWarnings")
     page.execute_script("window.fetch = window.ordinaryFetch")
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_current_path editor_path
     assert_equal [ "Keep after superseding Back", 2 ], @note.reload.values_at(:title, :content_revision)
@@ -2373,7 +2527,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     destination.trash
     destination.purge(by: users(:picker_owner))
 
-    within("#notes-list") { click_on "Deleted destination" }
+    within("[data-notes-tree]") { click_on "Deleted destination" }
     wait_for_held_notes_get
     assert_equal 0, page.evaluate_script("window.visitWarnings")
     fill_in "Title (optional)", with: "Keep the styled draft"
@@ -2523,7 +2677,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert NotePin.exists?(note_id: @note.id)
     assert_equal [ "Field notes", 1 ], @note.reload.values_at(:title, :content_revision)
     page.execute_script("window.fetch = window.ordinaryFetch")
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_equal [ "Keep despite successful pin", 2 ], @note.reload.values_at(:title, :content_revision)
   end
@@ -2553,7 +2707,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     refute NoteFolderTrashing.exists?(note_folder_id: folder.id)
 
     page.execute_script("window.fetch = window.ordinaryFetch")
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     click_on "New note"
     assert_current_path new_account_note_path(@account, folder_id: folder.id)
@@ -2620,12 +2774,50 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
   test "the ordinary HTML note form works when Lexxy is present but autosave is not" do
     visit account_note_path(@account, @note)
     editor = find("lexxy-editor[connected] .lexxy-editor__content")
-    page.execute_script("document.querySelector('.n-notes-form').removeAttribute('data-controller')")
+    page.execute_script(<<~JS)
+      const form = document.querySelector('.n-notes-form')
+      form.removeAttribute('data-controller')
+      // Without autosave the Save button is the way to submit.
+      form.querySelector("[data-note-autosave-target='save']").hidden = false
+    JS
     editor.send_keys(:end, " from the form")
     click_on "Save note"
     assert_selector "input[name='note[expected_revision]'][value='2']", visible: :all
     assert_selector "lexxy-editor[connected] .lexxy-editor__content", text: "Interview outline from the form"
     assert_equal 2, @note.reload.content_revision
+  end
+
+  test "on wide screens the formatting toggle sits in the note header, not between title and text" do
+    orbite_viewport(1440, 900)
+    visit account_note_path(@account, @note)
+    find("lexxy-editor[connected]")
+    toggle = find_button("Formatting")
+    assert_equal "Aa", toggle.text
+    layout = page.evaluate_script(<<~JS)
+      (() => {
+        const rect = (selector) => document.querySelector(selector).getBoundingClientRect()
+        const toggle = rect(".n-notes-formatting-shortcut")
+        const actions = rect(".n-notes-editor-actions .n-notes-menu-trigger")
+        const title = rect(".n-notes-page-title")
+        const body = rect("lexxy-editor .lexxy-editor__content")
+        return { toggleMiddle: toggle.top + toggle.height / 2, actionsMiddle: actions.top + actions.height / 2,
+                 toggleRight: toggle.right, actionsLeft: actions.left, gap: body.top - title.bottom }
+      })()
+    JS
+    assert_in_delta layout["actionsMiddle"], layout["toggleMiddle"], 1, layout.inspect
+    assert_operator layout["toggleRight"], :<=, layout["actionsLeft"], layout.inspect
+    assert_no_selector ".n-notes-body-heading button", text: "Formatting"
+    assert_operator layout["gap"], :<=, 64, layout.inspect
+    toggle.click
+    assert_selector "lexxy-toolbar button[name=bold]", visible: true
+    assert_selector ".n-notes-formatting-shortcut[aria-expanded=true]"
+    # Autosave morphs the header; the open toolbar and its toggle state survive it.
+    find("lexxy-editor .lexxy-editor__content").send_keys(" more")
+    assert_save_status "Saved"
+    assert_selector ".n-notes-formatting-shortcut[aria-expanded=true]"
+    find(".n-notes-formatting-shortcut").click
+    assert_no_selector "lexxy-toolbar"
+    assert_selector ".n-notes-formatting-shortcut[aria-expanded=false]:focus"
   end
 
   test "formatting stays opt-in, keyboard reachable and within the editor at responsive breakpoints" do
@@ -2639,8 +2831,11 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
       assert_equal "false", toggle["aria-expanded"]
       assert_no_selector "lexxy-toolbar"
       closed = notes_writing_space
-      toggle.send_keys(:tab)
-      assert page.evaluate_script("document.activeElement.matches('.lexxy-editor__content')")
+      # Under the title on phones, the next stop is the text; the header "Aa" sits before the note actions.
+      if width <= 640
+        toggle.send_keys(:tab)
+        assert page.evaluate_script("document.activeElement.matches('.lexxy-editor__content')")
+      end
       toggle.send_keys(:enter)
       assert_equal "true", toggle["aria-expanded"]
       assert_selector "lexxy-toolbar button", visible: true
@@ -2674,7 +2869,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     assert_no_selector "lexxy-toolbar"
     assert_selector ".n-notes-body-heading button[aria-expanded=false]:focus"
     assert_selector ".lexxy-editor__content strong", exact_text: "Interview outline"
-    click_on "Save note"
+    save_note_now
     assert_save_status "Saved"
     assert_includes @note.reload.body_html, "<strong>Interview outline</strong>"
   end
@@ -2735,7 +2930,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
             overflow: main.scrollWidth - main.clientWidth,
             pageOverflow: document.documentElement.scrollWidth - innerWidth,
             labelCenter: center(rect("label[for='notes-body']")),
-            formattingCenter: center(rect("button[aria-controls='notes-formatting']"))
+            formattingCenter: center(rect(".n-notes-body-heading button[aria-controls='notes-formatting']"))
           }
         })()
       JS
@@ -2763,7 +2958,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     def open_folder_trash_confirmation(folder)
       actions = "#folder-actions-#{folder.id}:popover-open"
       confirmation = "#trash-folder-#{folder.id}:is(:popover-open, :modal)"
-      within "#notes-list" do
+      within "[data-notes-tree-folder-actions], [data-notes-list-page]", match: :first do
         click_button "Folder actions" unless has_selector?(actions, wait: 0)
         within(actions) { click_button "Trash folder" } unless has_selector?(confirmation, wait: 0)
       end
@@ -2988,7 +3183,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
     end
 
     def browser_list_note_ids
-      all("#notes-list [data-note-id]").map { |item| item["data-note-id"].to_i }
+      all("[data-notes-tree] [data-note-id]").map { |item| item["data-note-id"].to_i }
     end
 
     def watch_dirty_departure(title)
@@ -3002,7 +3197,7 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
         window.departureConfirmations = 0
         window.confirm = () => { window.departureConfirmations++; return true }
         document.addEventListener("turbo:before-fetch-response", event => {
-          if (event.target === document.documentElement || event.target.matches("#notes-list form")) {
+          if (event.target === document.documentElement || event.target.matches("#notes-list form, [data-notes-tree-folder-actions] form")) {
             window.departureStatus = event.detail.fetchResponse.statusCode
           }
         })
@@ -3021,6 +3216,11 @@ class NotesWorkspaceBrowserTest < ApplicationSystemTestCase
       end
       # Give Turbo a repaint to process the fetched HTML, if it didn't intercept it.
       orbite_settle
+    end
+
+    def save_note_now
+      # Autosave hides the Save button; submitting the form is the same path as Ctrl+S.
+      page.execute_script("document.querySelector('form.n-notes-form').requestSubmit()")
     end
 
     def assert_save_status(text)

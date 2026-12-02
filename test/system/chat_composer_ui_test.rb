@@ -13,14 +13,14 @@ class ChatComposerUiSystemTest < ApplicationSystemTestCase
     fill_in "email", with: @user.email
     fill_in "password", with: ChatAccountFixtures::PASSWORD
     click_on "Sign in"
-    assert_selector "select[name='chat[account_id]']"
+    assert_selector "[data-dashboard]"
     visit new_chat_url(model: "picker-test-model")
     assert_current_path new_chat_path, ignore_query: true
     assert_selector "lexxy-editor[connected]"
   end
 
-  test "compact PDF action uses the native uploader in both new-chat entry points" do
-    [ user_root_url(account_id: @second.id), new_chat_url(account_id: @second.id) ].each do |url|
+  test "compact PDF action uses the native uploader in new chat" do
+    [ new_chat_url(account_id: @second.id) ].each do |url|
       visit url
       assert_selector "lexxy-editor[connected]"
       with_pdf do |path|
@@ -52,9 +52,9 @@ class ChatComposerUiSystemTest < ApplicationSystemTestCase
   end
 
   [ 375, 1400 ].each do |width|
-    %w[dashboard new saved].each do |entry|
+    %w[new saved].each do |entry|
       test "Formatting mouse trigger stays stationary on #{entry} at #{width}px" do
-        urls = { "dashboard" => user_root_url(account_id: @second.id), "new" => new_chat_url(account_id: @second.id), "saved" => chat_url(chats(:picker_second_chat)) }
+        urls = { "new" => new_chat_url(account_id: @second.id), "saved" => chat_url(chats(:picker_second_chat)) }
         visit urls.fetch(entry)
         assert_selector "lexxy-editor[connected]"
         resize_composer_viewport(width)
@@ -243,7 +243,7 @@ class ChatComposerUiSystemTest < ApplicationSystemTestCase
       mcp_servers(:picker_second_tool).update!(name: "Zebra research sources #{'long-unbroken-reference-' * 24}")
 
       [ false, true ].each do |dark|
-        [ user_root_url(account_id: @first.id), new_chat_url(account_id: @second.id), chat_url(chats(:picker_second_chat)) ].each do |url|
+        [ new_chat_url(account_id: @first.id), new_chat_url(account_id: @second.id), chat_url(chats(:picker_second_chat)) ].each do |url|
           visit url
           assert_selector "lexxy-editor[connected]"
           page.current_window.resize_to(width, 844)
@@ -286,7 +286,7 @@ class ChatComposerUiSystemTest < ApplicationSystemTestCase
 
   test "Tools follows its trigger through open resize formatting and Turbo replacements" do
     [ false, true ].each do |dark|
-      visit user_root_url(account_id: @first.id)
+      visit new_chat_url(account_id: @first.id)
       assert_selector "lexxy-editor[connected]"
       set_theme(dark)
       find("[data-composer-tools] summary").click

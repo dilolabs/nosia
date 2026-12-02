@@ -1,3 +1,4 @@
+// Attach to the composer to open and close the MCP selector.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

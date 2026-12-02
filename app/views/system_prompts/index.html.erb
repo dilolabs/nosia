@@ -2,22 +2,28 @@
   <%= render "settings_tools/header", title: t("nosia.prompts.title"), description: t("nosia.settings_tools.prompts_description"), trail: settings_tool_trail(resource: t("nosia.prompts.title"), path: system_prompts_path) %>
   <%= render "settings_tools/feedback" %>
   <% if @system_prompts.any? %>
-    <ul class="n-settings-tool-rows !list-none" role="list">
+    <ul class="ds-rows ds-stagger ds-panel ds-panel-flush" role="list">
       <% @system_prompts.each do |prompt| %>
-        <li class="n-settings-tool-row" data-prompt-row>
-          <div>
-            <h2 class="n-workspace-section-title"><%= link_to prompt.account.name, system_prompt_path(prompt), class: "n-workspace-link" %></h2>
-            <p class="n-workspace-help"><%= prompt_workspace_kind(prompt) %></p>
-          </div>
-          <%= link_to t("nosia.settings_tools.prompt_open"), system_prompt_path(prompt), class: "n-workspace-link" %>
+        <li data-prompt-row>
+          <%= link_to system_prompt_path(prompt), class: "ds-row n-prompt-row", aria: { label: t("nosia.settings_tools.prompt_open_named", kind: prompt_workspace_kind(prompt), account: prompt.account.name) } do %>
+            <div class="ds-row-identity">
+              <span class="ds-row-icon"><%= icon(prompt.user_id.nil? ? "chats" : "user-circle") %></span>
+              <div class="ds-row-main">
+                <h2 class="ds-row-title"><%= prompt_workspace_kind(prompt) %></h2>
+                <p class="ds-row-detail"><%= prompt.account.name %> · <%= format_relative_time(prompt.updated_at) %></p>
+              </div>
+            </div>
+            <span class="ds-row-meta"><%= t("nosia.settings_tools.prompt_open") %><%= icon("chevron-right") %></span>
+          <% end %>
         </li>
       <% end %>
     </ul>
   <% else %>
-    <section class="n-workspace-panel">
-      <h2 class="n-workspace-section-title"><%= t("nosia.settings_tools.prompts_empty") %></h2>
-      <p class="n-workspace-help"><%= t("nosia.settings_tools.prompts_empty_help") %></p>
-      <%= link_to t("nosia.settings_tools.open_accounts"), accounts_path, class: "n-workspace-link" %>
+    <section class="ds-empty n-settings-empty">
+      <%= icon("chats") %>
+      <h2 class="ds-empty-title"><%= t("nosia.settings_tools.prompts_empty") %></h2>
+      <p><%= t("nosia.settings_tools.prompts_empty_help") %></p>
+      <%= link_to t("nosia.settings_tools.open_accounts"), accounts_path, class: "ds-btn ds-btn-secondary" %>
     </section>
   <% end %>
 </div>

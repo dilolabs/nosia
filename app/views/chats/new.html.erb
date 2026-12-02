@@ -9,7 +9,9 @@
     <section class="n-chat-start n-chat-reading-column">
       <h1 class="n-chat-title"><%= t("nosia.chat_workspace.new_title") %></h1>
       <p class="n-workspace-help"><%= t("nosia.chat_workspace.new_help") %></p>
-      <% unless @chat.account %>
+      <% if @chat.account %>
+        <%= render "chats/source_upload", chat: @chat %>
+      <% else %>
         <%= render "chats/no_account" %>
         <%= link_to t("nosia.chat_workspace.setup_account"), accounts_path, class: "n-workspace-link" %>
       <% end %>

@@ -1,16 +1,16 @@
 <%# locals: (title:, description: nil, scope_label: nil, trail: [], back_path: nil, show_new_chat: false, actions: nil, breadcrumb_label: nil) %>
 <% content_for :title, title %>
-<header class="n-workspace-header">
-  <div class="n-workspace-heading-row">
-    <div class="n-workspace-heading min-w-0">
-      <h1 class="n-workspace-title"><%= title %></h1>
+<header class="n-workspace-header ds-page-header">
+  <div class="n-workspace-heading-row ds-page-heading-row">
+    <div class="n-workspace-heading ds-page-heading">
+      <h1 class="n-workspace-title ds-page-title"><%= title %></h1>
       <% if scope_label || description.present? || trail.any? %>
-        <div class="n-workspace-context">
-          <% if scope_label %><p class="n-workspace-scope" data-workspace-scope><%= scope_label %></p><% end %>
-          <% if description.present? %><p class="n-workspace-help"><%= description %></p><% end %>
+        <div class="n-workspace-context ds-page-context">
+          <% if scope_label %><p class="n-workspace-scope ds-page-scope" data-workspace-scope><%= scope_label %></p><% end %>
+          <% if description.present? %><p class="n-workspace-help ds-page-description"><%= description %></p><% end %>
           <% if trail.any? %>
-            <nav aria-label="<%= breadcrumb_label || t('nosia.workspace.breadcrumb') %>" class="n-workspace-help">
-              <ol class="n-workspace-trail !list-none">
+            <nav aria-label="<%= breadcrumb_label || t('nosia.workspace.breadcrumb') %>" class="n-workspace-help ds-page-trail">
+              <ol class="n-workspace-trail">
                 <% trail.each_with_index do |item, index| %>
                   <% if index.positive? %><li aria-hidden="true">/</li><% end %>
                   <%= tag.li aria: { current: item[:path] ? nil : "page" } do %>
@@ -27,10 +27,12 @@
         </div>
       <% end %>
     </div>
-    <div class="n-workspace-actions">
-      <% if back_path %><%= link_to t("nosia.actions.back"), back_path, class: "n-workspace-link", data: { workspace_back: true } %><% end %>
+    <div class="n-workspace-actions ds-page-actions">
+      <% if back_path %>
+        <%= link_to back_path, class: "ds-btn ds-btn-ghost", data: { workspace_back: true } do %><%= icon("chevron-left") %><%= t("nosia.actions.back") %><% end %>
+      <% end %>
       <% if show_new_chat %>
-        <div class="hidden lg:block"><%= link_to t("nosia.nav.new_chat"), new_chat_path, class: "n-workspace-link" %></div>
+        <div class="hidden lg:block"><%= render "workspaces/new_chat_button", path: new_chat_path %></div>
       <% end %>
       <%= actions %>
     </div>

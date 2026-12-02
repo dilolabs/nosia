@@ -1,23 +1,22 @@
 <%# locals: (type:, status:, query:) %>
 <%# .sources-empty is hidden by CSS once a row is present (e.g. a live-prepended
     upload), so dropping onto an empty list doesn't leave this state lingering. %>
-<div class="sources-empty n-source-empty">
-  <%= render "sources/drop_hint" %>
+<div class="sources-empty n-source-empty ds-empty">
   <% if query.present? %>
-    <h3 class="n-workspace-section-title"><%= t("nosia.sources.empty_query", query: query) %></h3>
+    <h3 class="ds-empty-title"><%= t("nosia.sources.empty_query", query: query) %></h3>
     <%= link_to t("nosia.actions.reset"), source_index_path, class: "n-workspace-link", data: { source_reset: true } %>
   <% elsif status == "failed" || status == "pending" %>
-    <h3 class="n-workspace-section-title"><%= t("nosia.sources.empty_#{status}") %></h3>
+    <h3 class="ds-empty-title"><%= t("nosia.sources.empty_#{status}") %></h3>
     <%= link_to t("nosia.actions.reset"), source_index_path, class: "n-workspace-link", data: { source_reset: true } %>
   <% elsif status != "all" %>
-    <h3 class="n-workspace-section-title"><%= t("nosia.sources_workspace.empty_filtered") %></h3>
+    <h3 class="ds-empty-title"><%= t("nosia.sources_workspace.empty_filtered") %></h3>
     <%= link_to t("nosia.actions.reset"), source_index_path, class: "n-workspace-link", data: { source_reset: true } %>
   <% elsif type == "all" %>
-    <h3 class="n-workspace-section-title"><%= t("nosia.sources.first") %></h3>
+    <h3 class="ds-empty-title"><%= t("nosia.sources.first") %></h3>
     <p class="n-workspace-help"><%= t("nosia.sources.first_help") %></p>
     <%= link_to t("nosia.sources.add_type.document"), source_new_path(:document), class: "n-workspace-button n-workspace-primary" %>
   <% else %>
-    <h3 class="n-workspace-section-title"><%= t("nosia.sources.empty.#{type}") %></h3>
+    <h3 class="ds-empty-title"><%= t("nosia.sources.empty.#{type}") %></h3>
     <%= link_to t("nosia.sources.add_type.#{type}"), source_new_path(type), class: "n-workspace-button n-workspace-primary" %>
   <% end %>
 </div>

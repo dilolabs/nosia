@@ -8,6 +8,6 @@
   <% else %>
     <%= form.label :account_id, t("nosia.sources.account_label"), class: "n-label" %>
     <%= form.collection_select :account_id, Current.user.accounts, :id, :name,
-          { prompt: true, selected: form.object.account_id.presence || source_account&.id }, { class: "n-select" } %>
+          { prompt: true, selected: form.object.account_id.presence || source_account&.id }, { class: "n-source-account-select" } %>
   <% end %>
 </div>

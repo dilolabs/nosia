@@ -1,0 +1,20 @@
+<%# locals: (account:, chat:) %>
+<section class="n-dashboard-hero n-dashboard-reveal" data-dashboard-hero data-controller="prompt-suggestions" aria-labelledby="dashboard-title">
+  <% if multiple_accounts? %><p class="ds-page-scope n-dashboard-scope"><%= t("nosia.notes.account", name: account.name) %></p><% end %>
+  <h1 id="dashboard-title" class="n-dashboard-greeting"><%= dashboard_greeting %></h1>
+  <p class="n-dashboard-lede"><%= t("nosia.dashboard.lede") %></p>
+  <div class="n-dashboard-composer">
+    <%= render "chats/form", chat: chat, account_field: true %>
+  </div>
+  <ul class="n-dashboard-suggestions" aria-label="<%= t("nosia.dashboard.suggestions_label") %>">
+    <% DashboardsHelper::SUGGESTIONS.each do |key| %>
+      <li>
+        <button type="button" class="n-dashboard-suggestion" data-prompt-suggestion
+                data-action="prompt-suggestions#use" data-prompt-suggestions-text-param="<%= t("nosia.dashboard.suggestions.#{key}.prompt") %>">
+          <%= icon("double-quote") %>
+          <span><%= t("nosia.dashboard.suggestions.#{key}.label") %></span>
+        </button>
+      </li>
+    <% end %>
+  </ul>
+</section>

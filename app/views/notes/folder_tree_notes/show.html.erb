@@ -1,0 +1,5 @@
+<% frame_id = @page == 1 ? dom_id(@folder, :tree_notes) : "#{dom_id(@folder, :tree_notes)}_page_#{@page}" %>
+<%= turbo_frame_tag frame_id, target: "_top" do %>
+  <%= render "notes/folder_tree_notes/rows", account: @account, folder: @folder, notes: @notes, more: @more,
+             page: @page, current_note_id: @current_note_id %>
+<% end %>

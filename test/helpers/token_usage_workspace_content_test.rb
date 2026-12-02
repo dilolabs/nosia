@@ -60,7 +60,7 @@ class TokenUsageWorkspaceContentTest < ActionView::TestCase
         assert_select row, "span", text: I18n.t("nosia.usage.token_quantity", count: tokens,
           formatted_count: number_with_delimiter(tokens, locale: locale), locale: locale)
       end
-      fragment.css("[style]").each { |element| assert_match(/\Awidth: \d+%\z/, element["style"]) }
+      fragment.css("[style]").each { |element| assert_match(/\A--value: \d+%\z/, element["style"]) }
     end
   end
 

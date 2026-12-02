@@ -1,3 +1,4 @@
+// Attach to the new chat workspace. The account picker updates the composer and its available tools.
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 

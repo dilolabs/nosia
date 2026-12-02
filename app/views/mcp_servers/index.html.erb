@@ -1,14 +1,16 @@
 <% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") %>
 <div class="n-workspace n-mcp-workspace" data-mcp-workspace data-mcp-screen="servers" data-controller="mcp-busy" data-action="turbo:submit-start->mcp-busy#start turbo:submit-end->mcp-busy#finish">
-  <%= render "mcp_workspace/header", title: t("nosia.mcp.title"), actions: capture {
-    concat link_to(t("nosia.mcp_workspace.custom_add"), mcp_new_path, class: "n-workspace-button")
-    concat link_to(t("nosia.mcp_workspace.browse_catalog"), mcp_catalog_list_path, class: "n-workspace-button n-workspace-primary")
-  } %>
+  <% has_servers = @account.mcp_servers.exists? %>
+  <%= render "mcp_workspace/header", title: t("nosia.mcp.title"), actions: (capture {
+    concat link_to(safe_join([ icon("plus"), t("nosia.mcp_workspace.custom_add") ]), mcp_new_path, class: "ds-btn ds-btn-secondary")
+    concat link_to(safe_join([ icon("search"), t("nosia.mcp_workspace.browse_catalog") ]), mcp_catalog_list_path, class: "ds-btn ds-btn-primary")
+  } if has_servers) %>
   <%= render "mcp_workspace/feedback" %>
+  <% if has_servers %>
   <%= form_with url: mcp_index_path, method: :get, class: "n-mcp-filters" do %>
     <% { status: McpServer.statuses.keys + McpWorkspaceHelper::OAUTH_STATES, enabled: %w[true false], transport_type: %w[streamable sse stdio local] }.each do |key, values| %>
       <div>
-        <%= label_tag key, t(key == :enabled ? "nosia.mcp_workspace.availability" : (key == :status ? "nosia.mcp_workspace.connection_status" : "nosia.mcp.transport_type")), class: "n-mcp-label" %>
+        <%= label_tag key, t(key == :enabled ? "nosia.mcp_workspace.availability" : (key == :status ? "nosia.mcp_workspace.connection_status" : "nosia.mcp.transport_type")), class: "ds-label" %>
         <%= select_tag key, options_for_select([[t("nosia.mcp_workspace.all"), ""]] + values.map { |value|
           label = if key == :enabled
             t(value == "true" ? "nosia.mcp_workspace.enabled" : "nosia.mcp_workspace.disabled")
@@ -20,25 +22,29 @@
             t("nosia.mcp.status.#{value}")
           end
           [label, value]
-        }, params[key]), class: "n-mcp-input" %>
+        }, params[key]), class: "n-mcp-input ds-select", data: { controller: "ds-select" } %>
       </div>
     <% end %>
-    <%= submit_tag t("nosia.mcp_workspace.apply_filters"), class: "n-workspace-button" %>
-    <%= link_to t("nosia.mcp_workspace.reset"), mcp_index_path, class: "n-workspace-link" %>
+    <%= submit_tag t("nosia.mcp_workspace.apply_filters"), class: "ds-btn ds-btn-secondary" %>
+    <%= link_to t("nosia.mcp_workspace.reset"), mcp_index_path, class: "ds-btn ds-btn-ghost" %>
+  <% end %>
   <% end %>
   <% if @mcp_servers.any? %>
-    <ul class="n-mcp-rows !list-none" role="list"><%= render partial: "mcp_server", collection: @mcp_servers, as: :server %></ul>
-  <% elsif @account.mcp_servers.exists? %>
-    <section class="n-workspace-panel" data-mcp-filtered-empty>
+    <ul class="ds-rows ds-stagger ds-panel ds-panel-flush" role="list"><%= render partial: "mcp_server", collection: @mcp_servers, as: :server %></ul>
+  <% elsif has_servers %>
+    <section class="n-workspace-panel ds-panel" data-mcp-filtered-empty>
       <h2 class="n-workspace-section-title"><%= t("nosia.mcp_workspace.filtered_empty") %></h2>
       <%= link_to t("nosia.mcp_workspace.reset"), mcp_index_path, class: "n-workspace-link" %>
     </section>
   <% else %>
-    <section class="n-workspace-panel">
-      <h2 class="n-workspace-section-title"><%= t("nosia.mcp_workspace.empty") %></h2>
-      <p class="n-workspace-help"><%= t("nosia.mcp_workspace.empty_help") %></p>
-      <%= link_to t("nosia.mcp_workspace.browse_catalog"), mcp_catalog_list_path, class: "n-workspace-button n-workspace-primary" %>
-      <%= link_to t("nosia.mcp_workspace.custom_add"), mcp_new_path, class: "n-workspace-link" %>
+    <section class="ds-empty n-settings-empty" data-mcp-empty>
+      <%= icon("server") %>
+      <h2 class="ds-empty-title"><%= t("nosia.mcp_workspace.empty") %></h2>
+      <p><%= t("nosia.mcp_workspace.empty_help") %></p>
+      <div class="n-settings-empty-actions">
+        <%= link_to mcp_catalog_list_path, class: "ds-btn ds-btn-primary" do %><%= icon("search") %><%= t("nosia.mcp_workspace.browse_catalog") %><% end %>
+        <%= link_to mcp_new_path, class: "ds-btn ds-btn-secondary" do %><%= icon("plus") %><%= t("nosia.mcp_workspace.custom_add") %><% end %>
+      </div>
     </section>
   <% end %>
 </div>

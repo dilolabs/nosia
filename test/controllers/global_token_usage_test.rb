@@ -11,9 +11,9 @@ class GlobalTokenUsageTest < ActionDispatch::IntegrationTest
 
   teardown { travel_back }
 
-  test "global report and dashboard agree without changing the default account" do
+  test "global report lists authorized usage without changing the default account" do
     get user_root_path, params: { account_id: @second.id }
-    assert_select "[data-period-total][data-value='1057']"
+    assert_select "[data-period-total]", count: 0
 
     get token_usage_path, params: { account_id: @foreign.id }
     assert_response :success

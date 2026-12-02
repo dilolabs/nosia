@@ -1,156 +1,109 @@
 require "test_helper"
-require_relative "../support/dashboard_fixtures"
+require_relative "../support/account_experience_fixtures"
 
 class DashboardsControllerTest < ActionDispatch::IntegrationTest
-  include DashboardFixtures
+  include AccountExperienceFixtures
 
-  setup do
-    travel_to @report_time
-    sign_in_overview
-  end
+  setup { sign_in_overview }
 
-  teardown { travel_back }
-
-  test "authenticated root renders four panels and reads without creating records or jobs" do
-    counts = [ Chat.count, Message.count, Document.count, Prompt.count, TokenUsage.count ]
+  test "home puts the composer first and resumes active notes without creating records or jobs" do
+    previous = create_note(@first, "Previous edits")
+    latest = create_note(@first, "", "<p>Draft of the <strong>research summary</strong></p>")
+    latest.update_columns(content_updated_at: 1.hour.from_now)
+    trashed = create_note(@first, "Trashed note")
+    trashed.trash
+    create_note(@second, "Other account")
+    previous.update_columns(updated_at: 1.day.from_now)
     clear_enqueued_jobs
-    assert_no_enqueued_jobs { get user_root_path }
+
+    assert_no_difference [ "Note.count", "Chat.count", "Document.count" ] do
+      assert_no_enqueued_jobs { get user_root_path }
+    end
 
     assert_response :success
-    assert_select "[data-dashboard]", count: 1
-    assert_select ".n-dashboard-compose #chat-form[action='#{chats_path}']", count: 1
-    assert_select ".n-dashboard-shortcuts a", count: 9
-    assert_select ".n-dashboard-recent-list [data-conversation-id]", count: 5
-    assert_select "[data-period-total][data-value='1057']"
-    assert_select "[data-lifetime-total][data-value='1065']"
-
-    report = TokenUsage::Report.new(accounts: @user.accounts, now: @report_time)
-    days = css_select("details table tbody tr[data-usage-day]")
-    assert_equal report.daily_totals.keys, days.map { |row| Date.iso8601(row["data-usage-day"]) }
-    assert_equal report.daily_totals, days.to_h { |row| [ Date.iso8601(row["data-usage-day"]), row.at_css("td")["data-value"].to_i ] }
-    assert_select "#accordion-right-actions, #drawer-right", count: 0
-    assert_equal counts, [ Chat.count, Message.count, Document.count, Prompt.count, TokenUsage.count ]
+    assert_select "[data-dashboard] a[href='#{new_account_note_path(@first)}']", text: "New note"
+    assert_select "form[role=search][action='#{account_search_path(@first)}'] input[name=q]"
+    assert_select "[data-dashboard-hero] form#chat-form[action='#{chats_path}']" do
+      assert_select "input[type=hidden][name='chat[account_id]'][value='#{@first.id}']"
+      assert_select "lexxy-editor[name='chat[prompt]']"
+    end
+    assert_select "[data-dashboard-hero] button[data-prompt-suggestion]", count: 3
+    assert_equal [ latest.id.to_s, previous.id.to_s ], css_select("[data-dashboard-note]").map { |row| row["data-dashboard-note"] }
+    assert_select "a[href='#{account_note_path(@first, latest)}']", text: /Research summary/i
+    assert_select "a[href='#{account_note_path(@first, latest)}'] strong", count: 0
+    assert_select "[data-dashboard-chat] a[href='#{chat_path(experience(:chats, :overview_first_chat))}']"
+    assert_select "[data-dashboard-chat]", count: 1
+    assert_select "[data-dashboard-sources] [data-source-total]", text: SourceRow.counts_for(@first)[:total].to_s
+    assert_select "[data-dashboard-usage] svg.ds-sparkline"
   end
 
-  test "explicit composer selection preserves global totals and default-account tool destinations" do
+  test "switching accounts updates every action and excludes accounts outside memberships" do
+    note = create_note(@second, "Research notes")
     get user_root_path, params: { account_id: @second.id, model: "overview-test-model" }
 
     assert_response :success
-    assert_select "select[name='chat[account_id]'] option[selected][value='#{@second.id}']"
-    assert_select "input[name='chat[model]'][value='overview-test-model']"
-    assert_select "[data-period-total][data-value='1057']"
-    expected = { accounts: accounts_path, notes: account_notes_workspace_path(@first), sources: sources_path, usage: token_usage_path,
-      profile: profile_path, skills: agent_skills_path, tokens: api_tokens_path,
-      mcp: mcp_servers_path, prompts: system_prompts_path }
-    expected.each do |key, path|
-      assert_select ".n-dashboard-shortcuts a[data-dashboard-destination='#{key}'][href='#{path}']", count: 1
+    assert_select "#workspace-account-menu button[aria-current=true]", text: /#{Regexp.escape(@second.name)}/
+    assert_select "[data-dashboard] a[href='#{new_account_note_path(@second)}']"
+    assert_select "[data-dashboard] form[action='#{account_search_path(@second)}']"
+    assert_select "[data-dashboard] a[href='#{account_note_path(@second, note)}']"
+    assert_select "[data-dashboard-chat]", count: 3
+    [ :overview_first_chat, :overview_member_chat, :overview_foreign_chat, :overview_child_chat ].each do |key|
+      assert_select "[data-dashboard-chat='#{experience(:chats, key).id}']", count: 0
     end
-    %w[notes sources skills mcp].each do |key|
-      assert_select "[data-dashboard-destination='#{key}']", text: /#{Regexp.escape(@first.name)}/
-    end
+    assert_select "[data-dashboard-hero] input[name='chat[account_id]'][value='#{@second.id}']"
+    assert_select "[data-dashboard-hero] input[name='chat[model]'][value='overview-test-model']"
+    assert_select "[data-dashboard-sources] [data-source-total]", text: SourceRow.counts_for(@second)[:total].to_s
+    assert_select "#workspace-account-menu input[name=account_id][value='#{@foreign.id}']", count: 0
     assert_equal @first, @user.first_account
-    assert_select ".n-dashboard-compose [data-controller=dropzone][data-dropzone-account-id-value='#{@second.id}']"
-    assert_select ".n-dashboard-compose [data-dropzone-target=container]", text: "Upload knowledge sources"
+
+    get user_root_path, params: { account_id: @foreign.id }
+    assert_response :not_found
   end
 
-  test "composer preserves desktop new chat navigation in both locales without restoring drawers" do
-    %i[en fr].each do |locale|
-      get user_root_path, params: { account_id: @second.id, model: "overview-test-model" },
-        headers: { "Accept-Language" => locale.to_s }
-
-      assert_response :success
-      assert_select ".n-dashboard-compose .n-dashboard-section-heading > .hidden[class~='lg:block'] > a.n-dashboard-link[href='#{new_chat_path}']",
-        text: I18n.t("nosia.nav.new_chat", locale: locale), count: 1
-      assert_select "#accordion-right-actions, #drawer-right", count: 0
-      assert_equal @first, @user.first_account
-    end
-  end
-
-  test "recent previews are personal escaped bounded and unchanged in storage" do
-    chat = experience(:chats, :overview_first_chat)
-    message = experience(:messages, :overview_first_question)
-    content = "Résumé détaillé " * 30
-    message.update_columns(content: content)
-    chat.update_columns(updated_at: @report_time)
-    @first.update_columns(name: "<script>Research</script>")
-
-    get user_root_path
-
-    assert_select "[data-conversation-id='#{chat.id}'] a", text: "#{content.strip[0, 119]}…"
-    assert_select "main script", count: 0
-    assert_select "[data-conversation-id='#{experience(:chats, :overview_member_chat).id}']", count: 0
-    assert_select "[data-conversation-id='#{experience(:chats, :overview_foreign_chat).id}']", count: 0
-    assert_select "[data-conversation-id='#{experience(:chats, :overview_child_chat).id}']", count: 0
-    assert_equal content, message.reload.content
-
-    experience(:account_users, :overview_owner_second).destroy!
-    get user_root_path
-
-    assert_select ".n-dashboard-recent-list [data-conversation-id]", count: 1
-    assert_select "[data-period-total][data-value='12']"
-  end
-
-  test "no-account users can use the dashboard and all shortcut tiles remain actionable" do
+  test "no-account users are directed to account setup" do
     sign_in_overview(experience(:users, :overview_no_account))
-
     get user_root_path
 
     assert_response :success
-    assert_select "[data-chat-no-account]", count: 1
-    assert_select "lexxy-editor, [data-controller=dropzone]", count: 0
-    assert_select "[data-period-total][data-value='0']"
-    assert_select ".n-dashboard-shortcuts a", count: 9
-    assert_select "[data-dashboard-destination='notes'][href='#{notes_entry_path}']"
-    %w[sources skills mcp].each do |key|
-      assert_select "[data-dashboard-destination='#{key}'][href='#{accounts_path}']"
-    end
-    assert_select "[data-dashboard-destination='profile'][href='#{profile_path}']"
-    assert_select ".n-dashboard-recent-list [data-conversation-id]", count: 0
+    assert_select "[data-dashboard] a.ds-btn-primary[href='#{accounts_path}']", text: "Set up an account"
+    assert_select "[data-dashboard] form, [data-dashboard-note]", count: 0
   end
 
-  test "both locales render dashboard labels without missing translations" do
+  test "an empty account shows capture and guidance in both locales" do
     %i[en fr].each do |locale|
       get user_root_path, headers: { "Accept-Language" => locale.to_s }
 
       assert_response :success
-      assert_select "h1", text: I18n.t("nosia.dashboard.welcome", locale: locale)
-      assert_select "a[data-dashboard-destination='mcp']", text: /#{Regexp.escape(I18n.t("nosia.dashboard.destinations.mcp", locale: locale))}/
-      { "period-total" => 1057, "period-input" => 952, "period-output" => 105, "lifetime-total" => 1065 }.each do |attribute, value|
-        assert_select "[data-#{attribute}]", text: ActiveSupport::NumberHelper.number_to_delimited(value, locale: locale)
-      end
+      assert_select "[data-dashboard] h1", text: /#{Regexp.union(%w[morning afternoon evening].map { |part| I18n.t("nosia.dashboard.greeting.#{part}", locale: locale) })}/
+      assert_select "[data-dashboard] p", text: I18n.t("nosia.dashboard.empty_notes", locale: locale)
+      assert_select "[data-dashboard] a[href='#{new_account_note_path(@first)}']",
+        text: I18n.t("nosia.notes.new_note", locale: locale)
       refute_match(/translation missing|missing translation/i, response.body)
     end
   end
 
-  test "members with no usage or conversations still have a composer and useful empty panels" do
-    user = experience(:users, :overview_no_account)
-    experience(:account_users, :overview_member_second).update_columns(user_id: user.id, account_id: @empty.id)
-    sign_in_overview(user)
-
-    get user_root_path
-
-    assert_response :success
-    assert_select "lexxy-editor", count: 1
-    assert_select "[data-chat-no-account]", count: 0
-    assert_select "[data-period-total][data-value='0']"
-    assert_select "[data-lifetime-total][data-value='0']"
-    assert_select ".n-dashboard-recent-list [data-conversation-id]", count: 0
-    assert_select "p", text: I18n.t("nosia.dashboard.no_conversations")
-    assert_select "[data-dashboard-destination='sources'][href='#{sources_path}']"
-  end
-
-  test "signed-out root remains unchanged and new chat owns initially closed history" do
-    get new_chat_path
-    assert_select "#accordion-right-actions, #drawer-right", count: 0
-    assert_select "dialog#chat-history:not([open])", count: 1
-    assert_select ".n-chat-header #workspace-history-trigger, .n-chat-header [aria-controls=chat-history]", count: 0
-    assert_select "#workspace-history-rail-trigger[aria-controls=chat-history], [data-orbite-composer-navigation][aria-controls=chat-history]", count: 2
-
+  test "signed-out root continues to show sign-in" do
     delete logout_path
     get root_path
 
     assert_response :success
     assert_select "[data-dashboard]", count: 0
     assert_select "form[action='#{login_path}']", count: 1
+  end
+
+  private
+    def create_note(account, title, body_html = "")
+      Note.save_draft!(account: account, folder: account.general_note_folder, draft_key: SecureRandom.uuid, title: title, body_html: body_html)
+    end
+
+  test "the workspace column counts sources by status and links to the filtered list" do
+    get user_root_path, params: { account_id: @second.id }
+    counts = SourceRow.counts_for(@second)
+
+    SourceRow::STATUSES.each do |status|
+      assert_select "[data-dashboard-sources] a[href='#{account_sources_path(@second, status: status)}']" do
+        assert_select "[data-source-status-count]", text: counts[:by_status][status].to_s
+      end
+    end
   end
 end

@@ -31,7 +31,7 @@ module Sources
       respond_to do |format|
         if @website.save
           CrawlWebsiteUrlJob.perform_later(@website.id)
-          format.html { redirect_to source_response_path(@website), notice: t("nosia.sources.websites.created") }
+          format.html { redirect_to source_created_path(@website), notice: t("nosia.sources.websites.created") }
           format.json { render :show, status: :created, location: source_response_path(@website) }
         else
           format.html { render :new, status: :unprocessable_entity }

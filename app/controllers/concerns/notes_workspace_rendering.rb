@@ -110,7 +110,6 @@ module NotesWorkspaceRendering
 
     def render_workspace(screen: nil, status: :ok, import_id: nil)
       discard_stale_list_filters unless reading_workspace?
-      @membership_accounts = Current.user.accounts.order(:name, :id)
       load_workspace(screen || workspace_screen)
       load_import_report(import_id) if import_id && @selected_folder && @screen != "trash"
       render "notes/workspaces/show", formats: [ :html ], status:

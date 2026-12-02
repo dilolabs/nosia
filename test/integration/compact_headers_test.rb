@@ -19,7 +19,7 @@ class CompactHeadersTest < ActionDispatch::IntegrationTest
       assert_select ".n-orbite-rail", count: 1
       assert_select "[data-application-header]", count: 0
       assert_select ".n-orbite-rail > a.n-orbite-logo[href='#{root_path}'][aria-label]", count: 1 do
-        assert_select "img[src*='nosia-logo'][alt=''][aria-hidden='true']", count: 1
+        assert_select "img[src$='/icon.png'][alt='']", count: 1
       end
       if [ new_chat_path, chat_path(@chat) ].include?(path)
         assert_select "main#application-page.n-chat-main .n-orbite-reading#application-scroll[data-application-scroll]", count: 1
@@ -41,8 +41,8 @@ class CompactHeadersTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "[data-application-scroll]", count: 1
-    assert_select "[data-application-scroll] > nav[data-application-header]", count: 1
-    assert_select "[data-application-scroll] main", count: 1
+    assert_select "main[data-application-scroll] .ds-auth .ds-auth-utilities", count: 1
+    assert_select "main", count: 1
     assert_select "form[action='#{login_path}']", count: 1
     assert_select "#theme-toggle", count: 1
     assert_select "#language_preference_locale", count: 1
@@ -67,9 +67,9 @@ class CompactHeadersTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "#application-scroll > .n-chat-header", count: 1
-      assert_select ".n-chat-header > section#chat-usage-details[aria-labelledby=chat-usage-summary]", count: 1 do
-        assert_select "h2#chat-usage-summary:not([tabindex])", text: I18n.t("nosia.chat_workspace.usage_details", locale: locale), count: 1
-        assert_select "summary, details, [data-chat-detail], [open], [hidden]", count: 0
+      assert_select ".n-chat-header > details#chat-usage-details[data-chat-detail]:not([open])", count: 1 do
+        assert_select "summary#chat-usage-summary:not([tabindex])", text: I18n.t("nosia.chat_workspace.usage_details", locale: locale), count: 1
+        assert_select "summary", count: 1
         assert_select "##{dom_id(@chat, :token_totals)}", count: 1
         assert_select "[data-chat-total-input]", text: "125"
         assert_select "[data-chat-total-output]", text: "24"
@@ -93,7 +93,7 @@ class CompactHeadersTest < ActionDispatch::IntegrationTest
     assert_select "#workspace-history-rail-trigger, [data-orbite-composer-navigation]", count: 2
     assert_select ".n-chat-header a[href='#{new_chat_path}'], .n-chat-header .n-workspace-actions", count: 0
     assert_select "#chat-history > .n-orbite-navigation-actions > a[href='#{new_chat_path}']", text: I18n.t("nosia.chat_workspace.new_chat"), count: 1
-    assert_select ".n-chat-header > section#chat-usage-details", count: 1 do
+    assert_select ".n-chat-header > details#chat-usage-details", count: 1 do
       assert_select "##{dom_id(@chat, :token_totals)}", count: 1
     end
   end

@@ -12,7 +12,7 @@
            data-note-import-status-progress-value="<%= t("nosia.notes.imports.progress", uploaded: "%{uploaded}", total: "%{total}") %>"
            data-action="turbo:visit@document->note-import-status#stop pagehide@window->note-import-status#stop pageshow@window->note-import-status#schedule"
          <% end %>>
-  <header class="n-notes-identity"><h1><%= t("nosia.notes.imports.status_title") %></h1></header>
+  <header class="n-notes-identity"><h1 class="ds-page-title"><%= t("nosia.notes.imports.status_title") %></h1></header>
   <div role="status">
     <p data-note-import-status-target="message"><%= progress.fetch(:message) %></p>
     <p data-note-import-status-target="progress"><%= t("nosia.notes.imports.progress", uploaded: progress.fetch(:uploaded_count), total: progress.fetch(:total)) %></p>

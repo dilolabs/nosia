@@ -1,0 +1,36 @@
+<%# locals: (title:, description:, specimen: false) %>
+<section class="ds-auth <%= "ds-guide-auth" if specimen %>">
+  <div class="ds-auth-top">
+    <div class="ds-auth-brand">
+      <%= image_tag "/icon.png", alt: "", width: 28, height: 28 %>
+      <span><%= t("nosia.auth.brand") %></span>
+    </div>
+    <% unless specimen %>
+      <div class="ds-auth-utilities"><%= render "application/orbite_utilities" %></div>
+    <% end %>
+  </div>
+  <div class="ds-auth-layout">
+    <div class="ds-auth-stage">
+      <p class="ds-auth-statement"><%= t("nosia.auth.workspace_statement") %></p>
+      <div class="ds-auth-art" aria-hidden="true">
+        <span></span><span></span><span><%= image_tag "/icon.png", alt: "", width: 64, height: 64 %></span>
+      </div>
+    </div>
+    <div class="ds-auth-card">
+      <% if specimen %>
+        <h3 class="ds-auth-title"><%= title %></h3>
+      <% else %>
+        <h1 class="ds-auth-title"><%= title %></h1>
+      <% end %>
+      <p class="ds-auth-lede"><%= description %></p>
+      <% unless specimen %>
+        <% if flash[:alert] || flash[:notice] %>
+          <div class="ds-alert <%= flash[:alert] ? "ds-alert-danger" : "ds-alert-success" %>" role="<%= flash[:alert] ? "alert" : "status" %>">
+            <%= icon(flash[:alert] ? "circle-alert" : "circle-check") %><p><%= flash[:alert] || flash[:notice] %></p>
+          </div>
+        <% end %>
+      <% end %>
+      <%= yield %>
+    </div>
+  </div>
+</section>

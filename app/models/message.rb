@@ -8,7 +8,8 @@ class Message < ApplicationRecord
 
   scope :for_user, -> { without_system_prompts.with_content.without_tool_calls }
   scope :without_system_prompts, -> { where.not(role: [ :system, :tool ]) }
-  scope :with_content, -> { where("role != 10 OR (role = 10 AND content IS NOT NULL AND content != '')") }
+  # Assistant turns that failed have no content but stay visible as a retryable notice.
+  scope :with_content, -> { where("role != 10 OR (role = 10 AND ((content IS NOT NULL AND content != '') OR messages.metadata ->> 'generation_error' IS NOT NULL))") }
   scope :without_tool_calls, -> {
     left_joins(:ruby_llm_tool_calls)
       .where("messages.role != 30 OR ruby_llm_tool_calls.id IS NULL")
@@ -209,14 +210,18 @@ class Message < ApplicationRecord
     update!(attached_website_ids: ids) if ids != attached_website_ids
   end
 
-  # Helper to check if it's an error message
+  # An assistant turn the provider could not answer ("unavailable" or "failed", see Chat#fail_generation!).
   def error?
-    false
+    generation_error.present?
   end
 
-  # Helper to get the original message for retry
+  def generation_error
+    metadata["generation_error"]
+  end
+
+  # The question to send again from the error notice.
   def retryable?
-    false
+    error? && metadata["original_question"].present?
   end
 
   private

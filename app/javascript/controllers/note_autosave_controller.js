@@ -1,13 +1,14 @@
+// Attach to the note editor to save meaningful edits and update the matching Notes regions.
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import NoteDeparture from "controllers/note_departure"
 
 const IDLE_MS = 600
-const REGIONS = ["notes-list", "notes-sidebar", "notes-editor-heading", "notes-header-actions"]
+const REGIONS = ["notes-sidebar", "notes-editor-heading", "notes-header-actions"]
 const MEANINGFUL_TEXT = /[^\p{White_Space}\p{Cc}\p{Cf}]/u
 
 export default class extends Controller {
-  static targets = ["editor", "title", "revision", "formatting", "status", "retry", "copy", "load", "copyStatus", "copyText"]
+  static targets = ["editor", "title", "revision", "formatting", "status", "retry", "copy", "load", "copyStatus", "copyText", "save"]
   static values = { messages: Object, recovered: Boolean }
 
   connect() {
@@ -20,11 +21,13 @@ export default class extends Controller {
       onFailure: (message) => this.#departureFailed(message),
       onReturn: () => this.#replaceLocation()
     })
+    document.addEventListener("click", this.#toggleFromShortcut)
     if (this.editorTarget.editor?.getRootElement()) this.hydrate()
     if (this.recoveredValue) this.#markDirty()
   }
 
   disconnect() {
+    document.removeEventListener("click", this.#toggleFromShortcut)
     clearTimeout(this.timer)
     this.request?.abort()
     this.request = null
@@ -39,6 +42,7 @@ export default class extends Controller {
     const toolbar = this.editorTarget.toolbarElement
     toolbar.id = this.formattingTarget.getAttribute("aria-controls")
     this.formattingTarget.hidden = false
+    if (this.hasSaveTarget) this.saveTarget.hidden = true
     this.editorTarget.editorContentElement.classList.add("lexxy-content")
     this.content = this.#readContent()
   }
@@ -46,6 +50,7 @@ export default class extends Controller {
   toggleFormatting() {
     const open = this.element.toggleAttribute("data-formatting-open")
     this.formattingTarget.setAttribute("aria-expanded", open)
+    this.#shortcut?.setAttribute("aria-expanded", open)
     const toolbar = this.editorTarget.toolbarElement
     if (open) {
       // Lexxy's buttons are not tabbable until its content first gets focus.
@@ -56,12 +61,32 @@ export default class extends Controller {
       }
     } else {
       toolbar.closeDropdowns()
-      this.formattingTarget.focus()
+      // Return focus to whichever toggle this screen shows: under the title on phones, "Aa" in the header otherwise.
+      const visible = [this.formattingTarget, this.#shortcut].find(toggle => toggle?.getClientRects().length)
+      ;(visible || this.formattingTarget).focus()
     }
   }
 
+  #toggleFromShortcut = (event) => {
+    if (this.content && event.target.closest?.("[data-notes-formatting-shortcut]") === this.#shortcut) this.toggleFormatting()
+  }
+
+  get #shortcut() {
+    return this.workspace?.querySelector("[data-notes-formatting-shortcut]")
+  }
+
+  // Restoring saved checklist states on open is not an edit: adopt it as the baseline.
+  pauseForRestore() {
+    this.restoring = true
+  }
+
+  rebaseline() {
+    this.restoring = false
+    if (this.content && !this.dirty) this.content = this.#readContent()
+  }
+
   changed(event) {
-    if (!this.content || (event.target !== this.titleTarget && !this.editorTarget.contains(event.target))) return
+    if (this.restoring || !this.content || (event.target !== this.titleTarget && !this.editorTarget.contains(event.target))) return
 
     const content = this.#readContent()
     if (content.title === this.content.title && content.body === this.content.body) return
@@ -254,6 +279,7 @@ export default class extends Controller {
 
   #preserveInteraction = (event) => {
     const { attributeName, mutationType } = event.detail
+    if (attributeName === "aria-expanded" && event.target.matches("[data-notes-formatting-shortcut]")) return event.preventDefault()
     if (mutationType === "remove" &&
         ((attributeName === "open" && event.target.matches("details")) ||
           (attributeName === "aria-haspopup" && event.target.matches(".n-notes-folder-trigger")))) event.preventDefault()

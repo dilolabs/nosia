@@ -1,3 +1,4 @@
+// Attach to the upload surface with container, input, and list targets and translated messages.
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
@@ -129,24 +130,14 @@ export default class extends Controller {
     li.dataset.uploadStatus = status;
     li.className = this._entryClassName();
 
-    // Status mark (icon + color)
+    // Status mark: its look follows li[data-upload-status] (.ds-upload-mark in design_system_content.css).
     const statusMark = document.createElement("span");
-    statusMark.className = "status-mark flex-shrink-0 w-4 h-4 rounded-full border-2";
-    if (status === "pending") {
-      statusMark.classList.add("border-neutral-300", "dark:border-neutral-600");
-    } else if (status === "uploading") {
-      statusMark.classList.add("border-blue-500", "animate-pulse");
-    } else if (status === "success") {
-      statusMark.classList.add("bg-green-500", "border-green-500");
-      statusMark.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`;
-    } else if (status === "error") {
-      statusMark.classList.add("bg-red-500", "border-red-500");
-      statusMark.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
-    }
+    statusMark.className = "status-mark ds-upload-mark";
+    statusMark.setAttribute("aria-hidden", "true");
 
     // File name
     const fileName = document.createElement("span");
-    fileName.className = "file-name truncate flex-1 text-neutral-700 dark:text-neutral-200";
+    fileName.className = "file-name ds-upload-name";
     fileName.textContent = file.name;
 
     li.appendChild(statusMark);
@@ -165,7 +156,7 @@ export default class extends Controller {
       removeBtn.type = "button";
       removeBtn.setAttribute("aria-label", this.messagesValue.remove);
       removeBtn.dataset.action = "dropzone#removeFile";
-      removeBtn.className = "remove-btn flex-shrink-0 w-5 h-5 rounded-full hover:bg-neutral-200 dark:hover:bg-neutral-600 flex items-center justify-center text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300";
+      removeBtn.className = "remove-btn ds-upload-remove";
       removeBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
       li.appendChild(removeBtn);
 
@@ -174,7 +165,7 @@ export default class extends Controller {
         const retryBtn = document.createElement("button");
         retryBtn.type = "button";
         retryBtn.dataset.action = "dropzone#retryFile";
-        retryBtn.className = "retry-btn flex-shrink-0 text-xs text-blue-600 hover:text-blue-800 dark:hover:text-blue-400 ml-2";
+        retryBtn.className = "retry-btn ds-link";
         retryBtn.textContent = this.messagesValue.retry;
         li.appendChild(retryBtn);
       }
@@ -187,17 +178,14 @@ export default class extends Controller {
   }
 
   _entryClassName() {
-    if (this.variantValue === "dashboard") {
-      return "flex items-center gap-2 px-3 py-2 rounded-lg bg-neutral-50 dark:bg-neutral-700/50 text-sm";
-    }
-    return "flex items-center gap-2 px-2 py-1.5 text-sm text-neutral-700 dark:text-neutral-200";
+    return this.variantValue === "dashboard" ? "ds-upload" : "ds-upload ds-upload-plain";
   }
 
   _showValidationError(file) {
     const li = document.createElement("li");
     li.dataset.fileName = file.name;
     li.dataset.uploadStatus = "error";
-    li.className = "flex items-center gap-2 px-3 py-2 rounded-lg bg-red-50 dark:bg-red-900/30 text-sm text-red-700 dark:text-red-300";
+    li.className = "ds-upload ds-upload-error";
 
     const message = document.createElement("span");
     message.setAttribute("role", "alert");
@@ -231,7 +219,7 @@ export default class extends Controller {
       entry.dataset.uploadStatus = "uploading";
       const statusMark = entry.querySelector(".status-mark");
       if (statusMark) {
-        statusMark.className = "status-mark flex-shrink-0 w-4 h-4 rounded-full border-2 border-blue-500 animate-pulse";
+        statusMark.className = "status-mark ds-upload-mark";
       }
     }
 

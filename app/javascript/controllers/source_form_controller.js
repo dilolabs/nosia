@@ -1,3 +1,4 @@
+// Attach to a source form to focus its error summary or the requested input after Turbo renders.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

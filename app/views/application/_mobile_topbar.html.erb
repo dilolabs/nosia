@@ -1,0 +1,20 @@
+<%# locals: (account:) %>
+<%# Phones only: the rail is hidden, so the logo, the page and the account sit in a top bar. %>
+<header class="n-mobile-topbar" data-mobile-topbar>
+  <%= link_to root_path, class: "n-mobile-topbar-logo", aria: { label: t("nosia.nav.home_page") } do %>
+    <%= image_tag "/icon.png", alt: "", width: 24, height: 24 %>
+  <% end %>
+  <p class="n-mobile-topbar-title"><%= content_for(:title).presence || "Nosia" %></p>
+  <% if account && multiple_accounts? %>
+    <%= render "application/workspace_account_picker", id: "topbar-workspace-account", account: account, mode: "topbar" %>
+  <% end %>
+  <% if chat_workspace_page? %>
+    <%# Conversations have no tab bar: this opens the sheet with the history and the menu. %>
+    <button id="workspace-mobile-trigger" type="button" class="n-orbite-control ds-rail-item n-mobile-topbar-menu"
+            aria-controls="chat-history" aria-haspopup="dialog" aria-expanded="false"
+            data-workspace-navigation-target="trigger" data-action="workspace-navigation#toggle">
+      <%= icon("history") %>
+      <span class="sr-only"><%= t("nosia.orbite.navigation") %></span>
+    </button>
+  <% end %>
+</header>

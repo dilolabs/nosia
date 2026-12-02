@@ -7,6 +7,17 @@ fr:
       history: Historique
       history_title: Historique des conversations
       history_help: Vos conversations dans les comptes auxquels vous avez accès.
+      history_search: "Rechercher dans les conversations"
+      history_search_placeholder: "Rechercher une conversation…"
+      history_no_match: "Aucune conversation ne correspond."
+      history_keys_move: "↑↓ pour se déplacer"
+      history_keys_open: "↵ pour ouvrir"
+      history_keys_close: "échap pour fermer"
+      history_groups:
+        today: "Aujourd’hui"
+        yesterday: "Hier"
+        week: "7 derniers jours"
+        older: "Plus ancien"
       no_history: Aucune conversation pour le moment.
       current: Conversation en cours
       close: Fermer
@@ -23,6 +34,8 @@ fr:
       setup_account: Configurer un compte
       retry: Réessayer
       delete_title: Supprimer cette conversation ?
+      history_delete_label: "Supprimer la conversation « %{title} »"
+      history_delete_description: "« %{title} » et tous ses messages seront définitivement supprimés."
       delete_description: Cette conversation et tous ses messages seront définitivement supprimés. Cette action est irréversible.
       cancel: Annuler
       deleting: Suppression…

@@ -1,0 +1,23 @@
+<dialog id="design-history-palette" class="ds-palette" aria-label="<%= t("nosia.chat_workspace.history_title") %>"
+        data-controller="history-palette" data-design-specimen-target="palette"
+        data-action="click->design-specimen#dialogClick">
+  <%= render "chats/history_search", id: "design-history-search", specimen: true %>
+  <div class="ds-palette-results">
+    <% { today: ["history_contract", 2.hours.ago], yesterday: ["history_onboarding", 1.day.ago], week: ["history_pricing", 5.days.ago] }.each do |group, (key, time)| %>
+      <section class="ds-palette-group" aria-labelledby="design-history-<%= group %>" data-history-palette-target="group">
+        <h4 id="design-history-<%= group %>" class="ds-palette-heading"><%= t("nosia.chat_workspace.history_groups.#{group}") %></h4>
+        <ul class="ds-navlist">
+          <li>
+            <%= link_to "#design-chat", class: "ds-navlist-item", aria: { current: ("page" if group == :today) },
+                data: { history_palette_target: "item", design_close: true } do %>
+              <span class="ds-navlist-title"><%= t("nosia.design.chat.#{key}") %></span>
+              <span class="ds-navlist-meta"><span><%= t("nosia.design.chat.history_account") %></span><%= format_relative_time(time) %></span>
+            <% end %>
+          </li>
+        </ul>
+      </section>
+    <% end %>
+    <p class="ds-palette-empty" hidden data-history-palette-target="empty"><%= t("nosia.chat_workspace.history_no_match") %></p>
+  </div>
+  <%= render "chats/history_shortcuts" %>
+</dialog>

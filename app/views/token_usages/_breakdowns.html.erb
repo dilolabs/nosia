@@ -1,6 +1,6 @@
 <%# locals: (green_summary:, tokens_by_kind:) %>
 <% max_model = green_summary[:models].map { |entry| entry[:tokens] }.max.to_f; max_kind = tokens_by_kind.values.max.to_f %>
-<section class="n-workspace-panel" aria-labelledby="usage-breakdowns-title">
+<section class="n-workspace-panel ds-panel" aria-labelledby="usage-breakdowns-title">
   <h2 id="usage-breakdowns-title" class="n-workspace-section-title"><%= t("nosia.usage_workspace.lifetime_breakdowns") %></h2>
   <div class="n-usage-breakdowns">
     <section aria-labelledby="usage-models-title" data-usage-models>
@@ -9,7 +9,7 @@
         <% green_summary[:models].each do |entry| %>
           <li data-usage-model="<%= entry[:model_id] %>" data-value="<%= entry[:tokens] %>">
             <div class="n-usage-row"><span><%= entry[:model_id] %></span><span><%= t("nosia.usage.token_quantity", count: entry[:tokens], formatted_count: number_with_delimiter(entry[:tokens])) %></span></div>
-            <div class="n-usage-bar" aria-hidden="true"><div style="width: <%= max_model.zero? ? 0 : (entry[:tokens].to_f / max_model * 100).round %>%"></div></div>
+            <div class="n-usage-bar ds-bar" aria-hidden="true"><div class="ds-bar-fill" style="--value: <%= max_model.zero? ? 0 : (entry[:tokens].to_f / max_model * 100).round %>%"></div></div>
             <p class="n-workspace-help"><%= number_with_precision(entry[:kwh], precision: 6) %> kWh<%= entry[:fallback] ? "*" : "" %></p>
             <% if entry[:fallback] %>
               <p class="n-workspace-help" data-usage-model-fallback><%= t("nosia.usage_workspace.fallback") %></p>
@@ -27,7 +27,7 @@
         <% tokens_by_kind.each do |kind, tokens| %>
           <li data-usage-kind="<%= kind %>" data-value="<%= tokens %>">
             <div class="n-usage-row"><span class="capitalize"><%= t("nosia.usage.kinds.#{kind}") %></span><span><%= t("nosia.usage.token_quantity", count: tokens, formatted_count: number_with_delimiter(tokens)) %></span></div>
-            <div class="n-usage-bar" aria-hidden="true"><div style="width: <%= max_kind.zero? ? 0 : (tokens.to_f / max_kind * 100).round %>%"></div></div>
+            <div class="n-usage-bar ds-bar" aria-hidden="true"><div class="ds-bar-fill" style="--value: <%= max_kind.zero? ? 0 : (tokens.to_f / max_kind * 100).round %>%"></div></div>
           </li>
         <% end %>
         <% if tokens_by_kind.empty? %>

@@ -1,1 +1,9 @@
-<%= render "sources/detail", record: @document, content: capture { render "sources/documents/preview", document: @document } %>
+<% details = capture do %>
+  <% if @document.file.attached? %>
+    <dt><%= t("nosia.sources_workspace.file_label") %></dt>
+    <dd><%= @document.file.filename.to_s %></dd>
+    <dt><%= t("nosia.sources_workspace.size_label") %></dt>
+    <dd><%= number_to_human_size(@document.file.byte_size) %></dd>
+  <% end %>
+<% end %>
+<%= render "sources/detail", record: @document, content: capture { render "sources/documents/preview", document: @document }, details: details %>

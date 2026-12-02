@@ -44,9 +44,9 @@ class ApiTokensTest < ApplicationSystemTestCase
         assert layout.fetch("accountFits"), "The complete account name must wrap: #{layout}"
       end
 
-      accept_confirm I18n.t("nosia.settings_tools.revoke_confirm", locale: :en, name: @token.name, account: @first.name) do
-        find("form[action='#{api_token_path(@token)}']").click_button "Revoke token"
-      end
+      find("form[action='#{api_token_path(@token)}']").click_button "Revoke token"
+      assert_selector "#app-confirmation:modal p", text: I18n.t("nosia.settings_tools.revoke_confirm", locale: :en, name: @token.name, account: @first.name)
+      within("#app-confirmation") { click_button "Confirm" }
       assert_no_selector "form[action='#{api_token_path(@token)}']"
       assert_not ApiToken.exists?(@token.id)
     end

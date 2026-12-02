@@ -6,10 +6,10 @@ class SettingsWorkspaceTest < ActionDispatch::IntegrationTest
 
   setup { sign_in_overview }
 
-  test "hub has one localized breadcrumb heading and four descriptive links" do
-    destinations = [ agent_skills_path, api_tokens_path, mcp_servers_path, system_prompts_path ]
-    titles = %w[skills tokens mcp prompts]
-    descriptions = %w[skills_description tokens_description mcp_description prompts_description]
+  test "hub groups four descriptive links with their counts under one localized heading" do
+    destinations = [ agent_skills_path, system_prompts_path, mcp_servers_path, api_tokens_path ]
+    titles = %w[skills prompts mcp tokens]
+    descriptions = %w[skills_description prompts_description mcp_description tokens_description]
 
     %i[en fr].each do |locale|
       get settings_path, headers: { "Accept-Language" => locale.to_s }
@@ -23,13 +23,17 @@ class SettingsWorkspaceTest < ActionDispatch::IntegrationTest
 
       destinations.each_with_index do |path, index|
         assert_select "a[data-settings-card][href='#{path}']" do
-          assert_select "h2", text: I18n.t("nosia.#{titles[index]}.title", locale: locale)
+          assert_select "h3", text: I18n.t("nosia.#{titles[index]}.title", locale: locale)
+          assert_select "[data-settings-stat]", count: 1
           assert_select "p", text: I18n.t("nosia.settings.#{descriptions[index]}", locale: locale)
           assert_select "svg[aria-hidden='true']", count: 2
           assert_select "[data-settings-card] a, [data-settings-card] button, [data-settings-card] input, [data-settings-card] select", count: 0
         end
       end
 
+      assert_select "[data-settings-workspace] h2", text: I18n.t("nosia.settings.groups.assistant", locale: locale)
+      assert_select "[data-settings-workspace] h2", text: I18n.t("nosia.settings.groups.connections", locale: locale)
+      assert_select "a[href='#{api_tokens_path}'] [data-settings-stat]", text: I18n.t("nosia.settings.stats.tokens", count: @user.api_tokens.count, locale: locale)
       assert_select "[data-settings-workspace] form, [data-settings-workspace] input", count: 0
       assert_select "main svg:not([aria-hidden='true'])", count: 0
       refute_match(/translation missing|missing translation/i, response.body)

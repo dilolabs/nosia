@@ -1,3 +1,4 @@
+// Manages workspace dialogs, opener focus, and History recovery across a same-page Turbo refresh.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
@@ -64,15 +65,11 @@ export default class extends Controller {
     return opener
   }
 
-  reconfigure(dialog, configure, fallback) {
+  closeForLayout(dialog, fallback) {
     this.recovery = null
-    const active = document.activeElement, inside = dialog.contains(active)
     this.openers.delete(dialog.id)
-    if (dialog.open) dialog.close()
-    configure()
-    if (active?.isConnected && active.checkVisibility()) {
-      if (document.activeElement !== active) active.focus({ preventScroll: true })
-    } else if (inside && this.focusable(fallback)) fallback.focus({ preventScroll: true })
+    dialog.close()
+    if (!this.focusable(document.activeElement)) fallback?.focus({ preventScroll: true })
   }
 
   focusable(element) {
@@ -124,13 +121,16 @@ export default class extends Controller {
     if (!recovery || recovery.url !== location.href || !this.element.isConnected) return
 
     const panel = this.element.querySelector("#chat-history")
-    if (!panel || panel.dataset.inline === "true" || this.element.querySelector("dialog:modal")) return
+    if (!panel || this.element.querySelector("dialog:modal")) return
 
     const opener = this.openerFor(panel.id, recovery.opener)
     const active = document.activeElement
-    if (active !== document.body && active !== document.documentElement && active !== opener) return
+    if (active !== document.body && active !== document.documentElement && active !== opener && !panel.contains(active)) return
 
     this.openDialog(panel, opener)
+    // Lexxy can rebuild its editable element after turbo:render. Resolve it again when closing.
+    if (!opener && recovery.opener) this.openers.set(panel.id, recovery.opener)
+
     const focus = recovery.focus.element.isConnected ? recovery.focus.element :
       recovery.focus.id && panel.querySelector(`#${CSS.escape(recovery.focus.id)}`)
     if (focus && panel.contains(focus) && focus.checkVisibility()) focus.focus({ preventScroll: true })

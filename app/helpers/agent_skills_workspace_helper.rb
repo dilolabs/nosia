@@ -46,7 +46,7 @@ module AgentSkillsWorkspaceHelper
   # @return [String, nil] Localized account scope, escaped by normal ERB
   def skill_workspace_scope
     if @account
-      t(skills_workspace_scoped? ? "nosia.workspace.account" : "nosia.workspace.default_account", name: @account.name)
+      account_scope_label(@account)
     end
   end
 

@@ -1,0 +1,30 @@
+<%# locals: (id:, account:, mode:) %>
+<% name = account&.name.presence %>
+<% label = name ? t("nosia.notes.account", name: name) : t("nosia.nav.accounts") %>
+<div class="n-workspace-account-picker n-workspace-account-picker--<%= mode %>">
+  <button id="<%= id %>-trigger" type="button" class="<%= mode.in?(%w[rail topbar]) ? "ds-rail-item" : "ds-btn ds-btn-ghost" %> n-workspace-account-trigger"
+          popovertarget="<%= id %>-menu" title="<%= label %>">
+    <span class="n-workspace-account-avatar" aria-hidden="true">
+      <% if name %><%= name.grapheme_clusters.first.upcase %><% else %><%= icon("folders") %><% end %>
+    </span>
+    <span class="<%= mode.in?(%w[rail topbar]) ? "sr-only" : "n-workspace-account-name" %>"><%= label %></span>
+    <%= icon("chevron-down", class: "n-workspace-account-chevron") unless mode.in?(%w[rail topbar]) %>
+  </button>
+  <div id="<%= id %>-menu" class="ds-menu n-workspace-account-menu" popover="auto" aria-labelledby="<%= id %>-title">
+    <h2 id="<%= id %>-title" class="ds-menu-heading"><%= t("nosia.accounts.switch") %></h2>
+    <% workspace_accounts.each do |membership| %>
+      <%= button_to workspace_account_path, method: :patch,
+            params: { account_id: membership.id, destination: workspace_account_destination },
+            class: "ds-menu-item", aria: { current: ("true" if account == membership) } do %>
+        <span class="n-workspace-account-avatar" aria-hidden="true"><%= membership.name.to_s.grapheme_clusters.first&.upcase %></span>
+        <span class="n-workspace-account-option"><%= membership.name %></span>
+        <%= icon("check") if account == membership %>
+      <% end %>
+    <% end %>
+    <div class="ds-menu-separator"></div>
+    <%= link_to new_account_path, class: "ds-menu-item" do %>
+      <%= icon("plus") %>
+      <%= t("nosia.accounts.add") %>
+    <% end %>
+  </div>
+</div>
