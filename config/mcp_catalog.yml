@@ -55,6 +55,19 @@ servers:
       KCHAT_TOKEN: "{{kchat_token}}"
       KCHAT_TEAM_NAME: "{{kchat_team_name}}"
 
+  # Health Vietnam
+  - id: "health-vietnam"
+    name: "Health Vietnam"
+    description: "Read-only 8-language evidence-based health reference, knowledge graph, and clinical/nutrition calculators (informational only; do not send PHI)."
+    icon: "🩺"
+    category: "search"
+    transport_type: streamable
+    url: "https://healthvietnam.com/mcp"
+    capabilities:
+      - "medical_search"
+      - "knowledge_graph"
+      - "clinical_calculators"
+
 categories:
   - id: communication
     name: "Communication"
