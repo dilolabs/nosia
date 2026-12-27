@@ -400,7 +400,7 @@ setup_env() {
 NOSIA_URL=${NOSIA_URL}
 
 # Allow user registration
-REGISTRATION_ALLOWED=true
+REGISTRATIONS_ALLOWED=true
 
 # Secret Key Base
 SECRET_KEY_BASE=${SECRET_KEY_BASE}
