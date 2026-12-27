@@ -99,7 +99,7 @@ Rails.application.configure do
     address: ENV.fetch("SMTP_ADDRESS", ""),
     port: ENV.fetch("SMTP_PORT", ""),
     user_name: ENV.fetch("SMTP_USER_NAME", ""),
-    password: ENV.fetch("SMTP_PASWORD", ""),
+    password: ENV.fetch("SMTP_PASSWORD") { ENV.fetch("SMTP_PASWORD", "") },
     authentication: "plain",
     enable_starttls: true
   }
